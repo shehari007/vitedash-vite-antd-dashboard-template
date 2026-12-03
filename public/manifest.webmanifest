@@ -1,12 +1,16 @@
 {
+  "id": "/",
   "name": "ViteDash Admin Dashboard",
   "short_name": "ViteDash",
-  "description": "A React 19, Vite 8, and Ant Design 6 admin dashboard template.",
+  "description": "A free React 19, Vite 8, and Ant Design 6 admin dashboard template.",
+  "lang": "en",
+  "dir": "auto",
   "start_url": "/dashboard/home",
   "scope": "/",
   "display": "standalone",
   "background_color": "#141414",
   "theme_color": "#101b34",
+  "categories": ["business", "developer", "productivity"],
   "icons": [
     {
       "src": "/favicon-192.png",
@@ -20,5 +24,11 @@
       "type": "image/png",
       "purpose": "any"
     }
+  ],
+  "shortcuts": [
+    { "name": "Dashboard", "url": "/dashboard/home" },
+    { "name": "Chat", "url": "/dashboard/chat" },
+    { "name": "Mail", "url": "/dashboard/mail" },
+    { "name": "Kanban", "url": "/dashboard/kanban" }
   ]
 }

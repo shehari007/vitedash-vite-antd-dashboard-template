@@ -1,17 +1,5 @@
 import { useState } from 'react';
-import {
-  Card,
-  Table,
-  Tag,
-  Typography,
-  Space,
-  Button,
-  Drawer,
-  Descriptions,
-  Row,
-  Col,
-  Statistic,
-} from 'antd';
+import { Card, Table, Tag, Button, Drawer, Descriptions, Row, Col, Statistic } from 'antd';
 import {
   DownloadOutlined,
   EyeOutlined,
@@ -19,8 +7,7 @@ import {
   FileTextOutlined,
   ClockCircleOutlined,
 } from '@ant-design/icons';
-
-const { Title, Text } = Typography;
+import PageHeader from '@/components/PageHeader';
 
 const statusColors = {
   paid: 'success',
@@ -118,15 +105,11 @@ const Invoices = () => {
 
   return (
     <div>
-      <Space style={{ width: '100%', justifyContent: 'space-between', marginBottom: 24 }} wrap>
-        <div>
-          <Title level={4} style={{ marginBottom: 4 }}>
-            Invoices
-          </Title>
-          <Text type="secondary">Billing overview with a detail drawer example.</Text>
-        </div>
-        <Button icon={<DownloadOutlined />}>Export</Button>
-      </Space>
+      <PageHeader
+        title="Invoices"
+        subtitle="Billing overview with a detail drawer example."
+        extra={<Button icon={<DownloadOutlined />}>Export</Button>}
+      />
 
       <Row gutter={[16, 16]} align="stretch" style={{ marginBottom: 16 }}>
         <Col xs={24} sm={8}>

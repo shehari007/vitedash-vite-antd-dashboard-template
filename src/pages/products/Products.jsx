@@ -220,7 +220,7 @@ const Products = () => {
             type="info"
             showIcon
             style={{ marginBottom: 16 }}
-            message="Error simulation is on. The next request will fail on purpose."
+            title="Error simulation is on. The next request will fail on purpose."
           />
         )}
 

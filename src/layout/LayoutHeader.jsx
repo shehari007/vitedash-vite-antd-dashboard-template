@@ -6,6 +6,7 @@ import {
   Button,
   Divider,
   Dropdown,
+  Grid,
   Layout,
   Space,
   Switch,
@@ -16,15 +17,19 @@ import {
 import {
   BellOutlined,
   BgColorsOutlined,
+  CloudUploadOutlined,
   DownOutlined,
   FileAddOutlined,
   FullscreenExitOutlined,
   FullscreenOutlined,
   GlobalOutlined,
+  HomeOutlined,
   LockOutlined,
   LogoutOutlined,
+  MailOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
+  MessageOutlined,
   MoonOutlined,
   PlusOutlined,
   SearchOutlined,
@@ -47,6 +52,15 @@ const { Header } = Layout;
 
 const iconButtonStyle = { fontSize: 16, width: 36, height: 36 };
 
+/* The header has roughly 850px to work with on a 1100px laptop once the rail
+   takes its share, and less on a tablet. Fixed widths overlapped there, so the
+   search box narrows and the longer labels drop out as space runs short. */
+const searchWidth = (screens) => {
+  if (screens.xl) return 280;
+  if (screens.lg) return 220;
+  return 180;
+};
+
 const LayoutHeader = ({ navExpanded, toggleSidebar, isMobile }) => {
   const navigate = useNavigate();
   const { t } = useTranslation();
@@ -55,6 +69,7 @@ const LayoutHeader = ({ navExpanded, toggleSidebar, isMobile }) => {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [customizerOpen, setCustomizerOpen] = useState(false);
+  const screens = Grid.useBreakpoint();
 
   const {
     token: { colorBgContainer, colorBorderSecondary, colorTextTertiary, boxShadowTertiary },
@@ -111,6 +126,25 @@ const LayoutHeader = ({ navExpanded, toggleSidebar, isMobile }) => {
       label: t('header.viewRecords'),
       onClick: () => navigate('/dashboard/tables'),
     },
+    { type: 'divider' },
+    {
+      key: 'compose-mail',
+      icon: <MailOutlined />,
+      label: t('header.composeMail'),
+      onClick: () => navigate('/dashboard/mail'),
+    },
+    {
+      key: 'new-chat',
+      icon: <MessageOutlined />,
+      label: t('header.newChat'),
+      onClick: () => navigate('/dashboard/chat'),
+    },
+    {
+      key: 'upload-file',
+      icon: <CloudUploadOutlined />,
+      label: t('header.uploadFile'),
+      onClick: () => navigate('/dashboard/files'),
+    },
   ];
 
   const notificationItems = [
@@ -139,6 +173,13 @@ const LayoutHeader = ({ navExpanded, toggleSidebar, isMobile }) => {
   }));
 
   const userMenuItems = [
+    {
+      key: 'website',
+      icon: <HomeOutlined />,
+      label: t('header.website'),
+      onClick: () => navigate('/'),
+    },
+    { type: 'divider' },
     {
       key: 'profile',
       icon: <UserOutlined />,
@@ -214,17 +255,26 @@ const LayoutHeader = ({ navExpanded, toggleSidebar, isMobile }) => {
             onClick={() => setPaletteOpen(true)}
             icon={<SearchOutlined />}
             style={{
-              width: 280,
+              width: searchWidth(screens),
               display: 'flex',
               alignItems: 'center',
               gap: 8,
               justifyContent: 'flex-start',
             }}
           >
-            <span style={{ flex: 1, textAlign: 'start', color: colorTextTertiary }}>
+            <span
+              style={{
+                flex: 1,
+                minWidth: 0,
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                textAlign: 'start',
+                color: colorTextTertiary,
+              }}
+            >
               {t('header.searchPlaceholder')}
             </span>
-            <Tag style={{ margin: 0, fontSize: 11 }}>{t('header.commandHint')}</Tag>
+            {screens.lg && <Tag style={{ margin: 0, fontSize: 11 }}>{t('header.commandHint')}</Tag>}
           </Button>
         )}
       </Space>
@@ -235,8 +285,10 @@ const LayoutHeader = ({ navExpanded, toggleSidebar, isMobile }) => {
             type="primary"
             icon={<PlusOutlined />}
             onClick={() => navigate('/dashboard/blank')}
+            // Icon only below xl, so it needs a name of its own.
+            aria-label={screens.xl ? undefined : t('header.newPage')}
           >
-            {!isMobile && t('header.quickActions')}
+            {screens.xl && t('header.quickActions')}
           </Button>
           <Dropdown menu={{ items: quickActionItems }} placement="bottomRight" trigger={['click']}>
             <Button type="primary" icon={<DownOutlined />} aria-label={t('header.quickActions')} />
@@ -246,6 +298,19 @@ const LayoutHeader = ({ navExpanded, toggleSidebar, isMobile }) => {
         {!isMobile && (
           <>
             <Divider vertical style={{ margin: '0 4px' }} />
+            {/* The way back out of the demo to the public landing page. With
+                the landing route swapped for a redirect, it simply lands on
+                the dashboard home, so it is safe to keep either way. */}
+            <Tooltip title={t('header.website')}>
+              <Button
+                type="text"
+                shape="circle"
+                icon={<HomeOutlined />}
+                onClick={() => navigate('/')}
+                aria-label={t('header.website')}
+                style={iconButtonStyle}
+              />
+            </Tooltip>
             <Tooltip title={isFullscreen ? t('header.exitFullscreen') : t('header.fullscreen')}>
               <Button
                 type="text"
@@ -323,7 +388,7 @@ const LayoutHeader = ({ navExpanded, toggleSidebar, isMobile }) => {
               style={{ backgroundColor: 'var(--rail-accent, #1677ff)' }}
               icon={<UserOutlined />}
             />
-            {!isMobile && (
+            {screens.lg && (
               <>
                 <Space
                   orientation="vertical"

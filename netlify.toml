@@ -3,7 +3,7 @@
   publish = "dist"
 
 [build.environment]
-  NODE_VERSION = "22"
+  NODE_VERSION = "24"
 
 # Every route is handled by React Router in the browser, so any URL that is not
 # a real file has to return index.html. Without this, refreshing on

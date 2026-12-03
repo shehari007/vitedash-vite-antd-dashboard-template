@@ -31,8 +31,8 @@
     },
     "groups": {
       "overview": "Overview",
+      "apps": "Apps",
       "management": "Management",
-      "communication": "Communication",
       "templates": "Templates",
       "authPages": "Auth Pages",
       "errorPages": "Error Pages",
@@ -48,8 +48,10 @@
       "projects": "Projects",
       "products": "Products",
       "kanban": "Kanban Board",
+      "files": "File Manager",
       "invoices": "Invoices",
       "chat": "Chat",
+      "mail": "Mail",
       "notifications": "Notifications",
       "activity": "Activity Log",
       "forms": "Forms",
@@ -66,7 +68,8 @@
       "error500": "500 Server Error",
       "maintenance": "Maintenance",
       "profile": "Profile",
-      "settings": "Settings"
+      "settings": "Settings",
+      "landing": "Landing Page"
     }
   },
   "header": {
@@ -76,6 +79,9 @@
     "newPage": "New Page",
     "inviteUser": "Invite User",
     "viewRecords": "View Records",
+    "composeMail": "Compose email",
+    "newChat": "New message",
+    "uploadFile": "Upload a file",
     "fullscreen": "Fullscreen",
     "exitFullscreen": "Exit fullscreen",
     "notifications": "Notifications",
@@ -85,6 +91,7 @@
     "language": "Language",
     "customize": "Customize theme",
     "accountMenu": "Account menu",
+    "website": "Back to website",
     "profile": "Profile",
     "settings": "Settings",
     "logout": "Log out"
@@ -170,6 +177,40 @@
     "forbidden": {
       "title": "You do not have access to this page",
       "subtitle": "Your role does not include permission for this area. Ask an administrator if you think this is a mistake."
+    },
+    "home": {
+      "morning": "Good morning, {{name}}",
+      "afternoon": "Good afternoon, {{name}}",
+      "evening": "Good evening, {{name}}",
+      "subtitle": "Here is how the business is doing. Figures update with the period you pick."
+    },
+    "analytics": {
+      "title": "Analytics",
+      "subtitle": "Traffic, devices, and conversion for the selected period."
+    },
+    "calendar": {
+      "title": "Calendar",
+      "subtitle": "Plan the week and keep an eye on what is coming up."
+    },
+    "chat": {
+      "title": "Chat",
+      "subtitle": "Direct messages and group channels with your team."
+    },
+    "mail": {
+      "title": "Mail",
+      "subtitle": "Your inbox, with folders, labels, and a reading pane."
+    },
+    "kanban": {
+      "title": "Kanban Board",
+      "subtitle": "Drag cards between columns to move work along."
+    },
+    "files": {
+      "title": "File Manager",
+      "subtitle": "Everything the team has uploaded, organised by folder."
+    },
+    "profile": {
+      "title": "Profile",
+      "subtitle": "How you appear to the rest of the workspace."
     }
   }
 }

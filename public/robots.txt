@@ -1,3 +1,6 @@
+# Everything is public demo content. Error pages, the lock screen, and the
+# maintenance page set a noindex meta tag at runtime rather than being blocked
+# here, because a blocked URL cannot be crawled and so its noindex is never seen.
 User-agent: *
 Allow: /
 

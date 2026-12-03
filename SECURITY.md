@@ -4,9 +4,9 @@
 
 | Version | Supported           |
 | ------- | ------------------- |
-| 2.2.x   | Yes                 |
-| 2.1.x   | Security fixes only |
-| < 2.1   | No                  |
+| 3.0.x   | Yes                 |
+| 2.2.x   | Security fixes only |
+| < 2.2   | No                  |
 
 ## Reporting a vulnerability
 
@@ -32,13 +32,15 @@ machine, and there are a few places where that matters:
   on the page, so a cross site scripting bug exposes it. For production, prefer
   an httpOnly cookie set by your backend, with this app holding only the user
   profile.
+- **Demo uploads never leave the browser.** The Chat and File Manager pages read
+  a chosen file with an object URL so it can be previewed and downloaded again.
+  Nothing is sent anywhere. When you wire uploads to a real backend, validate
+  type and size on the server, because the checks in the page are a courtesy.
 - **`.env` is not a secret store.** Anything prefixed `VITE_` is compiled into
   the JavaScript bundle and is public. Real secrets belong on your server.
 
 ## Known advisories
 
-`npm audit` reports one advisory in `react-router` relating to CSRF in its RSC
-mode. This template is a client rendered single page app and does not use RSC
-mode, so it is not affected. The fix requires a downgrade that would break other
-things, so the dependency is left current and this note is here instead. It will
-be dropped once an upstream patch release lands.
+`npm audit` reported no known vulnerabilities when 3.0.0 was released. The
+earlier note about `react-router` and its RSC mode no longer applies: the
+advisory was fixed upstream and the template is on the patched release.

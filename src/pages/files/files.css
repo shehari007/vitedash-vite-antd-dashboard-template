@@ -1,0 +1,110 @@
+/* File manager
+   Imported by the page itself, so Vite ships it in that page's chunk and it
+   never adds to the first load. Colours come from the --vd-* properties
+   written by ThemeModeContext. */
+
+.storage-bar {
+  display: flex;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--vd-fill-strong);
+  gap: 2px;
+}
+.storage-bar span {
+  display: block;
+  height: 100%;
+}
+
+.folder-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+.folder-tile {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  border-radius: var(--vd-radius-lg, 8px);
+  border: 1px solid var(--vd-border);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+.folder-tile:hover {
+  border-color: var(--vd-primary-border);
+  background: var(--vd-fill);
+}
+.folder-tile--active,
+.folder-tile--active:hover {
+  border-color: var(--vd-primary);
+  background: var(--vd-primary-bg);
+}
+.folder-tile__name {
+  font-weight: 600;
+  color: var(--vd-text);
+}
+.folder-tile__meta {
+  font-size: 12px;
+  color: var(--vd-text-3);
+}
+
+.file-icon {
+  display: inline-flex;
+}
+.file-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 12px;
+}
+.file-card {
+  padding: 12px;
+  border: 1px solid var(--vd-border);
+  border-radius: var(--vd-radius-lg, 8px);
+  transition: box-shadow 0.15s ease;
+}
+.file-card:hover {
+  box-shadow: var(--vd-shadow);
+}
+.file-card__preview {
+  height: 104px;
+  border-radius: var(--vd-radius, 8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.file-card__preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.folder-tile:focus-visible {
+  outline: 2px solid var(--vd-primary);
+  outline-offset: 2px;
+}
+
+.files-section-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin: 20px 0 8px;
+}
+.starred-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+}
+.starred-list li + li {
+  border-top: 1px solid var(--vd-border);
+}

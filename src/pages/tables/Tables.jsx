@@ -31,8 +31,9 @@ import {
   ProjectOutlined,
   DollarOutlined,
 } from '@ant-design/icons';
+import PageHeader from '@/components/PageHeader';
 
-const { Title, Text } = Typography;
+const { Text } = Typography;
 
 const priorityColors = {
   High: 'red',
@@ -327,18 +328,11 @@ const Tables = () => {
 
   return (
     <div>
-      <Space style={{ width: '100%', justifyContent: 'space-between', marginBottom: 24 }} wrap>
-        <div>
-          <Title level={4} style={{ marginBottom: 4 }}>
-            Projects
-          </Title>
-          <Text type="secondary">
-            A richly-columned table example: avatars, tags, progress, ratings, trends, and row
-            actions.
-          </Text>
-        </div>
-        <Button icon={<DownloadOutlined />}>Export CSV</Button>
-      </Space>
+      <PageHeader
+        title="Projects"
+        subtitle="A rich table example: avatars, tags, progress, ratings, trends, and row actions."
+        extra={<Button icon={<DownloadOutlined />}>Export CSV</Button>}
+      />
 
       <Row gutter={[16, 16]} align="stretch" style={{ marginBottom: 16 }}>
         <Col xs={24} sm={12} lg={6}>

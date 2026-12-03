@@ -31,8 +31,8 @@
     },
     "groups": {
       "overview": "Resumen",
+      "apps": "Aplicaciones",
       "management": "Gestión",
-      "communication": "Comunicación",
       "templates": "Plantillas",
       "authPages": "Páginas de acceso",
       "errorPages": "Páginas de error",
@@ -48,8 +48,10 @@
       "projects": "Proyectos",
       "products": "Productos",
       "kanban": "Tablero Kanban",
+      "files": "Gestor de archivos",
       "invoices": "Facturas",
       "chat": "Chat",
+      "mail": "Correo",
       "notifications": "Notificaciones",
       "activity": "Registro de actividad",
       "forms": "Formularios",
@@ -66,7 +68,8 @@
       "error500": "500 Error del servidor",
       "maintenance": "Mantenimiento",
       "profile": "Perfil",
-      "settings": "Ajustes"
+      "settings": "Ajustes",
+      "landing": "Página de inicio"
     }
   },
   "header": {
@@ -76,6 +79,9 @@
     "newPage": "Nueva página",
     "inviteUser": "Invitar usuario",
     "viewRecords": "Ver registros",
+    "composeMail": "Redactar correo",
+    "newChat": "Nuevo mensaje",
+    "uploadFile": "Subir un archivo",
     "fullscreen": "Pantalla completa",
     "exitFullscreen": "Salir de pantalla completa",
     "notifications": "Notificaciones",
@@ -85,6 +91,7 @@
     "language": "Idioma",
     "customize": "Personalizar tema",
     "accountMenu": "Menú de cuenta",
+    "website": "Volver al sitio web",
     "profile": "Perfil",
     "settings": "Ajustes",
     "logout": "Cerrar sesión"
@@ -170,6 +177,40 @@
     "forbidden": {
       "title": "No tienes acceso a esta página",
       "subtitle": "Tu rol no incluye permiso para esta área. Habla con un administrador si crees que es un error."
+    },
+    "home": {
+      "morning": "Buenos días, {{name}}",
+      "afternoon": "Buenas tardes, {{name}}",
+      "evening": "Buenas noches, {{name}}",
+      "subtitle": "Así va el negocio. Las cifras cambian con el periodo que elijas."
+    },
+    "analytics": {
+      "title": "Analítica",
+      "subtitle": "Tráfico, dispositivos y conversión del periodo seleccionado."
+    },
+    "calendar": {
+      "title": "Calendario",
+      "subtitle": "Planifica la semana y no pierdas de vista lo que viene."
+    },
+    "chat": {
+      "title": "Chat",
+      "subtitle": "Mensajes directos y canales de grupo con tu equipo."
+    },
+    "mail": {
+      "title": "Correo",
+      "subtitle": "Tu bandeja de entrada, con carpetas, etiquetas y panel de lectura."
+    },
+    "kanban": {
+      "title": "Tablero Kanban",
+      "subtitle": "Arrastra las tarjetas entre columnas para avanzar el trabajo."
+    },
+    "files": {
+      "title": "Gestor de archivos",
+      "subtitle": "Todo lo que el equipo ha subido, organizado por carpetas."
+    },
+    "profile": {
+      "title": "Perfil",
+      "subtitle": "Cómo te ve el resto del espacio de trabajo."
     }
   }
 }

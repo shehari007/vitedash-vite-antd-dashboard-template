@@ -8,7 +8,7 @@ export const AuthContext = createContext(null);
  * A role is just a string. Routes declare which ones they accept, the sidebar
  * hides what the current role cannot open, and `hasRole()` answers the question
  * anywhere else. Add your own by extending this object and using it in
- * src/layout/navConfig.jsx and src/routes.jsx.
+ * src/layout/navConfig.jsx and src/App.jsx.
  */
 export const ROLES = {
   ADMIN: 'admin',

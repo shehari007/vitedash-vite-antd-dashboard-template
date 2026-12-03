@@ -1,0 +1,122 @@
+/* Profile
+   Imported by the page itself, so Vite ships it in that page's chunk and it
+   never adds to the first load. Colours come from the --vd-* properties
+   written by ThemeModeContext. */
+
+.profile-cover {
+  height: 148px;
+  position: relative;
+}
+.profile-cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+  background-size: 16px 16px;
+  mask-image: linear-gradient(to right, transparent, #000 60%);
+}
+.profile-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px 20px;
+  padding: 0 24px 20px;
+}
+.profile-hero__avatar {
+  position: relative;
+  margin-top: -56px;
+  line-height: 0;
+}
+.profile-hero__camera {
+  position: absolute;
+  inset-inline-end: 4px;
+  bottom: 4px;
+}
+.profile-hero__text {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.profile-hero__actions {
+  margin-inline-start: auto;
+}
+.profile-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid var(--vd-border);
+}
+.profile-stats__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px 8px;
+}
+.profile-stats__item + .profile-stats__item {
+  border-inline-start: 1px solid var(--vd-border);
+}
+.profile-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+}
+.profile-check__todo {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--vd-text-3);
+}
+.profile-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.heatmap-scroll {
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.heatmap {
+  display: flex;
+  gap: 4px;
+  min-width: max-content;
+}
+.heatmap__week {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.heatmap__cell {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+
+@media (max-width: 767px) {
+  .profile-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .profile-stats__item:nth-child(3) {
+    border-inline-start: 0;
+  }
+  .profile-stats__item:nth-child(n + 3) {
+    border-top: 1px solid var(--vd-border);
+  }
+  .profile-hero__actions {
+    margin-inline-start: 0;
+  }
+}
+
+.profile-facts li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+  color: var(--vd-text-2);
+  overflow-wrap: anywhere;
+}

@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom';
 import {
   AppstoreOutlined,
+  ControlOutlined,
   DashboardOutlined,
   ExportOutlined,
   IdcardOutlined,
   LayoutOutlined,
-  MessageOutlined,
   SafetyOutlined,
   WarningOutlined,
 } from '@ant-design/icons';
@@ -22,10 +22,11 @@ import { ROLES } from '@/context/auth-context';
  * To add a page:
  *   1. add `{ to: '/dashboard/reports', labelKey: 'nav.items.reports' }` to a group
  *   2. add "reports" to nav.items in every locale file
- *   3. add the route in src/routes.jsx
+ *   3. add the route in src/App.jsx
+ *   4. optionally, add a title and description to src/config/seo.js
  *
  * `roles` is optional. When present, only those roles see the entry, and the
- * matching route guard in src/routes.jsx enforces the same rule for anyone who
+ * matching route guard in src/App.jsx enforces the same rule for anyone who
  * types the URL directly. A menu that hides a page is a convenience, never a
  * security boundary.
  * ------------------------------------------------------------------------- */
@@ -43,32 +44,32 @@ const NAV_TREE = [
           { to: '/dashboard/home', labelKey: 'nav.items.dashboard' },
           { to: '/dashboard/analytics', labelKey: 'nav.items.analytics' },
           { to: '/dashboard/charts', labelKey: 'nav.items.charts' },
+        ],
+      },
+      {
+        key: 'apps',
+        labelKey: 'nav.groups.apps',
+        Icon: AppstoreOutlined,
+        accent: '#B79BFF',
+        items: [
+          { to: '/dashboard/chat', labelKey: 'nav.items.chat' },
+          { to: '/dashboard/mail', labelKey: 'nav.items.mail' },
           { to: '/dashboard/calendar', labelKey: 'nav.items.calendar' },
+          { to: '/dashboard/kanban', labelKey: 'nav.items.kanban' },
+          { to: '/dashboard/files', labelKey: 'nav.items.files' },
         ],
       },
       {
         key: 'management',
         labelKey: 'nav.groups.management',
-        Icon: AppstoreOutlined,
+        Icon: ControlOutlined,
         accent: '#63CE92',
         items: [
           { to: '/dashboard/users', labelKey: 'nav.items.users' },
           { to: '/dashboard/roles', labelKey: 'nav.items.roles', roles: [ROLES.ADMIN] },
           { to: '/dashboard/tables', labelKey: 'nav.items.projects' },
           { to: '/dashboard/products', labelKey: 'nav.items.products' },
-          { to: '/dashboard/kanban', labelKey: 'nav.items.kanban' },
           { to: '/dashboard/invoices', labelKey: 'nav.items.invoices' },
-        ],
-      },
-      {
-        key: 'communication',
-        labelKey: 'nav.groups.communication',
-        Icon: MessageOutlined,
-        accent: '#B79BFF',
-        items: [
-          { to: '/dashboard/chat', labelKey: 'nav.items.chat' },
-          { to: '/dashboard/notifications', labelKey: 'nav.items.notifications' },
-          { to: '/dashboard/activity', labelKey: 'nav.items.activity' },
         ],
       },
     ],
@@ -83,6 +84,7 @@ const NAV_TREE = [
         Icon: LayoutOutlined,
         accent: '#4BC8C4',
         items: [
+          { to: '/', labelKey: 'nav.items.landing', external: true },
           { to: '/dashboard/forms', labelKey: 'nav.items.forms' },
           { to: '/dashboard/pricing', labelKey: 'nav.items.pricing' },
           { to: '/dashboard/faq', labelKey: 'nav.items.faq' },
@@ -128,6 +130,8 @@ const NAV_TREE = [
         items: [
           { to: '/dashboard/profile', labelKey: 'nav.items.profile' },
           { to: '/dashboard/settings', labelKey: 'nav.items.settings' },
+          { to: '/dashboard/notifications', labelKey: 'nav.items.notifications' },
+          { to: '/dashboard/activity', labelKey: 'nav.items.activity' },
         ],
       },
     ],

@@ -1,399 +1,527 @@
+import { useCallback, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
-  Row,
-  Col,
+  App,
+  Button,
   Card,
-  Statistic,
-  Typography,
+  Checkbox,
+  Col,
+  Flex,
+  Input,
   Progress,
+  Row,
+  Segmented,
+  Skeleton,
   Space,
   Table,
   Tag,
-  Avatar,
-  List,
   Timeline,
-  Calendar,
-  Button,
-  Divider,
+  Typography,
+  theme,
 } from 'antd';
-import SectionLabel from '../../components/SectionLabel';
 import {
-  UserOutlined,
-  ShoppingCartOutlined,
-  DollarOutlined,
-  RiseOutlined,
-  ArrowUpOutlined,
-  ArrowDownOutlined,
   CheckCircleOutlined,
   ClockCircleOutlined,
-  SyncOutlined,
-  DatabaseOutlined,
-  ThunderboltOutlined,
+  DollarOutlined,
+  DownloadOutlined,
+  PercentageOutlined,
   PlusOutlined,
-  FileTextOutlined,
-  TeamOutlined,
+  RollbackOutlined,
+  ShoppingCartOutlined,
+  TruckOutlined,
+  UserAddOutlined,
 } from '@ant-design/icons';
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  Cell,
+  Legend,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import { useTranslation } from 'react-i18next';
+import PageHeader from '@/components/PageHeader';
+import StatCard from '@/components/StatCard';
+import ErrorState from '@/components/ErrorState';
+import UserAvatar from '@/components/UserAvatar';
+import ChartCard, { ChartTooltip } from '@/components/charts/ChartCard';
+import { useChartTheme } from '@/components/charts/useChartTheme';
+import { useAuth } from '@/context/useAuth';
+import { useAsync } from '@/hooks/useAsync';
+import { getDashboard } from '@/services/dashboardService';
+import { DASHBOARD_TASKS } from '@/data/dashboard';
+import { compactNumber, downloadCsv, formatCurrency, relativeTime } from '@/utils/format';
+import './home.css';
 
-const { Title, Text } = Typography;
+const { Text } = Typography;
 
-const recentOrders = [
-  {
-    key: '1',
-    order: '#ORD-001',
-    customer: 'John Doe',
-    date: '2026-06-28',
-    amount: '$250.00',
-    status: 'completed',
-  },
-  {
-    key: '2',
-    order: '#ORD-002',
-    customer: 'Jane Smith',
-    date: '2026-06-27',
-    amount: '$180.00',
-    status: 'pending',
-  },
-  {
-    key: '3',
-    order: '#ORD-003',
-    customer: 'Bob Johnson',
-    date: '2026-06-27',
-    amount: '$320.00',
-    status: 'processing',
-  },
-  {
-    key: '4',
-    order: '#ORD-004',
-    customer: 'Alice Brown',
-    date: '2026-06-26',
-    amount: '$95.00',
-    status: 'completed',
-  },
-];
+const ORDER_STATUS = {
+  paid: { color: 'success', icon: <CheckCircleOutlined />, label: 'Paid' },
+  shipped: { color: 'processing', icon: <TruckOutlined />, label: 'Shipped' },
+  pending: { color: 'warning', icon: <ClockCircleOutlined />, label: 'Pending' },
+  refunded: { color: 'default', icon: <RollbackOutlined />, label: 'Refunded' },
+};
 
-const orderColumns = [
-  { title: 'Order', dataIndex: 'order', key: 'order' },
-  { title: 'Customer', dataIndex: 'customer', key: 'customer' },
-  { title: 'Date', dataIndex: 'date', key: 'date', responsive: ['md'] },
-  { title: 'Amount', dataIndex: 'amount', key: 'amount' },
-  {
-    title: 'Status',
-    dataIndex: 'status',
-    key: 'status',
-    render: (status) => {
-      const statusConfig = {
-        completed: { color: 'success', icon: <CheckCircleOutlined /> },
-        pending: { color: 'warning', icon: <ClockCircleOutlined /> },
-        processing: { color: 'processing', icon: <SyncOutlined spin /> },
-      };
-      const config = statusConfig[status];
-      return (
-        <Tag icon={config.icon} color={config.color}>
-          {status.toUpperCase()}
-        </Tag>
-      );
-    },
-  },
-];
+const greetingKey = (hour) => {
+  if (hour < 12) return 'page.home.morning';
+  if (hour < 18) return 'page.home.afternoon';
+  return 'page.home.evening';
+};
 
-const activityEvents = [
-  { color: 'green', event: 'Order #ORD-001 has been delivered', time: '15 minutes ago' },
-  { color: 'blue', event: 'John Doe created a new account', time: '32 minutes ago' },
-  { color: 'gray', event: '$520.00 payment processed', time: '1 hour ago' },
-  { color: 'red', event: 'Server CPU spiked to 92%', time: '2 hours ago' },
-  { color: 'green', event: '5-star review received from Alice', time: '3 hours ago' },
-];
+/** The to do list in the corner. Local state only, so it is fully interactive. */
+const TaskCard = () => {
+  const [tasks, setTasks] = useState(DASHBOARD_TASKS);
+  const [draft, setDraft] = useState('');
+  const open = tasks.filter((task) => !task.done).length;
 
-const teamMembers = [
-  { name: 'Emma Wilson', role: 'Product Designer', progress: 92 },
-  { name: 'Liam Carter', role: 'Frontend Engineer', progress: 78 },
-  { name: 'Olivia Chen', role: 'Backend Engineer', progress: 64 },
-  { name: 'Noah Patel', role: 'QA Engineer', progress: 55 },
-];
+  const addTask = () => {
+    const title = draft.trim();
+    if (!title) return;
+    setTasks((list) => [{ id: `t-${Date.now()}`, title, due: 'Today', done: false }, ...list]);
+    setDraft('');
+  };
 
-const taskList = [
-  { title: 'Finalize Q3 marketing plan', due: 'Due tomorrow', percent: 80 },
-  { title: 'Ship dashboard redesign', due: 'Due in 3 days', percent: 45 },
-  { title: 'Review onboarding flow', due: 'Due in 5 days', percent: 20 },
-  { title: 'Prepare investor deck', due: 'Due next week', percent: 10 },
-];
+  return (
+    <Card
+      title="My tasks"
+      extra={<Text type="secondary">{open} open</Text>}
+      style={{ height: '100%' }}
+    >
+      <Space.Compact style={{ width: '100%', marginBottom: 12 }}>
+        <Input
+          placeholder="Add a task and press Enter"
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          onPressEnter={addTask}
+          aria-label="New task"
+        />
+        <Button icon={<PlusOutlined />} onClick={addTask} aria-label="Add task" />
+      </Space.Compact>
+      <ul className="vd-plain-list">
+        {tasks.map((task) => (
+          <li key={task.id} className="vd-task">
+            <Checkbox
+              checked={task.done}
+              onChange={() =>
+                setTasks((list) =>
+                  list.map((item) => (item.id === task.id ? { ...item, done: !item.done } : item))
+                )
+              }
+            >
+              <span
+                className={task.done ? 'vd-task__title vd-task__title--done' : 'vd-task__title'}
+              >
+                {task.title}
+              </span>
+            </Checkbox>
+            <Tag variant="filled" color={task.due === 'Today' && !task.done ? 'orange' : 'default'}>
+              {task.due}
+            </Tag>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+};
 
 const Home = () => {
+  const { t } = useTranslation();
+  const { message } = App.useApp();
+  const { user } = useAuth();
+  const { token } = theme.useToken();
+  const chart = useChartTheme();
+  const [range, setRange] = useState('30d');
+
+  const load = useCallback(() => getDashboard({ range }), [range]);
+  const { data, loading, error, refresh } = useAsync(load);
+
+  const firstName = user?.name?.split(' ')[0] || 'there';
+  const title = t(greetingKey(new Date().getHours()), { name: firstName });
+
+  const channelColors = useMemo(
+    () => [token.colorPrimary, token.colorSuccess, token.colorWarning, '#722ed1'],
+    [token.colorPrimary, token.colorSuccess, token.colorWarning]
+  );
+
+  const orderColumns = [
+    {
+      title: 'Customer',
+      dataIndex: 'customer',
+      key: 'customer',
+      render: (name, record) => (
+        <Flex align="center" gap={10}>
+          <UserAvatar name={name} size={32} />
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontWeight: 500 }}>{name}</div>
+            <Text type="secondary" style={{ fontSize: 12 }}>
+              {record.id}
+            </Text>
+          </div>
+        </Flex>
+      ),
+    },
+    { title: 'Product', dataIndex: 'product', key: 'product', responsive: ['lg'] },
+    {
+      title: 'Placed',
+      dataIndex: 'minutesAgo',
+      key: 'minutesAgo',
+      responsive: ['md'],
+      render: (minutes) => <Text type="secondary">{relativeTime(minutes)}</Text>,
+    },
+    {
+      title: 'Amount',
+      dataIndex: 'amount',
+      key: 'amount',
+      align: 'end',
+      render: (amount) => <Text strong>{formatCurrency(amount)}</Text>,
+    },
+    {
+      title: t('common.status'),
+      dataIndex: 'status',
+      key: 'status',
+      render: (status) => {
+        const config = ORDER_STATUS[status];
+        return (
+          <Tag color={config.color} icon={config.icon}>
+            {config.label}
+          </Tag>
+        );
+      },
+    },
+  ];
+
+  const exportOrders = () => {
+    downloadCsv(`vitedash-orders-${range}.csv`, data?.orders || [], [
+      { key: 'id', title: 'Order' },
+      { key: 'customer', title: 'Customer' },
+      { key: 'email', title: 'Email' },
+      { key: 'product', title: 'Product' },
+      { key: 'amount', title: 'Amount (USD)' },
+      { key: 'status', title: 'Status' },
+    ]);
+    message.success('Orders exported as CSV');
+  };
+
+  const header = (
+    <PageHeader
+      title={title}
+      subtitle={t('page.home.subtitle')}
+      extra={
+        <>
+          <Segmented
+            value={range}
+            onChange={setRange}
+            options={[
+              { value: '7d', label: '7D' },
+              { value: '30d', label: '30D' },
+              { value: '12m', label: '12M' },
+            ]}
+            aria-label="Reporting period"
+          />
+          <Button icon={<DownloadOutlined />} onClick={exportOrders} disabled={!data}>
+            Export
+          </Button>
+        </>
+      }
+    />
+  );
+
+  if (error) {
+    return (
+      <>
+        {header}
+        <ErrorState error={error} onRetry={refresh} />
+      </>
+    );
+  }
+
+  const kpis = data?.kpis;
+  const trendLabel = `vs previous ${range === '12m' ? 'year' : 'period'}`;
+  const channelTotal = data?.channels.reduce((total, item) => total + item.value, 0) || 0;
+
   return (
-    <div>
-      <Row justify="space-between" align="middle" style={{ marginBottom: 24 }} gutter={[16, 16]}>
-        <Col>
-          <Title level={4} style={{ marginBottom: 4 }}>
-            Dashboard Overview
-          </Title>
-          <Text type="secondary">Welcome back, here is what is happening today.</Text>
-        </Col>
-        <Col>
-          <Space wrap>
-            <Button icon={<FileTextOutlined />}>Export Report</Button>
-            <Button type="primary" icon={<PlusOutlined />}>
-              New Order
-            </Button>
-          </Space>
-        </Col>
-      </Row>
+    <>
+      {header}
 
-      <SectionLabel style={{ marginTop: 0 }}>Overview</SectionLabel>
+      <Row gutter={[16, 16]}>
+        <Col xs={24} sm={12} xl={6}>
+          <StatCard
+            loading={loading}
+            title="Revenue"
+            value={kpis?.revenue.value ?? 0}
+            prefix="$"
+            trend={kpis?.revenue.trend}
+            trendLabel={trendLabel}
+            sparkline={kpis?.revenue.series}
+            icon={<DollarOutlined />}
+          />
+        </Col>
+        <Col xs={24} sm={12} xl={6}>
+          <StatCard
+            loading={loading}
+            title="Orders"
+            value={kpis?.orders.value ?? 0}
+            trend={kpis?.orders.trend}
+            trendLabel={trendLabel}
+            sparkline={kpis?.orders.series}
+            accent={token.colorSuccess}
+            icon={<ShoppingCartOutlined />}
+          />
+        </Col>
+        <Col xs={24} sm={12} xl={6}>
+          <StatCard
+            loading={loading}
+            title="New customers"
+            value={kpis?.customers.value ?? 0}
+            trend={kpis?.customers.trend}
+            trendLabel={trendLabel}
+            sparkline={kpis?.customers.series}
+            accent="#722ed1"
+            icon={<UserAddOutlined />}
+          />
+        </Col>
+        <Col xs={24} sm={12} xl={6}>
+          <StatCard
+            loading={loading}
+            title="Conversion rate"
+            value={kpis?.conversion.value ?? 0}
+            precision={2}
+            suffix="%"
+            trend={kpis?.conversion.trend}
+            trendLabel={trendLabel}
+            sparkline={kpis?.conversion.series}
+            accent={token.colorWarning}
+            icon={<PercentageOutlined />}
+          />
+        </Col>
 
-      <Row gutter={[16, 16]} align="stretch">
-        <Col xs={24} sm={12} lg={6}>
-          <Card hoverable style={{ height: '100%' }}>
-            <Statistic
-              title="Total Users"
-              value={2847}
-              prefix={<UserOutlined style={{ color: '#1677ff' }} />}
-              suffix={
-                <Text type="success" style={{ fontSize: 14 }}>
-                  <ArrowUpOutlined /> 12%
-                </Text>
-              }
-            />
-            <Progress percent={75} showInfo={false} strokeColor="#1677ff" />
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} lg={6}>
-          <Card hoverable style={{ height: '100%' }}>
-            <Statistic
-              title="Total Orders"
-              value={1254}
-              prefix={<ShoppingCartOutlined style={{ color: '#52c41a' }} />}
-              suffix={
-                <Text type="success" style={{ fontSize: 14 }}>
-                  <ArrowUpOutlined /> 8%
-                </Text>
-              }
-            />
-            <Progress percent={62} showInfo={false} strokeColor="#52c41a" />
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} lg={6}>
-          <Card hoverable style={{ height: '100%' }}>
-            <Statistic
-              title="Revenue"
-              value={48520}
-              precision={2}
-              prefix={<DollarOutlined style={{ color: '#faad14' }} />}
-              suffix={
-                <Text type="danger" style={{ fontSize: 14 }}>
-                  <ArrowDownOutlined /> 3%
-                </Text>
-              }
-            />
-            <Progress percent={45} showInfo={false} strokeColor="#faad14" />
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} lg={6}>
-          <Card hoverable style={{ height: '100%' }}>
-            <Statistic
-              title="Growth"
-              value={23.5}
-              precision={1}
-              prefix={<RiseOutlined style={{ color: '#eb2f96' }} />}
-              suffix="%"
-            />
-            <Progress percent={85} showInfo={false} strokeColor="#eb2f96" />
-          </Card>
-        </Col>
-      </Row>
-
-      <SectionLabel>System Health</SectionLabel>
-
-      <Row gutter={[16, 16]} align="stretch">
-        <Col xs={24} sm={8}>
-          <Card style={{ height: '100%' }}>
-            <Space
-              align="center"
-              size="large"
-              style={{ width: '100%', justifyContent: 'space-between' }}
-            >
-              <Space orientation="vertical" size={0}>
-                <Text type="secondary">Server Load</Text>
-                <Text strong style={{ fontSize: 20 }}>
-                  Healthy
-                </Text>
-              </Space>
-              <Progress
-                type="dashboard"
-                percent={64}
-                size={72}
-                strokeColor="#1677ff"
-                format={(percent) => `${percent}%`}
+        <Col xs={24} xl={16}>
+          <ChartCard
+            loading={loading}
+            title="Revenue overview"
+            subtitle={`Revenue against expenses, ${data?.rangeLabel.toLowerCase() ?? ''}`}
+            height={320}
+          >
+            <AreaChart data={data?.revenueSeries || []} margin={{ top: 8, right: 8, left: 0 }}>
+              <defs>
+                <linearGradient id="homeRevenue" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor={chart.series[0]} stopOpacity={0.32} />
+                  <stop offset="100%" stopColor={chart.series[0]} stopOpacity={0} />
+                </linearGradient>
+                <linearGradient id="homeExpenses" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor={chart.series[2]} stopOpacity={0.24} />
+                  <stop offset="100%" stopColor={chart.series[2]} stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid {...chart.gridProps} />
+              <XAxis dataKey="label" {...chart.axisProps} minTickGap={16} />
+              <YAxis {...chart.axisProps} width={48} tickFormatter={compactNumber} />
+              <Tooltip content={<ChartTooltip formatter={(value) => formatCurrency(value)} />} />
+              <Legend wrapperStyle={{ fontSize: 12, color: chart.axis }} />
+              <Area
+                type="monotone"
+                dataKey="revenue"
+                name="Revenue"
+                stroke={chart.series[0]}
+                strokeWidth={2}
+                fill="url(#homeRevenue)"
               />
-            </Space>
-          </Card>
-        </Col>
-        <Col xs={24} sm={8}>
-          <Card style={{ height: '100%' }}>
-            <Space
-              align="center"
-              size="large"
-              style={{ width: '100%', justifyContent: 'space-between' }}
-            >
-              <Space orientation="vertical" size={0}>
-                <Text type="secondary">Storage Used</Text>
-                <Text strong style={{ fontSize: 20 }}>
-                  <DatabaseOutlined /> 318 GB
-                </Text>
-              </Space>
-              <Progress
-                type="dashboard"
-                percent={38}
-                size={72}
-                strokeColor="#52c41a"
-                format={(percent) => `${percent}%`}
+              <Area
+                type="monotone"
+                dataKey="expenses"
+                name="Expenses"
+                stroke={chart.series[2]}
+                strokeWidth={2}
+                fill="url(#homeExpenses)"
               />
-            </Space>
+            </AreaChart>
+          </ChartCard>
+        </Col>
+
+        <Col xs={24} md={12} xl={8}>
+          <Card title="Sales by channel" style={{ height: '100%' }}>
+            {loading || !data ? (
+              <Skeleton active paragraph={{ rows: 6 }} />
+            ) : (
+              <>
+                <div dir="ltr" style={{ position: 'relative', height: 200 }}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={data.channels}
+                        dataKey="value"
+                        nameKey="name"
+                        innerRadius={62}
+                        outerRadius={88}
+                        paddingAngle={2}
+                        stroke="none"
+                      >
+                        {data.channels.map((entry, index) => (
+                          <Cell key={entry.name} fill={channelColors[index]} />
+                        ))}
+                      </Pie>
+                      <Tooltip
+                        content={<ChartTooltip formatter={(value) => formatCurrency(value)} />}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                  <div className="vd-donut-label" aria-hidden="true">
+                    <Text type="secondary" style={{ fontSize: 12 }}>
+                      Total
+                    </Text>
+                    <Text strong style={{ fontSize: 18 }}>
+                      ${compactNumber(channelTotal)}
+                    </Text>
+                  </div>
+                </div>
+                <ul className="vd-plain-list" style={{ marginTop: 12 }}>
+                  {data.channels.map((channel, index) => (
+                    <li key={channel.name} className="vd-legend-row">
+                      <span
+                        className="vd-legend-row__swatch"
+                        style={{ background: channelColors[index] }}
+                      />
+                      <span className="vd-legend-row__label">{channel.name}</span>
+                      <Text type="secondary">
+                        {Math.round((channel.value / channelTotal) * 100)}%
+                      </Text>
+                      <Text strong style={{ minWidth: 72, textAlign: 'end' }}>
+                        {formatCurrency(channel.value)}
+                      </Text>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
           </Card>
         </Col>
-        <Col xs={24} sm={8}>
-          <Card style={{ height: '100%' }}>
-            <Space
-              align="center"
-              size="large"
-              style={{ width: '100%', justifyContent: 'space-between' }}
-            >
-              <Space orientation="vertical" size={0}>
-                <Text type="secondary">API Uptime</Text>
-                <Text strong style={{ fontSize: 20 }}>
-                  <ThunderboltOutlined /> 99.9%
-                </Text>
-              </Space>
-              <Progress
-                type="dashboard"
-                percent={99}
-                size={72}
-                strokeColor="#eb2f96"
-                format={(percent) => `${percent}%`}
-              />
-            </Space>
-          </Card>
-        </Col>
-      </Row>
 
-      <SectionLabel>Orders and Activity</SectionLabel>
-
-      <Row gutter={[16, 16]} align="stretch">
-        <Col xs={24} lg={16}>
+        <Col xs={24} xl={16}>
           <Card
-            title="Recent Orders"
-            extra={<a href="#recent-orders">View All</a>}
+            title="Recent orders"
+            extra={<Link to="/dashboard/invoices">View all</Link>}
             style={{ height: '100%' }}
+            styles={{ body: { paddingTop: 8 } }}
           >
             <Table
+              rowKey="id"
+              size="middle"
+              loading={loading}
               columns={orderColumns}
-              dataSource={recentOrders}
+              dataSource={data?.orders || []}
               pagination={false}
-              size="small"
-              scroll={{ x: 400 }}
+              scroll={{ x: 'max-content' }}
             />
           </Card>
         </Col>
+
+        <Col xs={24} md={12} xl={8}>
+          <Card title="Monthly goals" style={{ height: '100%' }}>
+            {loading || !data ? (
+              <Skeleton active paragraph={{ rows: 5 }} />
+            ) : (
+              <Flex vertical gap={20}>
+                {data.goals.map((goal, index) => {
+                  const percent = Math.round((goal.current / goal.target) * 100);
+                  const format = (value) =>
+                    goal.currency ? formatCurrency(value) : `${value}${goal.suffix || ''}`;
+                  return (
+                    <Flex key={goal.key} align="center" gap={16}>
+                      <Progress
+                        type="circle"
+                        percent={percent}
+                        size={64}
+                        strokeColor={channelColors[index]}
+                      />
+                      <div style={{ minWidth: 0 }}>
+                        <Text strong style={{ display: 'block' }}>
+                          {goal.label}
+                        </Text>
+                        <Text type="secondary" style={{ fontSize: 13 }}>
+                          {format(goal.current)} of {format(goal.target)}
+                        </Text>
+                      </div>
+                    </Flex>
+                  );
+                })}
+              </Flex>
+            )}
+          </Card>
+        </Col>
+
         <Col xs={24} lg={8}>
-          <Card title="Recent Activity" style={{ height: '100%' }}>
-            <Timeline
-              items={activityEvents.map((item) => ({
-                color: item.color,
-                content: (
-                  <Space orientation="vertical" size={0}>
-                    <Text>{item.event}</Text>
-                    <Text type="secondary" style={{ fontSize: 12 }}>
-                      {item.time}
-                    </Text>
-                  </Space>
-                ),
-              }))}
-            />
+          <Card title="Top products" style={{ height: '100%' }}>
+            {loading || !data ? (
+              <Skeleton active paragraph={{ rows: 6 }} />
+            ) : (
+              <ol className="vd-plain-list">
+                {data.topProducts.map((product, index) => {
+                  const share = Math.round((product.revenue / data.topProducts[0].revenue) * 100);
+                  return (
+                    <li key={product.name} className="vd-rank-row">
+                      <span className="vd-rank-row__index">{index + 1}</span>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <Flex justify="space-between" gap={8}>
+                          <Text strong ellipsis>
+                            {product.name}
+                          </Text>
+                          <Text>{formatCurrency(product.revenue)}</Text>
+                        </Flex>
+                        <Flex justify="space-between" gap={8}>
+                          <Text type="secondary" style={{ fontSize: 12 }}>
+                            {product.category}
+                          </Text>
+                          <Text type="secondary" style={{ fontSize: 12 }}>
+                            {product.sold} sold
+                          </Text>
+                        </Flex>
+                        <Progress percent={share} showInfo={false} size="small" />
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
           </Card>
         </Col>
-      </Row>
 
-      <SectionLabel>Team and Schedule</SectionLabel>
-
-      <Row gutter={[16, 16]} align="stretch">
         <Col xs={24} md={12} lg={8}>
           <Card
-            title={
-              <Space>
-                <TeamOutlined /> Team Performance
-              </Space>
-            }
+            title="Recent activity"
+            extra={<Link to="/dashboard/activity">Audit log</Link>}
             style={{ height: '100%' }}
           >
-            <List
-              itemLayout="horizontal"
-              dataSource={teamMembers}
-              renderItem={(member) => (
-                <List.Item>
-                  <List.Item.Meta
-                    avatar={<Avatar icon={<UserOutlined />} />}
-                    title={member.name}
-                    description={member.role}
-                  />
-                  <Progress percent={member.progress} size="small" style={{ width: 96 }} />
-                </List.Item>
-              )}
-            />
-          </Card>
-        </Col>
-        <Col xs={24} md={12} lg={8}>
-          <Card title="Task Progress" style={{ height: '100%' }}>
-            <List
-              itemLayout="vertical"
-              dataSource={taskList}
-              renderItem={(task) => (
-                <List.Item style={{ padding: '10px 0' }}>
-                  <Space orientation="vertical" size={4} style={{ width: '100%' }}>
-                    <Space style={{ width: '100%', justifyContent: 'space-between' }}>
-                      <Text strong>{task.title}</Text>
-                      <Text type="secondary" style={{ fontSize: 12 }}>
-                        {task.due}
+            {loading || !data ? (
+              <Skeleton active paragraph={{ rows: 6 }} />
+            ) : (
+              <Timeline
+                items={data.activity.map((item) => ({
+                  key: item.id,
+                  color: item.color,
+                  content: (
+                    <>
+                      <Text>{item.text}</Text>
+                      <Text type="secondary" style={{ display: 'block', fontSize: 12 }}>
+                        {relativeTime(item.minutesAgo)}
                       </Text>
-                    </Space>
-                    <Progress percent={task.percent} size="small" />
-                  </Space>
-                </List.Item>
-              )}
-            />
+                    </>
+                  ),
+                }))}
+              />
+            )}
           </Card>
         </Col>
-        <Col xs={24} md={24} lg={8}>
-          <Card
-            title="Schedule"
-            style={{ height: '100%' }}
-            styles={{ body: { padding: '0 12px 12px' } }}
-          >
-            <Calendar fullscreen={false} />
-          </Card>
-        </Col>
-      </Row>
 
-      <Row style={{ marginTop: 24 }}>
-        <Col span={24}>
-          <Card>
-            <Space orientation="vertical" size={8} style={{ width: '100%' }}>
-              <Title level={5} style={{ margin: 0 }}>
-                Welcome to ViteDash
-              </Title>
-              <Text type="secondary">
-                {
-                  "ViteDash is built with React 19, Vite 8, and Ant Design 6. It includes responsive layouts, a system-wide light/dark theme powered by Ant Design's ConfigProvider, authentication, and a growing set of starter pages."
-                }
-              </Text>
-              <Divider style={{ margin: '8px 0' }} />
-              <Space wrap>
-                <Button type="primary">Explore Tables</Button>
-                <Button>View Forms</Button>
-                <Button>Manage Users</Button>
-              </Space>
-            </Space>
-          </Card>
+        <Col xs={24} md={12} lg={8}>
+          <TaskCard />
         </Col>
       </Row>
-    </div>
+    </>
   );
 };
 

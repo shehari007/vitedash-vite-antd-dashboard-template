@@ -22,6 +22,8 @@ only thing that resolves every lazy import.
 | `package.json`     | Bump `version`. Additive changes are a minor, fixes are a patch.                                                           |
 | `CHANGELOG.md`     | New section at the top, and a link at the bottom. Written for someone deciding whether to upgrade, not for the commit log. |
 | `README.md` badges | The test count and the first load size. Both are hardcoded.                                                                |
+| `Landing.jsx`      | The `FACTS` list at the top of `src/pages/landing/Landing.jsx` repeats the same numbers on the public landing page.        |
+| `index.html`       | `softwareVersion` in the JSON-LD block.                                                                                    |
 | `SECURITY.md`      | Move the supported versions table along.                                                                                   |
 
 Getting the current numbers:
@@ -46,16 +48,17 @@ node docs/screenshots/capture.mjs
 npm uninstall playwright
 ```
 
-That regenerates all eight images in `docs/screenshots/` and rebuilds
-`public/og-image.png` from the fresh dark mode capture. See
+That regenerates every image in `docs/screenshots/`, the landing page images in
+`public/screens/`, `public/og-image.png`, and the GitHub social preview at
+`docs/social-preview.png`. See
 [docs/screenshots/README.md](docs/screenshots/README.md).
 
 ## 4. Commit, tag, push
 
 ```bash
 git add -A
-git commit -m "v2.2.0"
-git tag -a v2.2.0 -m "v2.2.0"
+git commit -m "v3.0.0"
+git tag -a v3.0.0 -m "v3.0.0"
 git push origin main --follow-tags
 ```
 
@@ -65,11 +68,12 @@ nothing for someone to pin to.
 ## 5. Publish the release
 
 ```bash
-gh release create v2.2.0 --title "v2.2.0" --notes-file release-notes.md
+gh release create v3.0.0 --title "v3.0.0" --notes-file docs/releases/v3.0.0.md
 ```
 
 Or paste into the web UI. Either way, write the notes from the CHANGELOG rather
-than letting GitHub auto-generate them from commit titles. Releases are what
+than letting GitHub generate them from commit titles. Keep each release's notes
+in `docs/releases/` so they are versioned with the code. Releases are what
 notify everyone watching the repository, so they are worth ten minutes.
 
 Lead with what was fixed and what it means for the reader. Save the feature list
@@ -79,4 +83,9 @@ for further down.
 
 - Redeploy the demo at <https://vitedash.msyb.dev> so it matches the tag
 - Check that the social card renders, by pasting the demo link into any chat app
+- If the interface changed, upload `docs/social-preview.png` under the
+  repository's Settings, General, Social preview. GitHub does not read it from
+  the repository on its own
+- Resubmit `https://your-domain/sitemap.xml` in Google Search Console so new
+  pages are crawled sooner
 - If the release is a notable one, cross-post the write up in `docs/blog/`

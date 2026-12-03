@@ -5,8 +5,8 @@ documentation fixes are all welcome, and small pull requests get merged fastest.
 
 ## Getting set up
 
-You need Node 20.19 or newer. If you use `nvm`, the version is pinned in
-`.nvmrc`.
+You need Node 22.22 or newer, or Node 24.15 or newer. Node 24 is what `.nvmrc`
+pins, so `nvm use` picks the right one.
 
 ```bash
 git clone https://github.com/shehari007/vitedash-vite-antd-dashboard-template.git
@@ -61,9 +61,14 @@ To run the checks one at a time:
 2. Add a lazy import and a `<Route>` in `src/App.jsx`
 3. Add an entry to the right group in `src/layout/navConfig.jsx`
 4. Add the label to `nav.items` in **every** file under `src/i18n/locales/`
+5. Add a title and description to `ROUTE_META` in `src/config/seo.js`, and the
+   URL to `public/sitemap.xml` if it is a public page
 
 Start the page with `<PageHeader>` so the breadcrumb and spacing match the rest
-of the app.
+of the app. If the page needs hover or focus styles, put them in a CSS file
+next to the component and import it there, so they ship with the page's own
+chunk. Use the `--vd-*` custom properties for colours rather than hex values,
+and the page will follow light, dark, and the customizer for free.
 
 ## Adding a language
 

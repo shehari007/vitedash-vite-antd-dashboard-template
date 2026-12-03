@@ -1,14 +1,13 @@
 import { Card, Typography, Empty, Button, Space } from 'antd';
 import { PlusOutlined, FileAddOutlined } from '@ant-design/icons';
+import PageHeader from '@/components/PageHeader';
 
-const { Title, Text, Paragraph } = Typography;
+const { Text, Paragraph } = Typography;
 
 const Blank = () => {
   return (
     <div>
-      <Title level={4} style={{ marginBottom: 24 }}>
-        Blank Page
-      </Title>
+      <PageHeader title="Blank Page" subtitle="A starting point for your next screen." />
 
       <Card>
         <Empty

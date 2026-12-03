@@ -1,0 +1,188 @@
+/* Mail
+   Imported by the page itself, so Vite ships it in that page's chunk and it
+   never adds to the first load. Colours come from the --vd-* properties
+   written by ThemeModeContext. */
+
+.mail {
+  display: grid;
+  grid-template-columns: minmax(300px, 380px) 1fr;
+  height: 100%;
+  min-height: 0;
+}
+.mail--with-folders {
+  grid-template-columns: 220px minmax(320px, 400px) 1fr;
+}
+.mail-folders {
+  padding: 16px 12px;
+  border-inline-end: 1px solid var(--vd-border);
+  overflow-y: auto;
+}
+.mail-list {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  border-inline-end: 1px solid var(--vd-border);
+}
+.mail-list__toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 12px 0 20px;
+  border-bottom: 1px solid var(--vd-border);
+}
+.mail-list__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.mail-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 10px 12px 10px 16px;
+  border-bottom: 1px solid var(--vd-border);
+  border-inline-start: 3px solid transparent;
+}
+.mail-row:hover {
+  background: var(--vd-fill);
+}
+.mail-row--unread {
+  border-inline-start-color: var(--vd-primary);
+}
+.mail-row--checked {
+  background: var(--vd-fill);
+}
+.mail-row--active,
+.mail-row--active:hover {
+  background: var(--vd-primary-bg);
+}
+.mail-row__controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding-top: 2px;
+}
+.mail-row__open {
+  all: unset;
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 10px;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.mail-row__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.mail-row__top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--vd-text-3);
+}
+.mail-row__from {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--vd-text);
+}
+.mail-row__time {
+  font-size: 12px;
+  flex-shrink: 0;
+}
+.mail-row__subject,
+.mail-row__snippet {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mail-row__subject {
+  color: var(--vd-text);
+  font-size: 13px;
+}
+.mail-row__snippet {
+  color: var(--vd-text-3);
+  font-size: 13px;
+}
+.mail-row--unread .mail-row__from,
+.mail-row--unread .mail-row__subject {
+  font-weight: 700;
+}
+.mail-row__labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.mail-reader {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+}
+.mail-reader__toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 52px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--vd-border);
+}
+.mail-reader__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 24px 28px;
+}
+.mail-reader__body {
+  margin-top: 24px;
+  max-width: 72ch;
+  font-size: 15px;
+  line-height: 1.7;
+}
+.mail-attachment {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--vd-border);
+  border-radius: var(--vd-radius-lg, 8px);
+  min-width: 220px;
+}
+.mail-attachment__icon {
+  font-size: 22px;
+  color: var(--vd-primary);
+}
+
+@media (max-width: 767px) {
+  .mail-reader__scroll {
+    padding: 16px;
+  }
+}
+
+.mail-row__open:focus-visible {
+  outline: 2px solid var(--vd-primary);
+  outline-offset: 2px;
+}
+
+.mail-folders__label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 16px 12px 6px;
+}

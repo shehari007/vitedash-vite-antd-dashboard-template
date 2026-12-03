@@ -15,18 +15,23 @@
  * Swap it for `channel: 'msedge'`, or drop the option entirely and run
  * `npx playwright install chromium` first.
  */
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 
 const BASE = process.env.BASE || 'http://localhost:4190';
 const OUT = process.env.OUT || 'docs/screenshots';
 const OG_OUT = process.env.OG_OUT || 'public/og-image.png';
+const SOCIAL_OUT = process.env.SOCIAL_OUT || 'docs/social-preview.png';
+/** JPEGs the landing page shows. Lighter than PNG, and served from public/. */
+const SCREENS_OUT = process.env.SCREENS_OUT || 'public/screens';
 const LOGO = process.env.LOGO || 'src/assets/logo/logo-icon.png';
 
 const DESKTOP = { width: 1440, height: 900 };
 const MOBILE = { width: 414, height: 896 };
 /** The size every social network expects for a link preview card. */
 const OG_CARD = { width: 1200, height: 630 };
+/** GitHub's recommended size for a repository's social preview image. */
+const SOCIAL_CARD = { width: 1280, height: 640 };
 
 /** Seed localStorage before the app boots so it starts in the right state. */
 const seed = (mode, language) => `
@@ -58,6 +63,21 @@ const newPage = async (browser, { mode = 'light', language = 'en', viewport = DE
 const shoot = async (page, name) => {
   await page.screenshot({ path: `${OUT}/${name}.png` });
   console.log(`  saved ${name}.png`);
+};
+
+/** The same frame again as a JPEG for the landing page, at a fraction of the size. */
+const shootScreen = async (page, name) => {
+  await page.screenshot({ path: `${SCREENS_OUT}/${name}.jpg`, type: 'jpeg', quality: 80 });
+  console.log(`  saved ${SCREENS_OUT}/${name}.jpg`);
+};
+
+/** Open a route, wait for a piece of text that proves it rendered, and let it settle. */
+const visit = async (browser, path, text, options = {}) => {
+  const page = await newPage(browser, options);
+  await page.goto(`${BASE}${path}`, { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector(`text=${text}`, { timeout: 20000 });
+  await settle(page, options.settle ?? 900);
+  return page;
 };
 
 const dataUri = (path) => `data:image/png;base64,${readFileSync(path).toString('base64')}`;
@@ -131,8 +151,8 @@ const ogCardHtml = () => `
   <h1>Admin dashboard<br />template for<br /><em>React 19</em></h1>
   <p>Vite 8 and Ant Design 6.<br />Free, open source, MIT licensed.</p>
   <div class="pills">
-    <span>336 kB first load</span>
-    <span>Roles built in</span>
+    <span>28 pages</span>
+    <span>Chat, mail, kanban</span>
     <span>Light, dark, and RTL</span>
   </div>
 </div>
@@ -141,18 +161,129 @@ const ogCardHtml = () => `
 </div>
 `;
 
+/**
+ * The 1280x640 image GitHub shows when the repository link is shared. GitHub
+ * does not read it from the repository, so it has to be uploaded by hand under
+ * Settings, General, Social preview. Two screenshots overlap on the right so
+ * the card shows both the dashboard and one of the apps.
+ */
+const socialCardHtml = () => `
+<!doctype html>
+<meta charset="utf-8" />
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: ${SOCIAL_CARD.width}px;
+    height: ${SOCIAL_CARD.height}px;
+    position: relative;
+    overflow: hidden;
+    color: #fff;
+    background:
+      radial-gradient(70% 90% at 90% 0%, rgba(22, 119, 255, 0.35), transparent 60%),
+      radial-gradient(60% 80% at 0% 100%, rgba(114, 46, 209, 0.22), transparent 60%),
+      linear-gradient(160deg, #101b34 0%, #0b1226 100%);
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+  }
+  .grid {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  .left { position: absolute; left: 72px; top: 76px; width: 540px; }
+  .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 36px; }
+  .brand img { width: 52px; height: 52px; display: block; }
+  .brand span { font-size: 36px; letter-spacing: -0.02em; }
+  .brand b { font-weight: 700; }
+  .brand i { font-style: normal; font-weight: 400; color: rgba(255, 255, 255, 0.66); }
+  h1 { font-size: 54px; line-height: 1.08; font-weight: 700; letter-spacing: -0.03em; white-space: nowrap; }
+  h1 em { font-style: normal; color: #7cb8ff; }
+  p { margin-top: 20px; font-size: 22px; color: rgba(255, 255, 255, 0.64); }
+  .pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 34px; width: 520px; }
+  .pills span {
+    font-size: 16px;
+    font-weight: 600;
+    padding: 9px 16px;
+    border-radius: 999px;
+    color: rgba(255, 255, 255, 0.9);
+    background: rgba(106, 168, 255, 0.13);
+    border: 1px solid rgba(106, 168, 255, 0.3);
+  }
+  .url { position: absolute; left: 72px; bottom: 44px; font-size: 17px; color: rgba(255, 255, 255, 0.5); }
+  .shot {
+    position: absolute;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 40px 90px -24px rgba(0, 0, 0, 0.85);
+    background: #0b1226;
+  }
+  .shot img { display: block; width: 100%; }
+  .main { left: 660px; top: 70px; width: 820px; }
+  .inset { left: 600px; top: 330px; width: 470px; }
+</style>
+<div class="grid"></div>
+<div class="left">
+  <div class="brand">
+    <img src="${dataUri(LOGO)}" alt="" />
+    <span><b>Vite</b><i>Dash</i></span>
+  </div>
+  <h1>Free React admin<br />dashboard <em>template</em></h1>
+  <p>React 19 · Vite 8 · Ant Design 6 · MIT</p>
+  <div class="pills">
+    <span>28 pages</span>
+    <span>Chat · Mail · Kanban · Files</span>
+    <span>Dark mode + RTL</span>
+    <span>Roles built in</span>
+  </div>
+</div>
+<div class="url">github.com/shehari007/vitedash-vite-antd-dashboard-template</div>
+<div class="shot main"><img src="${dataUri(`${OUT}/dashboard-dark.png`)}" alt="" /></div>
+<div class="shot inset"><img src="${dataUri(`${OUT}/chat.png`)}" alt="" /></div>
+`;
+
 const run = async () => {
   const browser = await chromium.launch({ channel: 'chrome' });
   const allErrors = [];
+  mkdirSync(SCREENS_OUT, { recursive: true });
 
   // The dashboard, light and dark. Same route both times so the pair lines up.
+  // Charts animate in, so this waits long enough for them to finish drawing.
   for (const mode of ['light', 'dark']) {
-    const page = await newPage(browser, { mode });
-    await page.goto(`${BASE}/dashboard/home`, { waitUntil: 'domcontentloaded' });
-    await page.waitForSelector('nav[aria-label="Main navigation"]', { timeout: 20000 });
-    await page.waitForSelector('text=Recent Activity', { timeout: 20000 });
-    await settle(page);
+    const page = await visit(browser, '/dashboard/home', 'Revenue overview', {
+      mode,
+      settle: 2200,
+    });
     await shoot(page, `dashboard-${mode}`);
+    if (mode === 'dark') await shootScreen(page, 'dashboard-dark');
+    allErrors.push(...page.errors);
+    await page.context().close();
+  }
+
+  // The apps. Each is saved for the README and again as a JPEG for the landing
+  // page, which is why they alternate light and dark: the gallery reads as both.
+  const apps = [
+    { name: 'chat', path: '/dashboard/chat', text: 'Design Team', mode: 'light' },
+    {
+      name: 'mail',
+      path: '/dashboard/mail',
+      text: 'Design review notes',
+      mode: 'dark',
+      // Open a message so the reading pane is not empty.
+      act: (page) => page.click('text=Design review notes for the 3.0 dashboard'),
+    },
+    { name: 'kanban', path: '/dashboard/kanban', text: 'In progress', mode: 'light' },
+    { name: 'files', path: '/dashboard/files', text: 'Storage', mode: 'dark' },
+    { name: 'profile', path: '/dashboard/profile', text: 'Profile strength', mode: 'light' },
+  ];
+  for (const app of apps) {
+    const page = await visit(browser, app.path, app.text, { mode: app.mode });
+    if (app.act) {
+      await app.act(page);
+      await settle(page, 600);
+    }
+    await shoot(page, app.name);
+    if (app.name !== 'profile') await shootScreen(page, app.name);
     allErrors.push(...page.errors);
     await page.context().close();
   }
@@ -163,7 +294,7 @@ const run = async () => {
     await page.goto(`${BASE}/dashboard/charts`, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('text=Revenue and expenses', { timeout: 20000 });
     await page.waitForSelector('.recharts-surface', { timeout: 20000 });
-    await settle(page, 1600);
+    await settle(page, 2200);
     await shoot(page, 'charts');
     allErrors.push(...page.errors);
     await page.context().close();
@@ -236,6 +367,34 @@ const run = async () => {
     await page.context().close();
   }
 
+  // The landing page. Its images live in public/screens, which the running
+  // preview may predate, so those requests are answered from the files this run
+  // just wrote. One run is enough even when every screenshot changed.
+  {
+    const page = await newPage(browser, { mode: 'light' });
+    await page.route('**/screens/*.jpg', (route) =>
+      route.fulfill({
+        path: `${SCREENS_OUT}/${new URL(route.request().url()).pathname.split('/').pop()}`,
+      })
+    );
+    await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('h1', { timeout: 20000 });
+    await settle(page, 1200);
+    await shoot(page, 'landing');
+    allErrors.push(...page.errors);
+    await page.context().close();
+  }
+
+  // GitHub's social preview, composed from screenshots taken in this run.
+  {
+    const page = await newPage(browser, { viewport: SOCIAL_CARD });
+    await page.setContent(socialCardHtml(), { waitUntil: 'load' });
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: SOCIAL_OUT });
+    console.log(`  saved ${SOCIAL_OUT}`);
+    await page.context().close();
+  }
+
   // The social card. Built from the dark screenshot that was just taken, so it
   // can never advertise a version of the app that no longer exists.
   {
@@ -249,9 +408,9 @@ const run = async () => {
 
   await browser.close();
 
-  // The Chat page loads avatars from an external service, so a machine without
-  // network reports those as errors. Everything else is worth failing over.
-  const real = allErrors.filter((e) => !/favicon|pravatar|net::ERR/i.test(e));
+  // Every avatar is generated locally now, so the only expected noise is a
+  // missing favicon. Everything else is worth failing over.
+  const real = allErrors.filter((e) => !/favicon|net::ERR/i.test(e));
   console.log(`\nconsole errors: ${real.length}`);
   real.slice(0, 10).forEach((e) => console.log('  ' + e.slice(0, 200)));
   if (real.length > 0) process.exitCode = 1;

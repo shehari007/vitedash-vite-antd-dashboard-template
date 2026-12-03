@@ -1,0 +1,52 @@
+/* Dashboard home
+   Imported by the page itself, so Vite ships it in that page's chunk and it
+   never adds to the first load. Colours come from the --vd-* properties
+   written by ThemeModeContext. */
+
+.vd-donut-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.vd-rank-row {
+  display: flex;
+  gap: 12px;
+  padding: 8px 0;
+}
+.vd-rank-row + .vd-rank-row {
+  border-top: 1px solid var(--vd-border);
+}
+.vd-rank-row__index {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--vd-fill-strong);
+  color: var(--vd-text-2);
+  margin-top: 2px;
+}
+
+.vd-task {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+}
+.vd-task + .vd-task {
+  border-top: 1px solid var(--vd-border);
+}
+.vd-task__title--done {
+  text-decoration: line-through;
+  color: var(--vd-text-3);
+}

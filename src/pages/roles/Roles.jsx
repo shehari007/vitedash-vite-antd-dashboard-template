@@ -86,7 +86,7 @@ const Roles = () => {
         type="info"
         showIcon
         style={{ marginBottom: 16 }}
-        message={`You are signed in as ${user?.name} with the ${user?.role} role.`}
+        title={`You are signed in as ${user?.name} with the ${user?.role} role.`}
         description="Sign in as editor@vitedash.dev to watch this page disappear from the sidebar and the route start returning a 403."
       />
 

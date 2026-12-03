@@ -19,7 +19,6 @@ import {
   Button,
   Row,
   Col,
-  Typography,
   Space,
   Divider,
   Tabs,
@@ -29,8 +28,8 @@ import {
   App,
 } from 'antd';
 import { UploadOutlined, CheckCircleOutlined } from '@ant-design/icons';
+import PageHeader from '@/components/PageHeader';
 
-const { Title, Text } = Typography;
 const { TextArea } = Input;
 const { RangePicker } = DatePicker;
 
@@ -457,13 +456,12 @@ const MultiStepWizard = () => {
 const Forms = () => {
   return (
     <div>
-      <Title level={4} style={{ marginBottom: 4 }}>
-        Forms
-      </Title>
-      <Text type="secondary">A range of form patterns built entirely with Ant Design.</Text>
+      <PageHeader
+        title="Forms"
+        subtitle="A range of form patterns built entirely with Ant Design."
+      />
 
       <Tabs
-        style={{ marginTop: 24 }}
         defaultActiveKey="basic"
         items={[
           { key: 'basic', label: 'Basic Details', children: <BasicDetailsForm /> },

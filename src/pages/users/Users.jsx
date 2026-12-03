@@ -9,8 +9,7 @@ import {
   DeleteOutlined,
   MailOutlined,
 } from '@ant-design/icons';
-
-const { Title } = Typography;
+import PageHeader from '@/components/PageHeader';
 
 const roleColors = {
   Admin: 'red',
@@ -144,19 +143,15 @@ const Users = () => {
 
   return (
     <div>
-      <Space style={{ width: '100%', justifyContent: 'space-between', marginBottom: 24 }} wrap>
-        <div>
-          <Title level={4} style={{ marginBottom: 4 }}>
-            Users
-          </Title>
-          <Typography.Text type="secondary">
-            Manage team members, roles, and access.
-          </Typography.Text>
-        </div>
-        <Button type="primary" icon={<PlusOutlined />}>
-          Invite User
-        </Button>
-      </Space>
+      <PageHeader
+        title="Users"
+        subtitle="Manage team members, roles, and access."
+        extra={
+          <Button type="primary" icon={<PlusOutlined />}>
+            Invite User
+          </Button>
+        }
+      />
 
       <Card>
         <Input

@@ -1,0 +1,28 @@
+/* Calendar
+   Imported by the page itself, so Vite ships it in that page's chunk and it
+   never adds to the first load. Colours come from the --vd-* properties
+   written by ThemeModeContext. */
+
+.calendar-cell .ant-badge-status-text {
+  font-size: 12px;
+}
+.calendar-cell li {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.calendar-event {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+}
+.calendar-event + .calendar-event {
+  border-top: 1px solid var(--vd-border);
+}
+.calendar-event__bar {
+  width: 4px;
+  align-self: stretch;
+  border-radius: 2px;
+  flex-shrink: 0;
+}

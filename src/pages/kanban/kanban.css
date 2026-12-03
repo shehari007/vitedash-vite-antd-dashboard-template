@@ -1,0 +1,95 @@
+/* Kanban
+   Imported by the page itself, so Vite ships it in that page's chunk and it
+   never adds to the first load. Colours come from the --vd-* properties
+   written by ThemeModeContext. */
+
+.kanban {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(250px, 1fr);
+  gap: 16px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  align-items: start;
+}
+.kanban-col {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--vd-radius-lg, 8px);
+  background: var(--vd-fill);
+  border: 1px solid transparent;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+  min-height: 240px;
+}
+.kanban-col--over {
+  border-color: var(--vd-primary);
+  border-style: dashed;
+  background: var(--vd-primary-bg);
+}
+.kanban-col__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 12px 8px;
+}
+.kanban-col__body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 10px 12px;
+  flex: 1;
+}
+.kanban-col__empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 96px;
+  border: 1px dashed var(--vd-border);
+  border-radius: var(--vd-radius, 8px);
+  color: var(--vd-text-3);
+  font-size: 13px;
+}
+.kanban-card {
+  position: relative;
+  padding: 12px;
+  border-radius: var(--vd-radius-lg, 8px);
+  background: var(--vd-bg);
+  border: 1px solid var(--vd-border);
+  cursor: grab;
+  transition:
+    box-shadow 0.15s ease,
+    opacity 0.15s ease;
+}
+.kanban-card:hover {
+  box-shadow: var(--vd-shadow);
+}
+.kanban-card:active {
+  cursor: grabbing;
+}
+.kanban-card--dragging {
+  opacity: 0.4;
+}
+.kanban-card__meta {
+  font-size: 12px;
+  color: var(--vd-text-3);
+}
+.kanban-card__grip {
+  position: absolute;
+  inset-inline-start: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--vd-text-3);
+  opacity: 0;
+  font-size: 12px;
+}
+.kanban-card:hover .kanban-card__grip {
+  opacity: 0.8;
+}
+.kanban-drop-line {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--vd-primary);
+  margin: -6px 0;
+}

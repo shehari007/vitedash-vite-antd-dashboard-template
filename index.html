@@ -4,45 +4,110 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>ViteDash | React 19 + Vite 8 + Ant Design 6 Admin Dashboard</title>
+    <title>Free React + Ant Design Admin Dashboard Template | ViteDash</title>
     <meta
       name="description"
-      content="ViteDash is a free open source admin dashboard template built with React 19, Vite 8, and Ant Design 6. Role aware navigation, light and dark themes, right to left support, charts, and 25 ready made pages."
+      content="Free open source React admin dashboard template with Vite and Ant Design 6. Chat, mail, kanban, file manager, charts, dark mode, RTL, i18n, and role based access."
+    />
+    <meta
+      name="keywords"
+      content="react admin dashboard template, ant design admin template, vite admin template, react dashboard, admin panel, free admin template, react 19, antd 6"
     />
     <meta name="author" content="Muhammad Sheharyar Butt" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="theme-color" content="#101b34" />
+    <meta name="color-scheme" content="light dark" />
 
-    <!-- Open Graph and Twitter cards. Without these the link previews as a bare
-         URL when someone shares the demo. Replace og:image with a 1200x630 PNG
-         of your own dashboard before launch. -->
+    <!-- Open Graph and Twitter cards. Social crawlers do not run JavaScript, so
+         these static values are what every shared link previews as. RouteMeta
+         keeps the title, description, and URL in step for crawlers that do.
+         Replace the domain and og:image with your own before launch. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="ViteDash" />
+    <meta property="og:locale" content="en_US" />
     <meta
       property="og:title"
-      content="ViteDash, a React 19 + Ant Design 6 admin dashboard template"
+      content="ViteDash, a free React 19 and Ant Design 6 admin dashboard template"
     />
     <meta
       property="og:description"
-      content="Free and open source admin dashboard template. Role aware navigation, light and dark themes, right to left support, charts, and 25 ready made pages."
+      content="28 ready made pages including chat, mail, kanban, and a file manager. Roles, dark mode, right to left support, and a real data layer. MIT licensed."
     />
-    <meta property="og:url" content="https://vitedash.msyb.dev" />
+    <meta property="og:url" content="https://vitedash.msyb.dev/" />
     <meta property="og:image" content="https://vitedash.msyb.dev/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="The ViteDash admin dashboard in dark mode, next to the headline Admin dashboard template for React 19"
+    />
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
-      content="ViteDash, a React 19 + Ant Design 6 admin dashboard template"
+      content="ViteDash, a free React 19 and Ant Design 6 admin dashboard template"
     />
     <meta
       name="twitter:description"
-      content="Free and open source admin dashboard template built with React 19, Vite 8, and Ant Design 6."
+      content="28 ready made pages including chat, mail, kanban, and a file manager. Free and MIT licensed."
     />
     <meta name="twitter:image" content="https://vitedash.msyb.dev/og-image.png" />
+    <meta name="twitter:image:alt" content="The ViteDash admin dashboard in dark mode" />
 
-    <link rel="canonical" href="https://vitedash.msyb.dev" />
+    <!-- No static canonical here on purpose. Every route is served this same
+         file, so a hard coded canonical would point all of them at the home
+         page and tell Google they are duplicates. RouteMeta writes the right
+         one for each route. -->
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+
+    <!-- Structured data, so search engines know this is a free piece of software
+         with source code, not an article about one. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://vitedash.msyb.dev/#website",
+            "name": "ViteDash",
+            "url": "https://vitedash.msyb.dev/",
+            "description": "Free React admin dashboard template built with Vite and Ant Design.",
+            "inLanguage": "en"
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "ViteDash",
+            "url": "https://vitedash.msyb.dev/",
+            "applicationCategory": "DeveloperApplication",
+            "applicationSubCategory": "Admin dashboard template",
+            "operatingSystem": "Any",
+            "softwareVersion": "3.0.0",
+            "description": "Free open source React 19 admin dashboard template built with Vite 8 and Ant Design 6, with chat, mail, kanban, file manager, charts, dark mode, right to left support, and role based access.",
+            "image": "https://vitedash.msyb.dev/og-image.png",
+            "license": "https://opensource.org/licenses/MIT",
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "author": {
+              "@type": "Person",
+              "name": "Muhammad Sheharyar Butt",
+              "url": "https://github.com/shehari007"
+            }
+          },
+          {
+            "@type": "SoftwareSourceCode",
+            "name": "vitedash-vite-antd-dashboard-template",
+            "codeRepository": "https://github.com/shehari007/vitedash-vite-antd-dashboard-template",
+            "programmingLanguage": ["JavaScript", "React"],
+            "runtimePlatform": "Node.js",
+            "license": "https://opensource.org/licenses/MIT",
+            "author": { "@type": "Person", "name": "Muhammad Sheharyar Butt" }
+          }
+        ]
+      }
+    </script>
 
     <!-- Inter is installed as a dependency and bundled by Vite, see main.jsx.
          Loading it from fonts.googleapis.com instead would block the first
@@ -90,6 +155,21 @@
     <div id="root">
       <div id="app-splash"><span></span></div>
     </div>
+    <!-- What a visitor or crawler without JavaScript gets: a real description
+         and links, rather than an empty page. -->
+    <noscript>
+      <h1>ViteDash, a free React admin dashboard template</h1>
+      <p>
+        ViteDash is an open source admin dashboard template built with React 19, Vite 8, and Ant
+        Design 6. It includes 28 pages such as a dashboard, analytics, chat, mail, kanban, a file
+        manager, user management, and authentication screens. This demo needs JavaScript to run.
+      </p>
+      <p>
+        <a href="https://github.com/shehari007/vitedash-vite-antd-dashboard-template"
+          >View the source code on GitHub</a
+        >
+      </p>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

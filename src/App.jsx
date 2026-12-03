@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import DashboardLayout from '@/layout/DashboardLayout';
 import RequireRole from '@/components/RequireRole';
 import PageLoader from '@/components/PageLoader';
+import RouteMeta from '@/components/RouteMeta';
 import ErrorPage from '@/pages/errors/ErrorPage';
 import { ROLES } from '@/context/auth-context';
 
@@ -19,7 +20,8 @@ import { ROLES } from '@/context/auth-context';
  * and header stay put while the next page loads.
  * ------------------------------------------------------------------------- */
 
-// Auth and standalone pages
+// Public and standalone pages
+const Landing = lazy(() => import('@/pages/landing/Landing'));
 const SignIn = lazy(() => import('@/pages/auth/SignIn'));
 const SignUp = lazy(() => import('@/pages/auth/SignUp'));
 const ForgotPassword = lazy(() => import('@/pages/auth/ForgotPassword'));
@@ -39,6 +41,8 @@ const Products = lazy(() => import('@/pages/products/Products'));
 const Kanban = lazy(() => import('@/pages/kanban/Kanban'));
 const Invoices = lazy(() => import('@/pages/invoices/Invoices'));
 const Chat = lazy(() => import('@/pages/chat/Chat'));
+const Mail = lazy(() => import('@/pages/mail/Mail'));
+const FileManager = lazy(() => import('@/pages/files/FileManager'));
 const Notifications = lazy(() => import('@/pages/notifications/Notifications'));
 const ActivityLog = lazy(() => import('@/pages/activity/ActivityLog'));
 const Forms = lazy(() => import('@/pages/forms/Forms'));
@@ -50,9 +54,14 @@ const Settings = lazy(() => import('@/pages/settings/Settings'));
 
 const App = () => (
   <BrowserRouter>
+    <RouteMeta />
     <Suspense fallback={<PageLoader variant="spinner" minHeight="100dvh" />}>
       <Routes>
-        <Route path="/" element={<Navigate to="/dashboard/home" replace />} />
+        {/* The public landing page. It is what search engines index for the
+            root URL, so it carries real copy rather than a redirect. For an
+            internal tool that should open straight into the app, replace it
+            with: <Route path="/" element={<Navigate to="/dashboard/home" replace />} /> */}
+        <Route path="/" element={<Landing />} />
 
         <Route path="/signin" element={<SignIn />} />
         <Route path="/signup" element={<SignUp />} />
@@ -79,6 +88,8 @@ const App = () => (
           <Route path="kanban" element={<Kanban />} />
           <Route path="invoices" element={<Invoices />} />
           <Route path="chat" element={<Chat />} />
+          <Route path="mail" element={<Mail />} />
+          <Route path="files" element={<FileManager />} />
           <Route path="notifications" element={<Notifications />} />
           <Route path="activity" element={<ActivityLog />} />
           <Route path="forms" element={<Forms />} />

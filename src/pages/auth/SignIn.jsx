@@ -36,7 +36,7 @@ const SignIn = () => {
       subtitle={t('auth.signInSubtitle')}
     >
       <Space orientation="vertical" size="large" style={{ width: '100%' }}>
-        <Alert type="info" showIcon message={t('auth.demoHint')} />
+        <Alert type="info" showIcon title={t('auth.demoHint')} />
 
         <Form
           onFinish={handleOnSubmit}

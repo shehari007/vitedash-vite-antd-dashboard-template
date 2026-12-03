@@ -18,8 +18,10 @@ import {
   MobileOutlined,
   TabletOutlined,
 } from '@ant-design/icons';
+import { useTranslation } from 'react-i18next';
+import PageHeader from '@/components/PageHeader';
 
-const { Title, Text } = Typography;
+const { Text } = Typography;
 
 const trafficSources = [
   { label: 'Organic Search', value: 42, color: '#1677ff' },
@@ -94,30 +96,27 @@ const topPageColumns = [
 ];
 
 const Analytics = () => {
+  const { t } = useTranslation();
   const [range, setRange] = useState('7d');
   const maxVisitors = Math.max(...weeklyVisitors.map((entry) => entry.value));
 
   return (
     <div>
-      <Space style={{ width: '100%', justifyContent: 'space-between', marginBottom: 24 }} wrap>
-        <div>
-          <Title level={4} style={{ marginBottom: 4 }}>
-            Analytics
-          </Title>
-          <Text type="secondary">
-            {"Key metrics built with Ant Design's Progress and Statistic components."}
-          </Text>
-        </div>
-        <Segmented
-          value={range}
-          onChange={setRange}
-          options={[
-            { label: '7 Days', value: '7d' },
-            { label: '30 Days', value: '30d' },
-            { label: '90 Days', value: '90d' },
-          ]}
-        />
-      </Space>
+      <PageHeader
+        title={t('page.analytics.title')}
+        subtitle={t('page.analytics.subtitle')}
+        extra={
+          <Segmented
+            value={range}
+            onChange={setRange}
+            options={[
+              { label: '7 Days', value: '7d' },
+              { label: '30 Days', value: '30d' },
+              { label: '90 Days', value: '90d' },
+            ]}
+          />
+        }
+      />
 
       <Row gutter={[16, 16]} align="stretch">
         <Col xs={24} sm={12} lg={6}>

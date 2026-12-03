@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { App as AntApp, ConfigProvider, theme as antdTheme } from 'antd';
 import { useTranslation } from 'react-i18next';
 import enUS from 'antd/locale/en_US';
@@ -47,6 +47,48 @@ const getInitialTokens = () => {
 
 const prefersReducedMotion = () =>
   window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+
+/**
+ * Mirrors a handful of antd tokens onto <html> as CSS custom properties.
+ *
+ * Inline styles cannot express :hover or :focus-within, so the few patterns
+ * that need them (chat bubbles, mail rows, kanban drop targets) live in
+ * index.css and read their colours from these variables. Because they are
+ * written from the live token, they follow light, dark, and every change made
+ * in the customizer without a second stylesheet.
+ */
+const ThemeCssVars = () => {
+  const { token } = antdTheme.useToken();
+
+  useLayoutEffect(() => {
+    const vars = {
+      '--vd-primary': token.colorPrimary,
+      '--vd-primary-bg': token.colorPrimaryBg,
+      '--vd-primary-bg-hover': token.colorPrimaryBgHover,
+      '--vd-primary-border': token.colorPrimaryBorder,
+      '--vd-bg': token.colorBgContainer,
+      '--vd-bg-layout': token.colorBgLayout,
+      '--vd-bg-elevated': token.colorBgElevated,
+      '--vd-fill': token.colorFillQuaternary,
+      '--vd-fill-hover': token.colorFillTertiary,
+      '--vd-fill-strong': token.colorFillSecondary,
+      '--vd-border': token.colorBorderSecondary,
+      '--vd-text': token.colorText,
+      '--vd-text-2': token.colorTextSecondary,
+      '--vd-text-3': token.colorTextTertiary,
+      '--vd-success': token.colorSuccess,
+      '--vd-warning': token.colorWarning,
+      '--vd-error': token.colorError,
+      '--vd-radius': `${token.borderRadius}px`,
+      '--vd-radius-lg': `${token.borderRadiusLG}px`,
+      '--vd-shadow': token.boxShadowTertiary,
+    };
+    const { style } = document.documentElement;
+    Object.entries(vars).forEach(([name, value]) => style.setProperty(name, value));
+  }, [token]);
+
+  return null;
+};
 
 export const ThemeModeProvider = ({ children }) => {
   const { i18n } = useTranslation();
@@ -206,7 +248,10 @@ export const ThemeModeProvider = ({ children }) => {
           },
         }}
       >
-        <AntApp>{children}</AntApp>
+        <AntApp>
+          <ThemeCssVars />
+          {children}
+        </AntApp>
       </ConfigProvider>
     </ThemeModeContext.Provider>
   );

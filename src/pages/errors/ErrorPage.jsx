@@ -1,19 +1,18 @@
-import { Card, Result, Button, Typography, Space } from 'antd';
+import { Card, Result, Button, Space } from 'antd';
 import { useNavigate } from 'react-router-dom';
-
-const { Title, Text } = Typography;
+import PageHeader from '@/components/PageHeader';
 
 const ErrorPage = ({ status, title, subTitle }) => {
   const navigate = useNavigate();
 
   return (
     <div>
-      <Title level={4} style={{ marginBottom: 4 }}>
-        Error Pages
-      </Title>
-      <Text type="secondary">{`Example ${title} page built with Ant Design's Result component.`}</Text>
+      <PageHeader
+        title="Error Pages"
+        subtitle={`Example ${title} page built with Ant Design's Result component.`}
+      />
 
-      <Card style={{ marginTop: 24 }}>
+      <Card>
         <Result
           status={status}
           title={title}

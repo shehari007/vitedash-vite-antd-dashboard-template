@@ -8,6 +8,12 @@ with screenshots of the previous version.
 | --------------------- | --------------------------------------------------------------------- |
 | `dashboard-light.png` | `/dashboard/home` in light mode, sidebar expanded                     |
 | `dashboard-dark.png`  | The same route in dark mode, so the pair lines up exactly             |
+| `chat.png`            | `/dashboard/chat` in light mode, a group channel open                 |
+| `mail.png`            | `/dashboard/mail` in dark mode, with a message open in the reader     |
+| `kanban.png`          | `/dashboard/kanban` in light mode                                     |
+| `files.png`           | `/dashboard/files` in dark mode                                       |
+| `profile.png`         | `/dashboard/profile` in light mode                                    |
+| `landing.png`         | The public landing page at `/`                                        |
 | `charts.png`          | `/dashboard/charts` in dark mode, where the themed tooltips read best |
 | `command-palette.png` | The palette opened with a real Ctrl+K, mid search                     |
 | `products.png`        | The service layer page, with filters, sorting, and paging             |
@@ -15,8 +21,13 @@ with screenshots of the previous version.
 | `rtl.png`             | The dashboard in Arabic, layout fully mirrored                        |
 | `mobile.png`          | A 414px viewport with the navigation drawer open                      |
 
-All eight are 1440 x 900 at a device pixel ratio of 1, except the mobile shot at
-414 x 896. Every file is under 160 kB.
+All of them are 1440 x 900 at a device pixel ratio of 1, except the mobile shot
+at 414 x 896. Every file is under 400 kB, and all but the landing page are under
+200 kB.
+
+The same run also writes JPEG copies of the dashboard and the four apps to
+`public/screens/`. Those are what the landing page shows, at roughly a third of
+the size of the PNGs.
 
 ## Regenerating them
 
@@ -42,18 +53,21 @@ before first paint and there is no flash of the wrong mode in the capture. It
 also fails the run if the console logged an error, which means a screenshot
 never quietly documents a broken page.
 
-## The social card
+## The social cards
 
-The same script also writes **`public/og-image.png`** at 1200 x 630, which is
-what appears when the demo link is shared. It is composed in the browser from
-the dark mode screenshot taken moments earlier in the same run, so the card can
-never advertise a version of the app that no longer exists.
+The same script writes two cards, both composed in the browser from screenshots
+taken moments earlier in the same run, so neither can advertise a version of the
+app that no longer exists.
 
-Edit the headline and the three pills in the `ogCardHtml` template inside
-[`capture.mjs`](capture.mjs).
+- **`public/og-image.png`**, 1200 x 630, is what appears when the demo link is
+  shared. Edit it in the `ogCardHtml` template.
+- **`docs/social-preview.png`**, 1280 x 640, is what appears when the GitHub
+  repository link is shared. Edit it in the `socialCardHtml` template. GitHub
+  does not read this file on its own, so upload it under the repository's
+  Settings, General, Social preview after a redesign.
 
-GitHub keeps its own copy for repository link previews, so upload the same file
-under Settings, General, Social preview after a redesign.
+The landing page is captured with its image requests answered from the files the
+run just wrote, so one run is enough even when every screenshot changed.
 
 ## Still worth adding by hand
 

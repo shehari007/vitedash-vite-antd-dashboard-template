@@ -1,20 +1,37 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Update the domain to your own before deploying. Only the entry points are
-  listed: the dashboard is one client rendered app, so listing every route adds
-  nothing a crawler can use.
+  Replace vitedash.msyb.dev with your own domain before deploying.
+
+  Every public demo page is listed. The app is client rendered, but Google runs
+  the JavaScript, and RouteMeta gives each of these routes its own title,
+  description, and canonical URL, so each one can rank on its own. Error pages,
+  the lock screen, and the maintenance page are left out because they are
+  marked noindex.
 -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://vitedash.msyb.dev/</loc>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://vitedash.msyb.dev/dashboard/home</loc>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://vitedash.msyb.dev/signin</loc>
-    <priority>0.5</priority>
-  </url>
+  <url><loc>https://vitedash.msyb.dev/</loc><lastmod>2026-12-03</lastmod><changefreq>monthly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://vitedash.msyb.dev/dashboard/home</loc><lastmod>2026-12-03</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://vitedash.msyb.dev/dashboard/analytics</loc><lastmod>2026-12-03</lastmod><priority>0.7</priority></url>
+  <url><loc>https://vitedash.msyb.dev/dashboard/charts</loc><lastmod>2026-12-03</lastmod><priority>0.7</priority></url>
+  <url><loc>https://vitedash.msyb.dev/dashboard/chat</loc><lastmod>2026-12-03</lastmod><priority>0.8</priority></url>
+  <url><loc>https://vitedash.msyb.dev/dashboard/mail</loc><lastmod>2026-12-03</lastmod><priority>0.8</priority></url>
+  <url><loc>https://vitedash.msyb.dev/dashboard/calendar</loc><lastmod>2026-12-03</lastmod><priority>0.7</priority></url>
+  <url><loc>https://vitedash.msyb.dev/dashboard/kanban</loc><lastmod>2026-12-03</lastmod><priority>0.8</priority></url>
+  <url><loc>https://vitedash.msyb.dev/dashboard/files</loc><lastmod>2026-12-03</lastmod><priority>0.8</priority></url>
+  <url><loc>https://vitedash.msyb.dev/dashboard/users</loc><lastmod>2026-12-03</lastmod><priority>0.6</priority></url>
+  <url><loc>https://vitedash.msyb.dev/dashboard/roles</loc><lastmod>2026-12-03</lastmod><priority>0.6</priority></url>
+  <url><loc>https://vitedash.msyb.dev/dashboard/tables</loc><lastmod>2026-12-03</lastmod><priority>0.6</priority></url>
+  <url><loc>https://vitedash.msyb.dev/dashboard/products</loc><lastmod>2026-12-03</lastmod><priority>0.6</priority></url>
+  <url><loc>https://vitedash.msyb.dev/dashboard/invoices</loc><lastmod>2026-12-03</lastmod><priority>0.6</priority></url>
+  <url><loc>https://vitedash.msyb.dev/dashboard/profile</loc><lastmod>2026-12-03</lastmod><priority>0.7</priority></url>
+  <url><loc>https://vitedash.msyb.dev/dashboard/settings</loc><lastmod>2026-12-03</lastmod><priority>0.5</priority></url>
+  <url><loc>https://vitedash.msyb.dev/dashboard/notifications</loc><lastmod>2026-12-03</lastmod><priority>0.5</priority></url>
+  <url><loc>https://vitedash.msyb.dev/dashboard/activity</loc><lastmod>2026-12-03</lastmod><priority>0.5</priority></url>
+  <url><loc>https://vitedash.msyb.dev/dashboard/forms</loc><lastmod>2026-12-03</lastmod><priority>0.6</priority></url>
+  <url><loc>https://vitedash.msyb.dev/dashboard/pricing</loc><lastmod>2026-12-03</lastmod><priority>0.6</priority></url>
+  <url><loc>https://vitedash.msyb.dev/dashboard/faq</loc><lastmod>2026-12-03</lastmod><priority>0.5</priority></url>
+  <url><loc>https://vitedash.msyb.dev/dashboard/blank</loc><lastmod>2026-12-03</lastmod><priority>0.3</priority></url>
+  <url><loc>https://vitedash.msyb.dev/signin</loc><lastmod>2026-12-03</lastmod><priority>0.5</priority></url>
+  <url><loc>https://vitedash.msyb.dev/signup</loc><lastmod>2026-12-03</lastmod><priority>0.5</priority></url>
+  <url><loc>https://vitedash.msyb.dev/forgot-password</loc><lastmod>2026-12-03</lastmod><priority>0.4</priority></url>
 </urlset>
