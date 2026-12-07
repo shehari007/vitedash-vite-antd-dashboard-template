@@ -18,6 +18,13 @@ updates:
     commit-message:
       prefix: 'deps'
       prefix-development: 'deps-dev'
+    ignore:
+      # eslint-plugin-react 7.37 and eslint-plugin-jsx-a11y 6.10 still cap their
+      # peer range at ESLint 9. Drop these two entries once both accept ESLint 10.
+      - dependency-name: 'eslint'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@eslint/js'
+        update-types: ['version-update:semver-major']
     groups:
       # Both groups are restricted to minor and patch on purpose.
       #
