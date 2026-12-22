@@ -1,7 +1,5 @@
-import { Card, Space, Typography, theme } from 'antd';
+import { Card, theme } from 'antd';
 import { ResponsiveContainer } from 'recharts';
-
-const { Text } = Typography;
 
 /**
  * Card shell for a chart.
@@ -18,16 +16,13 @@ const { Text } = Typography;
 const ChartCard = ({ title, subtitle, extra, height = 300, loading, children }) => (
   <Card
     loading={loading}
+    className="vd-chart-card"
     title={
       title && (
-        <Space orientation="vertical" size={0}>
+        <span className="vd-chart-card__titles">
           <span>{title}</span>
-          {subtitle && (
-            <Text type="secondary" style={{ fontSize: 12, fontWeight: 400 }}>
-              {subtitle}
-            </Text>
-          )}
-        </Space>
+          {subtitle && <span className="vd-chart-card__subtitle">{subtitle}</span>}
+        </span>
       )
     }
     extra={extra}

@@ -10,22 +10,27 @@ import {
   Input,
   Modal,
   Select,
-  Tag,
   Tooltip,
-  Typography,
 } from 'antd';
 import {
   CalendarOutlined,
+  CheckCircleFilled,
   CheckSquareOutlined,
+  CloseOutlined,
   DeleteOutlined,
   EditOutlined,
+  FilterOutlined,
   FlagFilled,
+  FlagOutlined,
   HolderOutlined,
+  InboxOutlined,
   MessageOutlined,
   MoreOutlined,
   PlusOutlined,
   SearchOutlined,
   SwapOutlined,
+  UserOutlined,
+  WarningOutlined,
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
@@ -41,22 +46,35 @@ import {
 import { filterTasks, moveTask } from './kanbanModel';
 import './kanban.css';
 
-const { Text } = Typography;
-
 const hydrate = (tasks) =>
   tasks.map(({ dueInDays, ...task }) => ({
     ...task,
     due: dayjs().add(dueInDays, 'day').startOf('day').valueOf(),
   }));
 
+/** `tone` is a vd-tone name when the date needs attention, otherwise null. */
 const dueLabel = (due, done) => {
   const days = dayjs(due).diff(dayjs().startOf('day'), 'day');
-  if (done) return { text: dayjs(due).format('MMM D'), tone: 'secondary' };
-  if (days < 0) return { text: 'Overdue', tone: 'danger' };
-  if (days === 0) return { text: 'Due today', tone: 'warning' };
-  if (days === 1) return { text: 'Tomorrow', tone: 'warning' };
-  return { text: dayjs(due).format('MMM D'), tone: 'secondary' };
+  if (done) return { text: dayjs(due).format('MMM D'), tone: null };
+  if (days < 0) return { text: 'Overdue', tone: 'red' };
+  if (days === 0) return { text: 'Due today', tone: 'amber' };
+  if (days === 1) return { text: 'Tomorrow', tone: 'amber' };
+  return { text: dayjs(due).format('MMM D'), tone: null };
 };
+
+/* The data names antd preset colours. Map them onto the shared tone palette so
+   tags stay readable in dark mode too. */
+const TAG_TONES = {
+  magenta: 'pink',
+  blue: 'blue',
+  gold: 'amber',
+  purple: 'violet',
+  green: 'green',
+  cyan: 'cyan',
+};
+const tagTone = (tag) => TAG_TONES[KANBAN_TAGS[tag]] || 'gray';
+
+const PRIORITY_TONES = { urgent: 'red', high: 'amber', medium: 'blue', low: 'gray' };
 
 /**
  * A Kanban board with native HTML drag and drop, and no library behind it.
@@ -157,14 +175,14 @@ const Kanban = () => {
         }
       />
 
-      <Flex gap={8} wrap align="center" style={{ marginBottom: 16 }}>
+      <div className="kanban-toolbar">
         <Input
           allowClear
-          prefix={<SearchOutlined style={{ opacity: 0.5 }} />}
+          prefix={<SearchOutlined style={{ color: 'var(--vd-text-3)' }} />}
           placeholder="Search tasks"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          style={{ width: 240 }}
+          className="kanban-toolbar__search"
           aria-label="Search tasks"
         />
         <Select
@@ -172,8 +190,9 @@ const Kanban = () => {
           placeholder="Anyone"
           value={assignee}
           onChange={setAssignee}
-          style={{ width: 180 }}
+          className="kanban-toolbar__select"
           aria-label="Filter by assignee"
+          prefix={<UserOutlined style={{ color: 'var(--vd-text-3)' }} />}
           options={KANBAN_TEAM.map((name) => ({ value: name, label: name }))}
         />
         <Select
@@ -181,8 +200,9 @@ const Kanban = () => {
           placeholder="Any priority"
           value={priority}
           onChange={setPriority}
-          style={{ width: 150 }}
+          className="kanban-toolbar__select"
           aria-label="Filter by priority"
+          prefix={<FlagOutlined style={{ color: 'var(--vd-text-3)' }} />}
           options={Object.entries(KANBAN_PRIORITIES).map(([key, meta]) => ({
             value: key,
             label: meta.label,
@@ -190,32 +210,37 @@ const Kanban = () => {
         />
         {filtersOn && (
           <Button
-            type="link"
+            type="text"
+            icon={<CloseOutlined />}
             onClick={() => {
               setQuery('');
               setAssignee(null);
               setPriority(null);
             }}
           >
-            Clear filters
+            Clear
           </Button>
         )}
-        <Avatar.Group max={{ count: 5 }} style={{ marginInlineStart: 'auto' }}>
-          {KANBAN_TEAM.map((name) => (
-            <Tooltip key={name} title={name}>
-              <span>
-                <UserAvatar name={name} size={30} />
-              </span>
-            </Tooltip>
-          ))}
-        </Avatar.Group>
-      </Flex>
+        <div className="kanban-toolbar__team">
+          <span className="kanban-toolbar__team-label">Team</span>
+          <Avatar.Group max={{ count: 5 }}>
+            {KANBAN_TEAM.map((name) => (
+              <Tooltip key={name} title={name}>
+                <span>
+                  <UserAvatar name={name} size={28} />
+                </span>
+              </Tooltip>
+            ))}
+          </Avatar.Group>
+        </div>
+      </div>
 
       <div className="kanban">
         {KANBAN_COLUMNS.map((column) => {
           const cards = visible.filter((task) => task.status === column.key);
           const total = tasks.filter((task) => task.status === column.key).length;
-          const overLimit = column.limit && total > column.limit;
+          const overLimit = Boolean(column.limit) && total > column.limit;
+          const atLimit = Boolean(column.limit) && total === column.limit;
           const isOver = dragId && over?.status === column.key;
 
           return (
@@ -232,40 +257,54 @@ const Kanban = () => {
               onDrop={(event) => onDrop(event, column.key)}
             >
               <header className="kanban-col__head">
-                <span className="vd-dot" style={{ background: column.color }} />
-                <Text strong id={`kanban-${column.key}`}>
+                <span className="kanban-col__dot" style={{ background: column.color }} />
+                <h2 className="kanban-col__title" id={`kanban-${column.key}`}>
                   {column.title}
-                </Text>
+                </h2>
                 <Tooltip
-                  title={column.limit ? `Work in progress limit: ${column.limit}` : undefined}
+                  title={
+                    column.limit
+                      ? `${total} of ${column.limit} allowed in progress${overLimit ? ', over the limit' : ''}`
+                      : `${total} tasks`
+                  }
                 >
-                  <Tag
-                    variant="filled"
-                    color={overLimit ? 'error' : 'default'}
-                    style={{ marginInlineEnd: 0 }}
+                  <span
+                    className={`kanban-count${overLimit ? ' vd-tone--red' : atLimit ? ' vd-tone--amber' : ''}`}
                   >
+                    {overLimit && <WarningOutlined aria-hidden="true" />}
                     {column.limit ? `${total} / ${column.limit}` : total}
-                  </Tag>
+                  </span>
                 </Tooltip>
-                <Button
-                  type="text"
-                  size="small"
-                  icon={<PlusOutlined />}
-                  onClick={() => openEditor(null, column.key)}
-                  aria-label={`Add a task to ${column.title}`}
-                  style={{ marginInlineStart: 'auto' }}
-                />
+                <Tooltip title={`Add to ${column.title}`}>
+                  <Button
+                    type="text"
+                    size="small"
+                    icon={<PlusOutlined />}
+                    onClick={() => openEditor(null, column.key)}
+                    aria-label={`Add a task to ${column.title}`}
+                    className="kanban-col__add"
+                  />
+                </Tooltip>
+                {column.limit && (
+                  <span
+                    className={`kanban-wip${overLimit ? ' kanban-wip--over' : atLimit ? ' kanban-wip--full' : ''}`}
+                    aria-hidden="true"
+                  >
+                    <span style={{ width: `${Math.min(100, (total / column.limit) * 100)}%` }} />
+                  </span>
+                )}
               </header>
 
               <div className="kanban-col__body">
                 {cards.map((task) => {
-                  const due = dueLabel(task.due, task.status === 'done');
+                  const done = task.status === 'done';
+                  const due = dueLabel(task.due, done);
                   const prio = KANBAN_PRIORITIES[task.priority];
                   return (
                     <Fragment key={task.id}>
                       {isOver && over.beforeId === task.id && <div className="kanban-drop-line" />}
                       <article
-                        className={`kanban-card${dragId === task.id ? ' kanban-card--dragging' : ''}`}
+                        className={`kanban-card${dragId === task.id ? ' kanban-card--dragging' : ''}${done ? ' kanban-card--done' : ''}`}
                         draggable
                         onDragStart={(event) => {
                           event.dataTransfer.setData('text/plain', task.id);
@@ -276,96 +315,126 @@ const Kanban = () => {
                         onDragOver={(event) => onCardDragOver(event, task)}
                         aria-label={task.title}
                       >
-                        <Flex justify="space-between" align="center" gap={8}>
-                          <Tag color={KANBAN_TAGS[task.tag]} style={{ marginInlineEnd: 0 }}>
+                        <div className="kanban-card__top">
+                          <span className="kanban-pill kanban-tag">
+                            <span
+                              className={`kanban-tag__dot vd-tone--${tagTone(task.tag)}`}
+                              aria-hidden="true"
+                            />
                             {task.tag}
-                          </Tag>
-                          <Flex align="center" gap={2}>
-                            <Tooltip title={`${prio.label} priority`}>
-                              <FlagFilled
-                                style={{ color: prio.color }}
-                                aria-label={`${prio.label} priority`}
-                              />
-                            </Tooltip>
-                            <Dropdown
-                              trigger={['click']}
-                              placement="bottomRight"
-                              menu={{
-                                items: [
-                                  {
-                                    key: 'edit',
-                                    icon: <EditOutlined />,
-                                    label: 'Edit',
-                                    onClick: () => openEditor(task),
-                                  },
-                                  {
-                                    key: 'move',
-                                    icon: <SwapOutlined />,
-                                    label: 'Move to',
-                                    children: KANBAN_COLUMNS.filter(
-                                      (target) => target.key !== task.status
-                                    ).map((target) => ({
-                                      key: `move-${target.key}`,
-                                      label: target.title,
-                                      onClick: () => move(task.id, target.key),
-                                    })),
-                                  },
-                                  { type: 'divider' },
-                                  {
-                                    key: 'delete',
-                                    icon: <DeleteOutlined />,
-                                    label: 'Delete',
-                                    danger: true,
-                                    onClick: () => remove(task),
-                                  },
-                                ],
-                              }}
-                            >
-                              <Button
-                                type="text"
-                                size="small"
-                                icon={<MoreOutlined />}
-                                aria-label={`Options for ${task.title}`}
-                              />
-                            </Dropdown>
-                          </Flex>
-                        </Flex>
+                          </span>
+                          <span
+                            className={`kanban-pill vd-tone--${PRIORITY_TONES[task.priority] || 'gray'}`}
+                          >
+                            <FlagFilled aria-hidden="true" />
+                            {prio.label}
+                            <span className="vd-visually-hidden"> priority</span>
+                          </span>
+                          <Dropdown
+                            trigger={['click']}
+                            placement="bottomRight"
+                            menu={{
+                              items: [
+                                {
+                                  key: 'edit',
+                                  icon: <EditOutlined />,
+                                  label: 'Edit',
+                                  onClick: () => openEditor(task),
+                                },
+                                {
+                                  key: 'move',
+                                  icon: <SwapOutlined />,
+                                  label: 'Move to',
+                                  children: KANBAN_COLUMNS.filter(
+                                    (target) => target.key !== task.status
+                                  ).map((target) => ({
+                                    key: `move-${target.key}`,
+                                    label: target.title,
+                                    onClick: () => move(task.id, target.key),
+                                  })),
+                                },
+                                { type: 'divider' },
+                                {
+                                  key: 'delete',
+                                  icon: <DeleteOutlined />,
+                                  label: 'Delete',
+                                  danger: true,
+                                  onClick: () => remove(task),
+                                },
+                              ],
+                            }}
+                          >
+                            <Button
+                              type="text"
+                              size="small"
+                              className="kanban-card__menu"
+                              icon={<MoreOutlined />}
+                              aria-label={`Options for ${task.title}`}
+                            />
+                          </Dropdown>
+                        </div>
 
-                        <Text
-                          strong
-                          delete={task.status === 'done'}
-                          type={task.status === 'done' ? 'secondary' : undefined}
-                          style={{ display: 'block', margin: '10px 0 12px' }}
+                        <p
+                          className={`kanban-card__title${done ? ' kanban-card__title--done' : ''}`}
                         >
+                          {done && (
+                            <CheckCircleFilled className="kanban-card__done" aria-label="Done" />
+                          )}
                           {task.title}
-                        </Text>
+                        </p>
 
-                        <Flex justify="space-between" align="center" gap={8}>
-                          <Avatar.Group max={{ count: 3 }} size={24}>
-                            {task.assignees.map((name) => (
-                              <Tooltip key={name} title={name}>
-                                <span>
-                                  <UserAvatar name={name} size={24} />
-                                </span>
-                              </Tooltip>
-                            ))}
-                          </Avatar.Group>
-                          <Flex gap={10} align="center" className="kanban-card__meta">
-                            {task.checklist && (
-                              <span>
-                                <CheckSquareOutlined /> {task.checklist[0]}/{task.checklist[1]}
-                              </span>
-                            )}
+                        {task.checklist && (
+                          <div className="kanban-checklist">
+                            <span className="kanban-checklist__bar" aria-hidden="true">
+                              <span
+                                className={
+                                  task.checklist[0] === task.checklist[1]
+                                    ? 'kanban-checklist__fill--done'
+                                    : undefined
+                                }
+                                style={{
+                                  width: `${(task.checklist[0] / Math.max(1, task.checklist[1])) * 100}%`,
+                                }}
+                              />
+                            </span>
+                            <span className="kanban-checklist__label">
+                              <CheckSquareOutlined aria-hidden="true" /> {task.checklist[0]}/
+                              {task.checklist[1]}
+                              <span className="vd-visually-hidden"> checklist items done</span>
+                            </span>
+                          </div>
+                        )}
+
+                        <div className="kanban-card__foot">
+                          {task.assignees.length > 0 ? (
+                            <Avatar.Group max={{ count: 3 }} size={24}>
+                              {task.assignees.map((name) => (
+                                <Tooltip key={name} title={name}>
+                                  <span>
+                                    <UserAvatar name={name} size={24} />
+                                  </span>
+                                </Tooltip>
+                              ))}
+                            </Avatar.Group>
+                          ) : (
+                            <span className="kanban-card__unassigned">Unassigned</span>
+                          )}
+                          <div className="kanban-card__meta">
                             {task.comments > 0 && (
                               <span>
-                                <MessageOutlined /> {task.comments}
+                                <MessageOutlined aria-hidden="true" /> {task.comments}
+                                <span className="vd-visually-hidden"> comments</span>
                               </span>
                             )}
-                            <Text type={due.tone} style={{ fontSize: 12 }}>
-                              <CalendarOutlined /> {due.text}
-                            </Text>
-                          </Flex>
-                        </Flex>
+                            <span
+                              className={
+                                due.tone ? `kanban-due vd-tone--${due.tone}` : 'kanban-due'
+                              }
+                            >
+                              <CalendarOutlined aria-hidden="true" /> {due.text}
+                            </span>
+                          </div>
+                        </div>
                         <HolderOutlined className="kanban-card__grip" aria-hidden="true" />
                       </article>
                     </Fragment>
@@ -378,6 +447,11 @@ const Kanban = () => {
 
                 {cards.length === 0 && (
                   <div className="kanban-col__empty">
+                    {filtersOn ? (
+                      <FilterOutlined aria-hidden="true" />
+                    ) : (
+                      <InboxOutlined aria-hidden="true" />
+                    )}
                     {filtersOn ? 'No tasks match the filters' : 'Drop a card here'}
                   </div>
                 )}

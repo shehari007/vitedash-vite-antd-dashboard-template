@@ -100,16 +100,18 @@ const ogCardHtml = () => `
     display: flex;
     align-items: center;
     overflow: hidden;
-    background: radial-gradient(120% 120% at 0% 0%, #1b2a49 0%, #101b34 55%, #0b1226 100%);
+    /* The brand stage from the landing page: flat cobalt with one slanted
+       edge, the angle of the logo's strokes. */
+    background: linear-gradient(112deg, #3e63dd 0 58%, #2f4aa8 58% 100%);
     color: #fff;
     font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
   }
   .left { width: 560px; flex-shrink: 0; padding: 0 0 0 68px; }
   .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 34px; }
-  .brand img { width: 46px; height: 46px; display: block; }
+  .brand img { width: 46px; height: 46px; display: block; padding: 7px; border-radius: 12px; background: #fff; }
   .brand span { font-size: 32px; letter-spacing: -0.02em; }
   .brand b { font-weight: 700; }
-  .brand i { font-style: normal; font-weight: 400; color: rgba(255, 255, 255, 0.66); }
+  .brand i { font-style: normal; font-weight: 400; color: rgba(255, 255, 255, 0.78); }
   h1 {
     font-size: 50px;
     line-height: 1.12;
@@ -120,17 +122,17 @@ const ogCardHtml = () => `
        algorithm and "React 19" can never orphan its number onto a line alone. */
     white-space: nowrap;
   }
-  h1 em { font-style: normal; color: #6aa8ff; }
-  p { font-size: 21px; line-height: 1.45; color: rgba(255, 255, 255, 0.62); margin-bottom: 32px; }
+  h1 em { font-style: normal; color: #c9d5ff; }
+  p { font-size: 21px; line-height: 1.45; color: rgba(255, 255, 255, 0.82); margin-bottom: 32px; }
   .pills { display: flex; flex-wrap: wrap; gap: 10px; }
   .pills span {
     font-size: 15px;
     font-weight: 600;
     padding: 9px 15px;
     border-radius: 999px;
-    color: rgba(255, 255, 255, 0.86);
-    background: rgba(106, 168, 255, 0.13);
-    border: 1px solid rgba(106, 168, 255, 0.28);
+    color: #fff;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.3);
   }
   .right { flex: 1; height: 100%; position: relative; }
   .right img {
@@ -178,51 +180,41 @@ const socialCardHtml = () => `
     position: relative;
     overflow: hidden;
     color: #fff;
-    background:
-      radial-gradient(70% 90% at 90% 0%, rgba(22, 119, 255, 0.35), transparent 60%),
-      radial-gradient(60% 80% at 0% 100%, rgba(114, 46, 209, 0.22), transparent 60%),
-      linear-gradient(160deg, #101b34 0%, #0b1226 100%);
+    background: linear-gradient(112deg, #3e63dd 0 58%, #2f4aa8 58% 100%);
     font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
-  }
-  .grid {
-    position: absolute;
-    inset: 0;
-    background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
-    background-size: 22px 22px;
   }
   .left { position: absolute; left: 72px; top: 76px; width: 540px; }
   .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 36px; }
-  .brand img { width: 52px; height: 52px; display: block; }
+  .brand img { width: 52px; height: 52px; display: block; padding: 8px; border-radius: 14px; background: #fff; }
   .brand span { font-size: 36px; letter-spacing: -0.02em; }
   .brand b { font-weight: 700; }
-  .brand i { font-style: normal; font-weight: 400; color: rgba(255, 255, 255, 0.66); }
+  .brand i { font-style: normal; font-weight: 400; color: rgba(255, 255, 255, 0.78); }
   h1 { font-size: 54px; line-height: 1.08; font-weight: 700; letter-spacing: -0.03em; white-space: nowrap; }
-  h1 em { font-style: normal; color: #7cb8ff; }
-  p { margin-top: 20px; font-size: 22px; color: rgba(255, 255, 255, 0.64); }
+  h1 em { font-style: normal; color: #c9d5ff; }
+  p { margin-top: 20px; font-size: 22px; color: rgba(255, 255, 255, 0.82); }
   .pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 34px; width: 520px; }
   .pills span {
     font-size: 16px;
     font-weight: 600;
     padding: 9px 16px;
     border-radius: 999px;
-    color: rgba(255, 255, 255, 0.9);
-    background: rgba(106, 168, 255, 0.13);
-    border: 1px solid rgba(106, 168, 255, 0.3);
+    color: #fff;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.3);
   }
-  .url { position: absolute; left: 72px; bottom: 44px; font-size: 17px; color: rgba(255, 255, 255, 0.5); }
+  .url { position: absolute; left: 72px; bottom: 44px; font-size: 17px; color: rgba(255, 255, 255, 0.7); }
   .shot {
     position: absolute;
     border-radius: 14px;
     overflow: hidden;
     border: 1px solid rgba(255, 255, 255, 0.16);
     box-shadow: 0 40px 90px -24px rgba(0, 0, 0, 0.85);
-    background: #0b1226;
+    background: #0f1115;
   }
   .shot img { display: block; width: 100%; }
   .main { left: 660px; top: 70px; width: 820px; }
   .inset { left: 600px; top: 330px; width: 470px; }
 </style>
-<div class="grid"></div>
 <div class="left">
   <div class="brand">
     <img src="${dataUri(LOGO)}" alt="" />
@@ -255,13 +247,14 @@ const run = async () => {
       settle: 2200,
     });
     await shoot(page, `dashboard-${mode}`);
-    if (mode === 'dark') await shootScreen(page, 'dashboard-dark');
+    await shootScreen(page, `dashboard-${mode}`);
     allErrors.push(...page.errors);
     await page.context().close();
   }
 
-  // The apps. Each is saved for the README and again as a JPEG for the landing
-  // page, which is why they alternate light and dark: the gallery reads as both.
+  // The apps. Each is saved once for the README, in the mode the table above
+  // lists, and as a JPEG in both modes for the landing page, which follows
+  // the visitor's theme and asks for `<name>-light.jpg` or `<name>-dark.jpg`.
   const apps = [
     { name: 'chat', path: '/dashboard/chat', text: 'Design Team', mode: 'light' },
     {
@@ -277,15 +270,18 @@ const run = async () => {
     { name: 'profile', path: '/dashboard/profile', text: 'Profile strength', mode: 'light' },
   ];
   for (const app of apps) {
-    const page = await visit(browser, app.path, app.text, { mode: app.mode });
-    if (app.act) {
-      await app.act(page);
-      await settle(page, 600);
+    const modes = app.name === 'profile' ? [app.mode] : ['light', 'dark'];
+    for (const mode of modes) {
+      const page = await visit(browser, app.path, app.text, { mode });
+      if (app.act) {
+        await app.act(page);
+        await settle(page, 600);
+      }
+      if (mode === app.mode) await shoot(page, app.name);
+      if (app.name !== 'profile') await shootScreen(page, `${app.name}-${mode}`);
+      allErrors.push(...page.errors);
+      await page.context().close();
     }
-    await shoot(page, app.name);
-    if (app.name !== 'profile') await shootScreen(page, app.name);
-    allErrors.push(...page.errors);
-    await page.context().close();
   }
 
   // Charts. Dark mode shows the themed tooltip and grid best.

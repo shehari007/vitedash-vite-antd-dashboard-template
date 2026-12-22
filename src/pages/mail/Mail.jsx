@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
   App,
-  Badge,
   Button,
   Card,
   Checkbox,
@@ -13,6 +12,7 @@ import {
   Typography,
 } from 'antd';
 import {
+  ContainerOutlined,
   DeleteOutlined,
   EditOutlined,
   ExclamationCircleOutlined,
@@ -39,6 +39,7 @@ import { INCOMING_MAIL, MAIL_LABELS, MAILS } from '@/data/mail';
 import MailReader from './MailReader';
 import MailCompose from './MailCompose';
 import { filterMail, folderCounts, hydrateMail, mailTime, moveMail, updateMany } from './mailModel';
+import { labelTone } from './mailTones';
 import './mail.css';
 
 const { Text } = Typography;
@@ -49,7 +50,7 @@ const FOLDER_META = [
   { key: 'starred', label: 'Starred', icon: <StarOutlined /> },
   { key: 'sent', label: 'Sent', icon: <SendOutlined /> },
   { key: 'drafts', label: 'Drafts', icon: <FileTextOutlined /> },
-  { key: 'archive', label: 'Archive', icon: <InboxOutlined /> },
+  { key: 'archive', label: 'Archive', icon: <ContainerOutlined /> },
   { key: 'spam', label: 'Spam', icon: <ExclamationCircleOutlined /> },
   { key: 'trash', label: 'Trash', icon: <DeleteOutlined /> },
 ];
@@ -173,15 +174,7 @@ const Mail = () => {
 
   const folderNav = (
     <nav className="mail-folders" aria-label="Mail folders">
-      <Button
-        type="primary"
-        block
-        icon={<EditOutlined />}
-        onClick={() => setCompose({})}
-        style={{ marginBottom: 16 }}
-      >
-        Compose
-      </Button>
+      <span className="mail-label">Folders</span>
       <ul className="vd-plain-list">
         {FOLDER_META.map((item) => {
           const active = !label && folder === item.key;
@@ -196,15 +189,21 @@ const Mail = () => {
               >
                 <span className="vd-nav-item__icon">{item.icon}</span>
                 <span className="vd-nav-item__label">{item.label}</span>
-                {count > 0 && <span className="vd-nav-item__count">{count}</span>}
+                {count > 0 && (
+                  <span
+                    className={`vd-nav-item__count${
+                      item.key === 'inbox' && !active ? ' vd-nav-item__count--strong' : ''
+                    }`}
+                  >
+                    {count}
+                  </span>
+                )}
               </button>
             </li>
           );
         })}
       </ul>
-      <Text type="secondary" className="mail-folders__label">
-        Labels
-      </Text>
+      <span className="mail-label">Labels</span>
       <ul className="vd-plain-list">
         {MAIL_LABELS.map((item) => {
           const active = label === item.key;
@@ -217,7 +216,7 @@ const Mail = () => {
                 onClick={() => goTo({ nextLabel: item.key })}
               >
                 <span className="vd-nav-item__icon">
-                  <span className="vd-dot" style={{ background: item.color }} />
+                  <span className="mail-folders__swatch" style={{ background: item.color }} />
                 </span>
                 <span className="vd-nav-item__label">{item.label}</span>
               </button>
@@ -246,7 +245,7 @@ const Mail = () => {
             <Button
               type="text"
               size="small"
-              icon={<InboxOutlined />}
+              icon={<ContainerOutlined />}
               onClick={() => move(selected, 'archive')}
               aria-label="Archive selected"
             />
@@ -322,10 +321,8 @@ const Mail = () => {
               aria-label="Show folders"
             />
           )}
-          <Text strong style={{ marginInline: 4 }}>
-            {viewTitle}
-          </Text>
-          <Text type="secondary">{visible.length}</Text>
+          <span className="mail-list__title">{viewTitle}</span>
+          <span className="mail-list__count">{visible.length}</span>
           <span style={{ flex: 1 }} />
           <Tooltip title="Check for new mail">
             <Button
@@ -343,10 +340,10 @@ const Mail = () => {
 
   const list = (
     <section className="mail-list" aria-label={`${viewTitle} messages`}>
-      <div style={{ padding: '12px 12px 8px' }}>
+      <div className="mail-list__search">
         <Input
           allowClear
-          prefix={<SearchOutlined style={{ opacity: 0.5 }} />}
+          prefix={<SearchOutlined style={{ color: 'var(--vd-text-3)' }} />}
           placeholder="Search mail"
           value={query}
           onChange={(event) => {
@@ -401,7 +398,7 @@ const Mail = () => {
                       size="small"
                       icon={
                         mail.starred ? (
-                          <StarFilled style={{ color: '#fadb14' }} />
+                          <StarFilled style={{ color: '#e2b33c' }} />
                         ) : (
                           <StarOutlined />
                         )
@@ -415,6 +412,12 @@ const Mail = () => {
                     <UserAvatar name={fromMe ? user?.name || 'Me' : mail.from.name} size={36} />
                     <span className="mail-row__main">
                       <span className="mail-row__top">
+                        {!mail.read && (
+                          <>
+                            <span className="mail-row__dot" aria-hidden="true" />
+                            <span className="vd-visually-hidden">Unread, </span>
+                          </>
+                        )}
                         <span className="mail-row__from">{who}</span>
                         {mail.attachments.length > 0 && (
                           <PaperClipOutlined aria-label="Has attachments" />
@@ -429,17 +432,11 @@ const Mail = () => {
                       </span>
                       {mail.labels.length > 0 && (
                         <span className="mail-row__labels">
-                          {mail.labels.map((key) => {
-                            const meta = MAIL_LABELS.find((item) => item.key === key);
-                            return (
-                              <Badge
-                                key={key}
-                                color={meta?.color}
-                                text={meta?.label}
-                                style={{ fontSize: 12 }}
-                              />
-                            );
-                          })}
+                          {mail.labels.map((key) => (
+                            <span key={key} className={`mail-pill vd-tone--${labelTone(key)}`}>
+                              {MAIL_LABELS.find((item) => item.key === key)?.label}
+                            </span>
+                          ))}
                         </span>
                       )}
                     </span>
@@ -504,6 +501,7 @@ const Mail = () => {
         open={!showFolders && foldersOpen}
         onClose={() => setFoldersOpen(false)}
         size={280}
+        styles={{ body: { padding: 4 } }}
       >
         {folderNav}
       </Drawer>

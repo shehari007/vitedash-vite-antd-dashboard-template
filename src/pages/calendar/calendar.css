@@ -1,16 +1,308 @@
 /* Calendar
    Imported by the page itself, so Vite ships it in that page's chunk and it
-   never adds to the first load. Colours come from the --vd-* properties
-   written by ThemeModeContext. */
+   never adds to the first load. Colours come from the --vd-* and --tone-*
+   properties, so light, dark and the customizer all apply.
 
-.calendar-cell .ant-badge-status-text {
-  font-size: 12px;
+   The month grid restyles antd's full calendar. Selectors start with
+   .calendar-board plus antd's own two classes so they outrank antd's
+   zero-specificity :where() rules without !important. */
+
+/* Solid colour per event type: bars, legend swatches, dots. */
+.calendar-bar--meeting {
+  background: var(--tone-blue);
 }
-.calendar-cell li {
+.calendar-bar--deadline {
+  background: var(--tone-red);
+}
+.calendar-bar--launch {
+  background: var(--tone-green);
+}
+.calendar-bar--personal {
+  background: var(--tone-amber);
+}
+
+/* --- Toolbar ------------------------------------------------------------- */
+.calendar-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  margin-bottom: 16px;
+}
+.calendar-toolbar__nav,
+.calendar-toolbar__end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.calendar-toolbar__arrows {
+  display: flex;
+}
+.calendar-toolbar__arrows .ant-btn {
+  color: var(--vd-text-2);
+}
+.calendar-toolbar__title {
+  margin: 0 0 0 4px;
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--vd-text);
+  white-space: nowrap;
+}
+.calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 14px;
+  font-size: 12px;
+  color: var(--vd-text-2);
+}
+.calendar-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.calendar-legend__swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+/* --- Month grid ---------------------------------------------------------- */
+.calendar-board .ant-picker-calendar.ant-picker-calendar-full {
+  background: transparent;
+}
+.calendar-board .ant-picker-calendar.ant-picker-calendar-full .ant-picker-panel {
+  background: transparent;
+  border-top: 0;
+}
+.calendar-board .ant-picker-calendar.ant-picker-calendar-full .ant-picker-body {
+  padding: 0;
+}
+.calendar-board .ant-picker-calendar.ant-picker-calendar-full .ant-picker-content {
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--vd-border);
+  border-radius: var(--vd-radius-lg, 12px);
+  overflow: hidden;
+}
+.calendar-board .ant-picker-calendar.ant-picker-calendar-full .ant-picker-body th {
+  padding: 8px 10px;
+  text-align: start;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--vd-text-3);
+  background: var(--vd-fill);
+  border-bottom: 1px solid var(--vd-border);
+}
+.calendar-board .ant-picker-calendar.ant-picker-calendar-full .ant-picker-body td {
+  border-inline-start: 1px solid var(--vd-border);
+  border-top: 1px solid var(--vd-border);
+}
+.calendar-board .ant-picker-calendar.ant-picker-calendar-full .ant-picker-body td:first-child {
+  border-inline-start: 0;
+}
+.calendar-board .ant-picker-calendar.ant-picker-calendar-full .ant-picker-body tr:first-child td {
+  border-top: 0;
+}
+.calendar-board .ant-picker-calendar.ant-picker-calendar-full .ant-picker-calendar-date {
+  margin: 0;
+  padding: 6px 6px 4px;
+  border-top: 0;
+  border-radius: 0;
+  text-align: start;
+}
+.calendar-board .ant-picker-calendar.ant-picker-calendar-full .ant-picker-calendar-date-value {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 4px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  font-variant-numeric: tabular-nums;
+}
+.calendar-board .ant-picker-calendar.ant-picker-calendar-full .ant-picker-calendar-date-content {
+  height: 78px;
+  margin-top: 4px;
+}
+.calendar-board
+  .ant-picker-calendar.ant-picker-calendar-full
+  .ant-picker-cell:not(.ant-picker-cell-in-view) {
+  background: var(--vd-fill);
+}
+.calendar-board
+  .ant-picker-calendar.ant-picker-calendar-full
+  .ant-picker-cell-in-view.ant-picker-cell-selected
+  .ant-picker-calendar-date {
+  background: var(--vd-primary-bg);
+}
+/* Today: the date sits in a filled circle, whether or not it is selected. */
+.calendar-board
+  .ant-picker-calendar.ant-picker-calendar-full
+  .ant-picker-cell
+  .ant-picker-calendar-date-today
+  .ant-picker-calendar-date-value {
+  color: #fff;
+  background: var(--vd-primary);
+  font-weight: 650;
+}
+
+/* Year view: twelve month cells. */
+.calendar-board
+  .ant-picker-calendar.ant-picker-calendar-full
+  .ant-picker-month-panel
+  .ant-picker-calendar-date-content {
+  height: 56px;
+}
+.calendar-month-count {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* --- Event chips --------------------------------------------------------- */
+.calendar-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.calendar-chip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 22px;
+}
+.calendar-chip__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: none;
+}
+.calendar-chip__time {
+  display: none;
+  flex-shrink: 0;
+  opacity: 0.75;
+  font-variant-numeric: tabular-nums;
+}
+/* Times only where the cells are wide enough to keep the title readable. */
+@media (min-width: 1600px) {
+  .calendar-chip__time {
+    display: inline;
+  }
+}
+.calendar-chip__title {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.calendar-cell__more {
+  padding: 0 6px;
+  font-size: 12px;
+  color: var(--vd-text-3);
+}
+
+/* --- Side cards ---------------------------------------------------------- */
+.calendar-card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.calendar-card-title__sub {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--vd-text-3);
+  line-height: 1.3;
+}
+.calendar-card-title__icon {
+  color: var(--vd-text-3);
+}
+.calendar-date-tile {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--vd-border);
+  line-height: 1;
+  overflow: hidden;
+}
+.calendar-date-tile span {
+  width: 100%;
+  padding: 2px 0;
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: center;
+  color: #fff;
+  background: var(--vd-primary);
+}
+.calendar-date-tile strong {
+  padding-top: 3px;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--vd-text);
+  font-variant-numeric: tabular-nums;
+}
+.calendar-count {
+  min-width: 24px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vd-text-2);
+  background: var(--vd-fill-strong);
+  font-variant-numeric: tabular-nums;
+}
+.calendar-empty-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+}
+
+.calendar-agenda {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.calendar-agenda__heading {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vd-text-3);
+}
+
 .calendar-event {
   display: flex;
   align-items: center;
@@ -20,9 +312,102 @@
 .calendar-event + .calendar-event {
   border-top: 1px solid var(--vd-border);
 }
+.calendar-event__time {
+  width: 40px;
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--vd-text-2);
+  font-variant-numeric: tabular-nums;
+}
 .calendar-event__bar {
-  width: 4px;
+  width: 3px;
   align-self: stretch;
   border-radius: 2px;
   flex-shrink: 0;
+}
+.calendar-event__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.calendar-event__title {
+  max-width: 100%;
+  font-weight: 500;
+  color: var(--vd-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.calendar-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.calendar-event__delete.ant-btn {
+  color: var(--vd-text-3);
+}
+@media (hover: hover) {
+  .calendar-event__delete.ant-btn {
+    opacity: 0;
+  }
+  .calendar-event:hover .calendar-event__delete.ant-btn,
+  .calendar-event__delete.ant-btn:focus-visible {
+    opacity: 1;
+  }
+}
+
+/* --- Small screens ------------------------------------------------------- */
+@media (max-width: 767px) {
+  .calendar-board .ant-card-body {
+    padding: 14px;
+  }
+  .calendar-toolbar__title {
+    font-size: 16px;
+  }
+  .calendar-board .ant-picker-calendar.ant-picker-calendar-full .ant-picker-body th {
+    padding: 6px 0;
+    text-align: center;
+  }
+  .calendar-board .ant-picker-calendar.ant-picker-calendar-full .ant-picker-calendar-date {
+    padding: 4px 2px;
+    text-align: center;
+  }
+  .calendar-board .ant-picker-calendar.ant-picker-calendar-full .ant-picker-calendar-date-content {
+    height: 14px;
+    margin-top: 2px;
+    overflow: hidden;
+  }
+  /* Chips shrink to coloured dots: the agenda below carries the details. */
+  .calendar-cell {
+    flex-direction: row;
+    justify-content: center;
+    gap: 3px;
+  }
+  .calendar-chip {
+    height: auto;
+    padding: 0;
+    background: none;
+  }
+  .calendar-chip__dot {
+    display: block;
+  }
+  .calendar-chip__time,
+  .calendar-chip__title,
+  .calendar-cell__more {
+    display: none;
+  }
+}
+
+/* Right to left: "previous" sits on the right, so the chevrons point outwards
+   from the title the other way. */
+[dir='rtl'] .calendar-toolbar__arrows .anticon {
+  transform: scaleX(-1);
 }

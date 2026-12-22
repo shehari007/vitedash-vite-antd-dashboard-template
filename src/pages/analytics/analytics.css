@@ -1,0 +1,266 @@
+/* Analytics page. Colours come from the --vd-* properties and the vd-tone
+   classes, so everything follows light, dark, and the customizer. */
+
+/* Two stat tiles per row on phones: drop the sparkline and the comparison
+   label, keep the number and the trend pill. */
+@media (max-width: 575px) {
+  .analytics-kpis .vd-stat .ant-card-body {
+    padding: 14px !important;
+  }
+  .analytics-kpis .vd-stat__top {
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .analytics-kpis .vd-stat__icon {
+    width: 26px;
+    height: 26px;
+    font-size: 13px;
+    border-radius: 7px;
+  }
+  .analytics-kpis .vd-stat__value .ant-statistic-content {
+    font-size: 21px;
+  }
+  .analytics-kpis .vd-stat__spark,
+  .analytics-kpis .vd-stat__label {
+    display: none;
+  }
+  .analytics-kpis .vd-stat__foot {
+    margin-top: 8px;
+  }
+}
+
+.analytics-stretch > .ant-card {
+  height: 100%;
+}
+
+.analytics-strong {
+  font-weight: 600;
+  color: var(--vd-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.analytics-extra {
+  font-size: 13px;
+}
+
+/* --- Chart legend --------------------------------------------------------- */
+.analytics-legend {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 0;
+  padding: 0 4px 0 0;
+  list-style: none;
+  font-size: 12px;
+  color: var(--vd-text-2);
+}
+.analytics-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.analytics-legend__swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+/* --- Rows with an icon tile ----------------------------------------------- */
+.analytics-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.analytics-row__label {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  color: var(--vd-text);
+  font-weight: 500;
+}
+.analytics-row__sub {
+  font-size: 12px;
+  font-weight: 400;
+}
+.analytics-tile {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+}
+
+/* --- Device breakdown: donut and list side by side when there is room ---- */
+.analytics-devices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 32px;
+  height: 100%;
+}
+.analytics-donut {
+  position: relative;
+  width: 176px;
+  height: 176px;
+  flex-shrink: 0;
+}
+.analytics-donut__label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.analytics-donut__caption {
+  font-size: 12px;
+  color: var(--vd-text-3);
+}
+.analytics-donut__value {
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--vd-text);
+}
+.analytics-devices__list {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+.analytics-devices__list .analytics-row {
+  padding: 10px 0;
+}
+.analytics-devices__list .analytics-row + .analytics-row {
+  border-top: 1px solid var(--vd-border);
+}
+
+/* --- Bars ------------------------------------------------------------------ */
+.analytics-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--vd-fill);
+  overflow: hidden;
+}
+.analytics-bar--thick {
+  height: 10px;
+}
+.analytics-bar__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+
+/* --- Traffic sources ------------------------------------------------------- */
+.analytics-sources {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.analytics-source .analytics-bar {
+  margin-top: 10px;
+  margin-inline-start: 44px;
+}
+.analytics-source__share {
+  min-width: 40px;
+  text-align: end;
+}
+
+/* --- Funnel ----------------------------------------------------------------- */
+.analytics-funnel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.analytics-funnel__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.analytics-funnel__head .analytics-row__label {
+  flex-direction: row;
+}
+.analytics-funnel__index {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--vd-fill);
+  color: var(--vd-text-2);
+}
+.analytics-funnel__step-rate {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.analytics-funnel .analytics-bar {
+  margin-inline-start: 32px;
+}
+@media (max-width: 575px) {
+  .analytics-funnel__step-rate {
+    display: none;
+  }
+}
+
+/* --- Top pages table -------------------------------------------------------- */
+.analytics-page {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--vd-text-3);
+}
+.analytics-page__path {
+  font-family: var(--vd-font-mono);
+  font-size: 13px;
+  color: var(--vd-text);
+}
+.analytics-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+.analytics-meter__track {
+  width: 72px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--vd-fill);
+  overflow: hidden;
+}
+.analytics-meter__bar {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--vd-primary);
+}
+.analytics-trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.analytics-trend .anticon {
+  font-size: 10px;
+}
+
+/* A sorted column keeps the row surface; the header arrow already says which. */
+.analytics-pages .ant-table-tbody > tr:not(:hover) > td.ant-table-column-sort {
+  background: transparent;
+}

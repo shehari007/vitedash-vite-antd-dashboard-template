@@ -94,7 +94,11 @@
     "website": "Back to website",
     "profile": "Profile",
     "settings": "Settings",
-    "logout": "Log out"
+    "logout": "Log out",
+    "create": "Create",
+    "search": "Search",
+    "allCaughtUp": "You are all caught up",
+    "newBadge": "{{count}} new"
   },
   "footer": {
     "builtBy": "© {{year}} {{app}}. Built by Muhammad Sheharyar Butt.",
@@ -146,7 +150,8 @@
     "lockSubtitle": "Enter your password to pick up where you left off.",
     "unlock": "Unlock",
     "notYou": "Not you? Sign in with another account",
-    "signedInAs": "Signed in as"
+    "signedInAs": "Signed in as",
+    "demoPick": "Pick a demo account. Any password works."
   },
   "page": {
     "charts": {

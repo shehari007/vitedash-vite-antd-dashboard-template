@@ -1,9 +1,7 @@
-import { Card, Flex, Space, Statistic, Typography, theme } from 'antd';
+import { Card, Statistic, theme } from 'antd';
 import { ArrowDownOutlined, ArrowUpOutlined } from '@ant-design/icons';
 import Sparkline from './Sparkline';
 import { hexToRgba } from '@/context/theme-mode-context';
-
-const { Text } = Typography;
 
 /**
  * The metric tile used across the dashboard pages.
@@ -41,63 +39,47 @@ const StatCard = ({
   const isGood = invertTrend ? !isUp : isUp;
 
   return (
-    <Card loading={loading} style={{ height: '100%' }} styles={{ body: { padding: 20 } }}>
-      <Flex justify="space-between" align="flex-start" gap={16}>
-        <div style={{ minWidth: 0 }}>
-          <Text type="secondary" style={{ fontSize: 13 }}>
-            {title}
-          </Text>
-          <Statistic
-            value={value}
-            prefix={prefix}
-            suffix={suffix}
-            precision={precision}
-            formatter={formatter}
-            styles={{ content: { fontSize: 26, fontWeight: 600, lineHeight: 1.3 } }}
-          />
-        </div>
-
+    <Card loading={loading} className="vd-stat" styles={{ body: { padding: 20 } }}>
+      <div className="vd-stat__top">
         {icon && (
-          <div
+          <span
+            className="vd-stat__icon"
             aria-hidden="true"
             style={{
-              width: 44,
-              height: 44,
-              flexShrink: 0,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              borderRadius: token.borderRadiusLG,
-              background: color.startsWith('#')
-                ? hexToRgba(color, 0.12)
-                : token.colorFillQuaternary,
               color,
-              fontSize: 20,
+              background: color.startsWith('#') ? hexToRgba(color, 0.12) : token.colorFillTertiary,
             }}
           >
             {icon}
-          </div>
+          </span>
         )}
-      </Flex>
+        <span className="vd-stat__title">{title}</span>
+      </div>
 
-      {(hasTrend || sparkline) && (
-        <Flex justify="space-between" align="flex-end" gap={12} style={{ marginTop: 6 }}>
-          {hasTrend ? (
-            <Space size={4} wrap>
-              <Text style={{ color: isGood ? token.colorSuccess : token.colorError, fontSize: 13 }}>
-                {isUp ? <ArrowUpOutlined /> : <ArrowDownOutlined />} {Math.abs(trend)}%
-              </Text>
-              {trendLabel && (
-                <Text type="secondary" style={{ fontSize: 12 }}>
-                  {trendLabel}
-                </Text>
-              )}
-            </Space>
-          ) : (
-            <span />
-          )}
-          {sparkline && <Sparkline data={sparkline} color={color} />}
-        </Flex>
+      <div className="vd-stat__body">
+        <Statistic
+          value={value}
+          prefix={prefix}
+          suffix={suffix}
+          precision={precision}
+          formatter={formatter}
+          className="vd-stat__value"
+        />
+        {sparkline && (
+          <span className="vd-stat__spark">
+            <Sparkline data={sparkline} color={color} width={104} height={38} />
+          </span>
+        )}
+      </div>
+
+      {hasTrend && (
+        <div className="vd-stat__foot">
+          <span className={`vd-stat__trend vd-tone--${isGood ? 'green' : 'red'}`}>
+            {isUp ? <ArrowUpOutlined /> : <ArrowDownOutlined />}
+            {Math.abs(trend)}%
+          </span>
+          {trendLabel && <span className="vd-stat__label">{trendLabel}</span>}
+        </div>
       )}
     </Card>
   );

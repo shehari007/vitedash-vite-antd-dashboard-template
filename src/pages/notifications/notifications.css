@@ -1,0 +1,226 @@
+/* Notifications
+   Page local styles. Colours come from the --vd-* custom properties so light,
+   dark, and the theme customizer all apply. */
+
+.notif-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--vd-border);
+}
+.notif-toolbar .ant-select {
+  min-width: 160px;
+}
+
+.notif-group + .notif-group {
+  border-top: 1px solid var(--vd-border);
+}
+.notif-group__title {
+  margin: 0;
+  padding: 14px 20px 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--vd-text-3);
+}
+
+.notif-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 8px 8px;
+}
+.notif-row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 12px;
+  border-radius: 10px;
+  transition: background-color 0.15s ease;
+}
+.notif-row:hover {
+  background: var(--vd-fill-hover);
+}
+.notif-row.is-unread {
+  background: color-mix(in srgb, var(--vd-primary) 5%, transparent);
+}
+.notif-row.is-unread:hover {
+  background: color-mix(in srgb, var(--vd-primary) 9%, transparent);
+}
+
+.notif-row__icon {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+}
+
+.notif-row__text {
+  flex: 1;
+  min-width: 0;
+}
+.notif-row__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--vd-text);
+}
+.notif-row.is-unread .notif-row__title {
+  font-weight: 600;
+}
+.notif-row__body {
+  margin: 2px 0 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--vd-text-2);
+}
+.notif-row__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: var(--vd-text-3);
+}
+.notif-row__meta .anticon {
+  margin-inline-end: 4px;
+}
+
+.notif-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.notif-row__side {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.notif-row__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--vd-primary);
+  margin-inline-end: 8px;
+}
+.notif-row__actions {
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.notif-row:hover .notif-row__actions,
+.notif-row:focus-within .notif-row__actions {
+  opacity: 1;
+}
+@media (hover: none), (max-width: 575px) {
+  .notif-row__actions {
+    opacity: 1;
+  }
+}
+
+.notif-skeleton {
+  padding: 16px 20px;
+}
+
+/* --- Side column ---------------------------------------------------------- */
+.notif-types {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.notif-type {
+  padding: 8px 10px;
+}
+.notif-type[aria-pressed='true'] {
+  background: var(--vd-primary-bg);
+}
+.notif-type__tile {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+.notif-type__label {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+}
+.notif-type__count {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--vd-text-2);
+  font-variant-numeric: tabular-nums;
+}
+.notif-type__unread {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--vd-primary);
+}
+
+.notif-prefs {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.notif-prefs__title {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--vd-text);
+}
+.notif-prefs__text {
+  display: block;
+  margin: 2px 0 14px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--vd-text-2);
+}
+
+@media (max-width: 575px) {
+  .notif-toolbar {
+    padding: 12px 16px;
+  }
+  .notif-toolbar .ant-segmented,
+  .notif-toolbar .ant-select {
+    width: 100%;
+  }
+  .notif-group__title {
+    padding-inline: 16px;
+  }
+  .notif-list {
+    padding: 0 4px 6px;
+  }
+  .notif-row {
+    gap: 12px;
+    padding: 12px;
+  }
+  .notif-row__icon {
+    width: 34px;
+    height: 34px;
+    font-size: 15px;
+  }
+}

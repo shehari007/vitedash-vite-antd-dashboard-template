@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Layout, theme, Grid } from 'antd';
+import { Layout, Grid } from 'antd';
 import LayoutFooter from './LayoutFooter';
 import LayoutHeader from './LayoutHeader';
 import LayoutSidebar from './LayoutSidebar';
@@ -29,10 +29,11 @@ const initialScreens =
       };
 
 const getContentPadding = (screens) => {
-  if (screens.xl) return '32px 40px';
-  if (screens.md) return '24px 32px';
-  if (screens.sm) return '20px 24px';
-  return '16px';
+  if (screens.xxl) return '28px 40px 40px';
+  if (screens.xl) return '28px 32px 36px';
+  if (screens.md) return '24px 24px 32px';
+  if (screens.sm) return '20px 20px 28px';
+  return '16px 16px 24px';
 };
 
 const readCollapsed = () => {
@@ -72,10 +73,6 @@ const MainLayout = ({ children }) => {
 
   const siderCollapsed = isDesktop ? collapsed : !navOpen;
   const navExpanded = isDesktop ? !collapsed : navOpen;
-
-  const {
-    token: { colorBgLayout },
-  } = theme.useToken();
 
   useEffect(() => {
     try {
@@ -148,7 +145,7 @@ const MainLayout = ({ children }) => {
         : SIDER_WIDTH;
 
   return (
-    <Layout style={{ minHeight: '100dvh' }}>
+    <Layout className="app-root" style={{ minHeight: '100dvh' }}>
       <LayoutSidebar
         collapsed={siderCollapsed}
         isMobile={isMobile}
@@ -160,33 +157,34 @@ const MainLayout = ({ children }) => {
         openKeys={siderCollapsed ? popupKeys : openKeys}
         onOpenChange={handleOpenChange}
       />
-      <Layout
-        ref={scrollRef}
-        className="app-shell app-content-shell"
-        style={{
-          // Logical, not marginLeft: in a right to left language the rail is on
-          // the right and the content has to be pushed the other way.
-          marginInlineStart: contentOffset,
-          overflow: 'auto',
-          background: colorBgLayout,
-        }}
+      {/* The content sits in a rounded panel inset from the canvas the rail is
+          painted on. The panel, not the window, is the scroll container, so
+          the rail never moves and the header can stick to the panel's top. */}
+      <div
+        className={`app-content-shell${isMobile ? ' app-content-shell--flush' : ''}`}
+        // Logical, not marginLeft: in a right to left language the rail is on
+        // the right and the content has to be pushed the other way.
+        style={{ marginInlineStart: contentOffset }}
       >
-        <LayoutHeader navExpanded={navExpanded} toggleSidebar={toggleNav} isMobile={isMobile} />
-        <Content
-          style={{
-            padding: getContentPadding(screens),
-            flex: '1 0 auto',
-            width: '100%',
-            maxWidth: 1800,
-            margin: '0 auto',
-            display: 'flex',
-            flexDirection: 'column',
-          }}
-        >
-          <div style={{ flex: '1 1 auto', minHeight: 0 }}>{children}</div>
-        </Content>
-        <LayoutFooter />
-      </Layout>
+        <Layout ref={scrollRef} className="app-panel-surface">
+          <LayoutHeader navExpanded={navExpanded} toggleSidebar={toggleNav} isMobile={isMobile} />
+          <Content
+            className="app-content"
+            style={{
+              padding: getContentPadding(screens),
+              flex: '1 0 auto',
+              width: '100%',
+              maxWidth: 1680,
+              margin: '0 auto',
+              display: 'flex',
+              flexDirection: 'column',
+            }}
+          >
+            <div style={{ flex: '1 1 auto', minHeight: 0 }}>{children}</div>
+          </Content>
+          <LayoutFooter />
+        </Layout>
+      </div>
     </Layout>
   );
 };

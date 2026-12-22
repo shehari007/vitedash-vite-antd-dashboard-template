@@ -1,27 +1,57 @@
 /* Kanban
    Imported by the page itself, so Vite ships it in that page's chunk and it
-   never adds to the first load. Colours come from the --vd-* properties
-   written by ThemeModeContext. */
+   never adds to the first load. Colours come from the --vd-* and --tone-*
+   properties, so light, dark and the customizer all apply. */
 
+/* --- Toolbar ------------------------------------------------------------- */
+.kanban-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.kanban-toolbar__search.ant-input-affix-wrapper {
+  flex: 1 1 220px;
+  max-width: 300px;
+}
+.kanban-toolbar__select.ant-select {
+  flex: 0 1 170px;
+  min-width: 140px;
+}
+.kanban-toolbar__team {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-inline-start: auto;
+}
+.kanban-toolbar__team-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--vd-text-3);
+}
+
+/* --- Board --------------------------------------------------------------- */
 .kanban {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(250px, 1fr);
+  grid-auto-columns: minmax(260px, 1fr);
   gap: 16px;
   overflow-x: auto;
   padding-bottom: 8px;
-  align-items: start;
+  align-items: stretch;
+  scroll-padding-inline: 2px;
 }
 .kanban-col {
   display: flex;
   flex-direction: column;
-  border-radius: var(--vd-radius-lg, 8px);
+  min-height: 440px;
+  border-radius: var(--vd-radius-lg, 12px);
   background: var(--vd-fill);
-  border: 1px solid transparent;
+  border: 1px solid var(--vd-hairline);
   transition:
     border-color 0.15s ease,
     background-color 0.15s ease;
-  min-height: 240px;
 }
 .kanban-col--over {
   border-color: var(--vd-primary);
@@ -29,67 +59,294 @@
   background: var(--vd-primary-bg);
 }
 .kanban-col__head {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 12px 12px 8px;
+  padding: 12px 10px 12px 14px;
+}
+.kanban-col__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+h2.kanban-col__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--vd-text);
+}
+.kanban-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--vd-text-2);
+  background: var(--vd-fill-strong);
+}
+.kanban-count.vd-tone--red {
+  color: var(--tone-red);
+  background: var(--tone-red-bg);
+}
+.kanban-count.vd-tone--amber {
+  color: var(--tone-amber);
+  background: var(--tone-amber-bg);
+}
+.kanban-col__add.ant-btn {
+  margin-inline-start: auto;
+  color: var(--vd-text-3);
+}
+/* WIP meter: a hairline under the header that fills as the column does. */
+.kanban-wip {
+  position: absolute;
+  inset-inline: 14px;
+  bottom: 2px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--vd-fill-strong);
+  overflow: hidden;
+}
+.kanban-wip span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--vd-primary);
+}
+.kanban-wip--full span {
+  background: var(--vd-warning);
+}
+.kanban-wip--over span {
+  background: var(--vd-error);
 }
 .kanban-col__body {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 4px 10px 12px;
+  padding: 6px 10px 12px;
   flex: 1;
 }
 .kanban-col__empty {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 96px;
+  gap: 6px;
+  min-height: 112px;
   border: 1px dashed var(--vd-border);
-  border-radius: var(--vd-radius, 8px);
+  border-radius: var(--vd-radius-lg, 12px);
   color: var(--vd-text-3);
   font-size: 13px;
+  text-align: center;
+  padding: 12px;
 }
+.kanban-col__empty .anticon {
+  font-size: 18px;
+}
+
+/* --- Card ---------------------------------------------------------------- */
 .kanban-card {
   position: relative;
-  padding: 12px;
-  border-radius: var(--vd-radius-lg, 8px);
+  padding: 12px 12px 12px 14px;
+  border-radius: var(--vd-radius-lg, 12px);
   background: var(--vd-bg);
   border: 1px solid var(--vd-border);
+  box-shadow: var(--vd-card-shadow);
   cursor: grab;
   transition:
     box-shadow 0.15s ease,
+    border-color 0.15s ease,
     opacity 0.15s ease;
 }
 .kanban-card:hover {
-  box-shadow: var(--vd-shadow);
+  border-color: var(--vd-primary-border);
+  box-shadow: var(--vd-card-shadow-hover);
 }
 .kanban-card:active {
   cursor: grabbing;
 }
 .kanban-card--dragging {
-  opacity: 0.4;
+  opacity: 0.45;
+  border-style: dashed;
 }
-.kanban-card__meta {
+.kanban-card__top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.kanban-card__menu.ant-btn {
+  margin-inline-start: auto;
+  color: var(--vd-text-3);
+}
+@media (hover: hover) {
+  .kanban-card__menu.ant-btn {
+    opacity: 0;
+  }
+  .kanban-card:hover .kanban-card__menu.ant-btn,
+  .kanban-card:focus-within .kanban-card__menu.ant-btn,
+  .kanban-card__menu.ant-btn.ant-dropdown-open {
+    opacity: 1;
+  }
+}
+
+.kanban-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  min-width: 0;
+}
+.kanban-pill .anticon {
+  font-size: 10px;
+}
+.kanban-tag {
+  color: var(--vd-text-2);
+  background: var(--vd-bg);
+  border: 1px solid var(--vd-border);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kanban-tag .kanban-tag__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: currentColor;
+}
+
+.kanban-card__title {
+  margin: 10px 0 0;
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.45;
+  color: var(--vd-text);
+  overflow-wrap: anywhere;
+}
+.kanban-card__title--done {
+  color: var(--vd-text-2);
+}
+.kanban-card__done {
+  color: var(--vd-success);
+  margin-inline-end: 6px;
+}
+
+.kanban-checklist {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.kanban-checklist__bar {
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--vd-fill-strong);
+  overflow: hidden;
+}
+.kanban-checklist__bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--vd-primary);
+}
+.kanban-checklist__bar .kanban-checklist__fill--done {
+  background: var(--vd-success);
+}
+.kanban-checklist__label {
+  font-size: 12px;
+  color: var(--vd-text-3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.kanban-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--vd-border);
+}
+.kanban-card__unassigned {
   font-size: 12px;
   color: var(--vd-text-3);
 }
+.kanban-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--vd-text-3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.kanban-due {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.kanban-due.vd-tone--red,
+.kanban-due.vd-tone--amber {
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-weight: 500;
+}
+
+/* The grip shows on hover, in the card's leading padding, as a drag cue. */
 .kanban-card__grip {
   position: absolute;
-  inset-inline-start: 2px;
+  inset-inline-start: 1px;
   top: 50%;
   transform: translateY(-50%);
   color: var(--vd-text-3);
   opacity: 0;
   font-size: 12px;
+  transition: opacity 0.15s ease;
 }
 .kanban-card:hover .kanban-card__grip {
-  opacity: 0.8;
+  opacity: 0.9;
 }
 .kanban-drop-line {
   height: 3px;
   border-radius: 2px;
   background: var(--vd-primary);
-  margin: -6px 0;
+  box-shadow: 0 0 0 3px var(--vd-primary-halo);
+  margin: -6px 2px;
+}
+
+/* --- Small screens: one column at a time with a peek of the next --------- */
+@media (max-width: 575px) {
+  .kanban {
+    grid-auto-columns: 86%;
+    scroll-snap-type: x mandatory;
+    gap: 12px;
+  }
+  .kanban-col {
+    scroll-snap-align: start;
+    min-height: 360px;
+  }
+  .kanban-toolbar__search.ant-input-affix-wrapper {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .kanban-toolbar__select.ant-select {
+    flex: 1 1 0;
+  }
+  .kanban-toolbar__team {
+    display: none;
+  }
 }

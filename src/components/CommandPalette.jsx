@@ -32,11 +32,15 @@ const CommandPalette = ({ open, onClose, onOpenCustomizer }) => {
   const listRef = useRef(null);
 
   const {
-    token: { colorFillTertiary, colorTextTertiary, colorPrimary, borderRadius },
+    token: { colorTextTertiary },
   } = theme.useToken();
 
   const results = useMemo(() => {
-    const pages = getSearchablePages(t, hasRole).map((page) => ({ ...page, kind: 'page' }));
+    const pages = getSearchablePages(t, hasRole).map(({ Icon, ...page }) => ({
+      ...page,
+      kind: 'page',
+      icon: Icon ? <Icon /> : <FileTextOutlined />,
+    }));
     const actions = [
       {
         key: 'action:theme',
@@ -131,10 +135,11 @@ const CommandPalette = ({ open, onClose, onOpenCustomizer }) => {
       footer={null}
       closable={false}
       destroyOnHidden
-      width={560}
+      width={600}
       style={{ top: 88 }}
       title={null}
       aria-label={t('command.title')}
+      rootClassName="cmdk"
       styles={{ body: { padding: 0 } }}
     >
       <Input
@@ -146,6 +151,7 @@ const CommandPalette = ({ open, onClose, onOpenCustomizer }) => {
         autoFocus
         size="large"
         variant="borderless"
+        className="cmdk__input"
         prefix={<SearchOutlined style={{ color: colorTextTertiary }} />}
         placeholder={t('command.placeholder')}
         value={query}
@@ -154,59 +160,51 @@ const CommandPalette = ({ open, onClose, onOpenCustomizer }) => {
         aria-label={t('command.placeholder')}
       />
 
-      <div
-        ref={listRef}
-        role="listbox"
-        aria-label={t('command.title')}
-        style={{
-          maxHeight: 360,
-          overflowY: 'auto',
-          padding: 8,
-          borderTop: `1px solid ${colorFillTertiary}`,
-        }}
-      >
+      <div ref={listRef} role="listbox" aria-label={t('command.title')} className="cmdk__list">
         {results.length === 0 && (
           <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('command.empty')} />
         )}
 
-        {results.map((item, index) => (
-          <button
-            key={item.key}
-            type="button"
-            data-index={index}
-            role="option"
-            aria-selected={index === activeIndex}
-            onClick={() => runItem(item)}
-            onMouseEnter={() => setActiveIndex(index)}
-            style={{
-              width: '100%',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 10,
-              padding: '9px 12px',
-              border: 0,
-              borderRadius,
-              cursor: 'pointer',
-              textAlign: 'start',
-              background: index === activeIndex ? colorFillTertiary : 'transparent',
-              color: 'inherit',
-              font: 'inherit',
-            }}
-          >
-            <span style={{ color: colorPrimary, display: 'flex' }}>
-              {item.icon || <FileTextOutlined />}
-            </span>
-            <span style={{ flex: 1, minWidth: 0 }}>{item.label}</span>
-            {item.external && <ExportOutlined style={{ fontSize: 11, opacity: 0.5 }} />}
-            <Text type="secondary" style={{ fontSize: 12 }}>
-              {item.group}
-            </Text>
-          </button>
-        ))}
+        {results.map((item, index) => {
+          const showGroup = index === 0 || results[index - 1].group !== item.group;
+          return (
+            <div key={item.key}>
+              {showGroup && (
+                <div className="cmdk__group" aria-hidden="true">
+                  {item.group}
+                </div>
+              )}
+              <button
+                type="button"
+                data-index={index}
+                role="option"
+                aria-selected={index === activeIndex}
+                className="cmdk__item"
+                onClick={() => runItem(item)}
+                onMouseEnter={() => setActiveIndex(index)}
+              >
+                <span className="cmdk__icon">{item.icon}</span>
+                <span className="cmdk__label">{item.label}</span>
+                {item.external && <ExportOutlined className="cmdk__ext" />}
+                {index === activeIndex && (
+                  <kbd className="cmdk__kbd" aria-hidden="true">
+                    ↵
+                  </kbd>
+                )}
+              </button>
+            </div>
+          );
+        })}
       </div>
 
-      <div style={{ padding: '8px 14px', borderTop: `1px solid ${colorFillTertiary}` }}>
-        <Text type="secondary" style={{ fontSize: 12 }}>
+      <div className="cmdk__foot">
+        <span className="cmdk__keys" aria-hidden="true">
+          <kbd className="cmdk__kbd">↑</kbd>
+          <kbd className="cmdk__kbd">↓</kbd>
+          <kbd className="cmdk__kbd">↵</kbd>
+          <kbd className="cmdk__kbd">esc</kbd>
+        </span>
+        <Text type="secondary" className="cmdk__hint">
           {t('command.hint')}
         </Text>
       </div>

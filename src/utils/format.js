@@ -14,14 +14,14 @@
  * or gold measures around 2:1.
  */
 export const AVATAR_COLORS = [
-  '#1d4ed8',
-  '#6d28d9',
-  '#0f766e',
-  '#15803d',
+  '#3e5bcf',
+  '#6b4fc8',
+  '#0d7a80',
+  '#14794a',
   '#c2410c',
-  '#be185d',
-  '#4338ca',
-  '#a16207',
+  '#b3286f',
+  '#a15c07',
+  '#52607a',
 ];
 
 /** "Emma Wilson" becomes "EW", "Cher" becomes "C". */
@@ -39,8 +39,13 @@ export const initials = (name = '') =>
  * every page without anyone storing a colour against them.
  */
 export const colorFor = (name = '') => {
-  let hash = 0;
-  for (const char of name) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  // FNV-1a. The old `hash * 31 + code` reduced to almost nothing modulo 8,
+  // because 31 is -1 there, so half the demo team shared one orange.
+  let hash = 0x811c9dc5;
+  for (const char of name) {
+    hash ^= char.charCodeAt(0);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
   return AVATAR_COLORS[hash % AVATAR_COLORS.length];
 };
 

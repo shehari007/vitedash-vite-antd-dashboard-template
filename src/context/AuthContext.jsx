@@ -97,7 +97,10 @@ export const AuthProvider = ({ children }) => {
   }, [persist, setLockedState]);
 
   const value = useMemo(() => {
-    const signedInUser = session?.user || null;
+    // A session saved before a demo account changed (a new name, a photo)
+    // picks up the current record, so the demo never shows stale details.
+    const demoRecord = DEMO_USERS.find((demo) => demo.id === session?.user?.id);
+    const signedInUser = session?.user ? { ...session.user, ...demoRecord } : null;
     /**
      * With VITE_REQUIRE_AUTH off the template is a public demo, so an anonymous
      * visitor is shown as the demo administrator. That is what keeps every page

@@ -58,7 +58,7 @@ export const NOTIFICATIONS = [
 export const ACTIVITY_LOG = [
   {
     id: 'a-1',
-    actor: 'Sheharyar Butt',
+    actor: 'Muhammad Sheharyar Butt',
     action: 'updated',
     target: 'Billing settings',
     detail: 'Changed the invoice contact email',
@@ -113,7 +113,7 @@ export const ACTIVITY_LOG = [
   },
   {
     id: 'a-6',
-    actor: 'Sheharyar Butt',
+    actor: 'Muhammad Sheharyar Butt',
     action: 'invited',
     target: 'noah@example.com',
     detail: 'Assigned the viewer role',

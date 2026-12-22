@@ -1,11 +1,10 @@
-import { Alert, App, Button, Checkbox, Flex, Form, Input, Space, Typography, theme } from 'antd';
-import { MailOutlined, LockOutlined } from '@ant-design/icons';
+import { App, Button, Checkbox, Flex, Form, Input } from 'antd';
+import { InfoCircleOutlined, LockOutlined, MailOutlined } from '@ant-design/icons';
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import AuthLayout from '@/layout/AuthLayout';
 import { useAuth } from '@/context/useAuth';
-
-const { Text } = Typography;
+import { DEMO_USERS, ROLE_LABELS } from '@/context/auth-context';
 
 const SignIn = () => {
   const { t } = useTranslation();
@@ -13,9 +12,8 @@ const SignIn = () => {
   const location = useLocation();
   const { signIn, isPending } = useAuth();
   const { message } = App.useApp();
-  const {
-    token: { colorPrimary },
-  } = theme.useToken();
+  const [form] = Form.useForm();
+  const email = Form.useWatch('email', form);
 
   const handleOnSubmit = async (values) => {
     try {
@@ -29,75 +27,87 @@ const SignIn = () => {
     }
   };
 
+  // Picking a demo account fills the form rather than signing straight in,
+  // so it is obvious which role you are about to see.
+  const fillDemo = (user) => form.setFieldsValue({ email: user.email, password: 'demo' });
+
   return (
     <AuthLayout
       eyebrow={t('auth.welcomeBack')}
       title={t('auth.signInTitle')}
       subtitle={t('auth.signInSubtitle')}
     >
-      <Space orientation="vertical" size="large" style={{ width: '100%' }}>
-        <Alert type="info" showIcon title={t('auth.demoHint')} />
+      <Form
+        form={form}
+        onFinish={handleOnSubmit}
+        layout="vertical"
+        requiredMark={false}
+        initialValues={{ remember: true, email: 'admin@vitedash.dev' }}
+      >
+        <div className="auth-demo" style={{ marginBottom: 24 }}>
+          <p className="auth-demo__label">
+            <InfoCircleOutlined /> {t('auth.demoPick')}
+          </p>
+          <div className="auth-demo__options">
+            {DEMO_USERS.slice(0, 2).map((user) => (
+              <button
+                key={user.id}
+                type="button"
+                className="auth-demo__option"
+                aria-pressed={email === user.email}
+                onClick={() => fillDemo(user)}
+              >
+                <strong>{ROLE_LABELS[user.role]}</strong>
+                <span>{user.email}</span>
+              </button>
+            ))}
+          </div>
+        </div>
 
-        <Form
-          onFinish={handleOnSubmit}
-          layout="vertical"
-          style={{ width: '100%' }}
-          initialValues={{ remember: true, email: 'admin@vitedash.dev' }}
+        <Form.Item
+          label={t('auth.email')}
+          name="email"
+          rules={[
+            { required: true, message: t('auth.emailRequired') },
+            { type: 'email', message: t('auth.emailInvalid') },
+          ]}
         >
-          <Form.Item
-            label={t('auth.email')}
-            name="email"
-            rules={[
-              { required: true, message: t('auth.emailRequired') },
-              { type: 'email', message: t('auth.emailInvalid') },
-            ]}
-          >
-            <Input
-              prefix={<MailOutlined style={{ color: '#bfbfbf' }} />}
-              placeholder="you@example.com"
-              size="large"
-              autoComplete="email"
-            />
-          </Form.Item>
+          <Input
+            prefix={<MailOutlined />}
+            placeholder="you@example.com"
+            size="large"
+            autoComplete="email"
+          />
+        </Form.Item>
 
-          <Form.Item
-            label={t('auth.password')}
-            name="password"
-            rules={[{ required: true, message: t('auth.passwordRequired') }]}
-          >
-            <Input.Password
-              prefix={<LockOutlined style={{ color: '#bfbfbf' }} />}
-              placeholder={t('auth.password')}
-              size="large"
-              autoComplete="current-password"
-            />
-          </Form.Item>
+        <Form.Item
+          label={t('auth.password')}
+          name="password"
+          rules={[{ required: true, message: t('auth.passwordRequired') }]}
+        >
+          <Input.Password
+            prefix={<LockOutlined />}
+            placeholder={t('auth.password')}
+            size="large"
+            autoComplete="current-password"
+          />
+        </Form.Item>
 
-          <Form.Item>
-            <Flex justify="space-between" align="center">
-              <Form.Item name="remember" valuePropName="checked" noStyle>
-                <Checkbox>{t('auth.remember')}</Checkbox>
-              </Form.Item>
-              <RouterLink to="/forgot-password" style={{ color: colorPrimary }}>
-                {t('auth.forgot')}
-              </RouterLink>
-            </Flex>
+        <Flex justify="space-between" align="center" style={{ marginBottom: 24 }}>
+          <Form.Item name="remember" valuePropName="checked" noStyle>
+            <Checkbox>{t('auth.remember')}</Checkbox>
           </Form.Item>
+          <RouterLink to="/forgot-password">{t('auth.forgot')}</RouterLink>
+        </Flex>
 
-          <Form.Item style={{ marginBottom: 0 }}>
-            <Button type="primary" htmlType="submit" size="large" block loading={isPending}>
-              {t('auth.signIn')}
-            </Button>
-          </Form.Item>
-        </Form>
+        <Button type="primary" htmlType="submit" size="large" block loading={isPending}>
+          {t('auth.signIn')}
+        </Button>
+      </Form>
 
-        <Text type="secondary" style={{ textAlign: 'center', display: 'block' }}>
-          {t('auth.noAccount')}{' '}
-          <RouterLink to="/signup" style={{ color: colorPrimary, fontWeight: 600 }}>
-            {t('auth.signUpNow')}
-          </RouterLink>
-        </Text>
-      </Space>
+      <p className="auth-switch">
+        {t('auth.noAccount')} <RouterLink to="/signup">{t('auth.signUpNow')}</RouterLink>
+      </p>
     </AuthLayout>
   );
 };

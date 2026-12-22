@@ -1,10 +1,10 @@
 /** Fixtures behind the Kanban board. `dueInDays` keeps due dates relative to today. */
 
 export const KANBAN_COLUMNS = [
-  { key: 'backlog', title: 'Backlog', color: '#8c8c8c' },
-  { key: 'progress', title: 'In progress', color: '#1677ff', limit: 4 },
-  { key: 'review', title: 'In review', color: '#faad14', limit: 3 },
-  { key: 'done', title: 'Done', color: '#52c41a' },
+  { key: 'backlog', title: 'Backlog', color: '#8b8d98' },
+  { key: 'progress', title: 'In progress', color: '#3e63dd', limit: 4 },
+  { key: 'review', title: 'In review', color: '#f5a524', limit: 3 },
+  { key: 'done', title: 'Done', color: '#30a46c' },
 ];
 
 export const KANBAN_TAGS = {
@@ -17,10 +17,10 @@ export const KANBAN_TAGS = {
 };
 
 export const KANBAN_PRIORITIES = {
-  urgent: { label: 'Urgent', color: '#f5222d' },
-  high: { label: 'High', color: '#fa8c16' },
-  medium: { label: 'Medium', color: '#1677ff' },
-  low: { label: 'Low', color: '#8c8c8c' },
+  urgent: { label: 'Urgent', color: '#e5484d' },
+  high: { label: 'High', color: '#f76b15' },
+  medium: { label: 'Medium', color: '#3e63dd' },
+  low: { label: 'Low', color: '#8b8d98' },
 };
 
 export const KANBAN_TEAM = [

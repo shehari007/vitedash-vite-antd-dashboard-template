@@ -3,7 +3,117 @@
    never adds to the first load. Colours come from the --vd-* properties
    written by ThemeModeContext. */
 
-.vd-donut-label {
+/* Two stat tiles per row on phones: drop the sparkline and the comparison
+   label, keep the number and the trend pill. */
+@media (max-width: 575px) {
+  .home-kpis .vd-stat .ant-card-body {
+    padding: 14px !important;
+  }
+  .home-kpis .vd-stat__top {
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .home-kpis .vd-stat__icon {
+    width: 26px;
+    height: 26px;
+    font-size: 13px;
+    border-radius: 7px;
+  }
+  .home-kpis .vd-stat__value .ant-statistic-content {
+    font-size: 21px;
+  }
+  .home-kpis .vd-stat__spark,
+  .home-kpis .vd-stat__label {
+    display: none;
+  }
+  .home-kpis .vd-stat__foot {
+    margin-top: 8px;
+  }
+}
+
+/* --- Shared bits ---------------------------------------------------------- */
+.home-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+.home-pill::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.home-pill--plain::before {
+  display: none;
+}
+
+.home-count {
+  font-size: 13px;
+  color: var(--vd-text-3);
+}
+
+.home-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.home-link .anticon {
+  font-size: 11px;
+}
+
+.home-cell-title {
+  font-weight: 500;
+  color: var(--vd-text);
+}
+.home-cell-sub {
+  font-size: 12px;
+}
+.home-amount {
+  font-weight: 600;
+  color: var(--vd-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* --- Revenue chart legend -------------------------------------------------- */
+.home-legend {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 0;
+  padding: 0 4px 0 0;
+  list-style: none;
+  font-size: 12px;
+  color: var(--vd-text-2);
+}
+.home-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.home-legend__swatch {
+  width: 10px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+/* --- Sales by channel ----------------------------------------------------- */
+.home-donut {
+  position: relative;
+  height: 184px;
+}
+.home-donut__label {
   position: absolute;
   inset: 0;
   display: flex;
@@ -12,41 +122,125 @@
   justify-content: center;
   pointer-events: none;
 }
-
-.vd-rank-row {
-  display: flex;
-  gap: 12px;
-  padding: 8px 0;
+.home-donut__caption {
+  font-size: 12px;
+  color: var(--vd-text-3);
 }
-.vd-rank-row + .vd-rank-row {
+.home-donut__value {
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--vd-text);
+}
+.home-channels {
+  margin-top: 12px;
+  padding-top: 8px;
   border-top: 1px solid var(--vd-border);
 }
-.vd-rank-row__index {
+.home-channels__value {
+  min-width: 76px;
+  text-align: end;
+}
+
+/* --- Goals ---------------------------------------------------------------- */
+.home-goal {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+}
+.home-goal:first-child {
+  padding-top: 0;
+}
+.home-goal:last-child {
+  padding-bottom: 0;
+}
+.home-goal + .home-goal {
+  border-top: 1px solid var(--vd-border);
+}
+.home-goal__percent {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--vd-text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Top products --------------------------------------------------------- */
+.home-rank {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+}
+.home-rank:first-child {
+  padding-top: 0;
+}
+.home-rank + .home-rank {
+  border-top: 1px solid var(--vd-border);
+}
+.home-rank__index {
   width: 24px;
   height: 24px;
   flex-shrink: 0;
-  border-radius: 6px;
+  border-radius: 7px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-size: 12px;
   font-weight: 600;
-  background: var(--vd-fill-strong);
+  background: var(--vd-fill);
   color: var(--vd-text-2);
-  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.home-rank:first-child .home-rank__index {
+  background: var(--vd-primary-bg);
+  color: var(--vd-primary);
+}
+.home-rank__body {
+  flex: 1;
+  min-width: 0;
 }
 
-.vd-task {
+/* --- Activity ------------------------------------------------------------- */
+.home-timeline.ant-timeline {
+  padding-top: 4px;
+}
+.home-timeline .ant-timeline-item:last-child {
+  padding-bottom: 0;
+}
+
+/* --- Tasks ---------------------------------------------------------------- */
+.home-task {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 8px 0;
+  gap: 12px;
+  padding: 10px 0;
 }
-.vd-task + .vd-task {
+.home-task + .home-task {
   border-top: 1px solid var(--vd-border);
 }
-.vd-task__title--done {
+.home-task__title--done {
   text-decoration: line-through;
   color: var(--vd-text-3);
+}
+
+/* --- Equal height rows ---------------------------------------------------- */
+.home-stretch > .ant-card {
+  height: 100%;
+}
+.home-fill-card.ant-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.home-fill-card > .ant-card-body {
+  flex: 1;
+}
+.home-goals {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.home-goals .home-goal {
+  flex: 1;
 }

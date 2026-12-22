@@ -1,5 +1,6 @@
-import { App, Button, Divider, Flex, Popconfirm, Switch, Tag, Typography } from 'antd';
+import { App, Button, Flex, Popconfirm, Switch, Tooltip } from 'antd';
 import {
+  BellFilled,
   BellOutlined,
   ClockCircleOutlined,
   DeleteOutlined,
@@ -14,10 +15,10 @@ import {
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import UserAvatar from '@/components/UserAvatar';
+import GroupAvatar from './GroupAvatar';
 import { formatBytes, relativeTime } from '@/utils/format';
 import { conversationTitle } from './chatModel';
-
-const { Text, Title } = Typography;
+import { KIND_ICONS, KIND_TONES } from './fileKinds';
 
 const STATUS_LABEL = { online: 'Online', away: 'Away', busy: 'Do not disturb', offline: 'Offline' };
 
@@ -34,14 +35,27 @@ const localTime = (timezone) => {
   }
 };
 
+const PRESENCE_TONE = { online: 'green', away: 'amber', busy: 'red', offline: 'gray' };
+
 const Section = ({ title, children, extra }) => (
   <section className="chat-details__section">
-    <Flex justify="space-between" align="center" style={{ marginBottom: 10 }}>
-      <Text strong>{title}</Text>
+    <div className="chat-details__section-head">
+      <h3 className="chat-label" style={{ margin: 0 }}>
+        {title}
+      </h3>
       {extra}
-    </Flex>
+    </div>
     {children}
   </section>
+);
+
+const Fact = ({ icon, children }) => (
+  <li>
+    <span className="chat-tile vd-tone--gray" aria-hidden="true">
+      {icon}
+    </span>
+    {children}
+  </li>
 );
 
 /**
@@ -70,91 +84,93 @@ const ChatDetails = ({
     .reverse();
 
   const notWired = (what) => message.info(`${what} is not wired up in the demo.`);
+  const time = person ? localTime(person.timezone) : null;
 
   return (
     <div className="chat-details">
-      <Flex
-        vertical
-        align="center"
-        gap={8}
-        style={{ textAlign: 'center', padding: '24px 20px 8px' }}
-      >
-        <UserAvatar
-          name={title}
-          size={80}
-          shape={isGroup ? 'square' : 'circle'}
-          status={person?.status}
-        />
-        <Title level={5} style={{ margin: '8px 0 0' }}>
-          {title}
-        </Title>
+      <div className="chat-details__hero">
         {isGroup ? (
-          <Text type="secondary">{conversation.memberIds.length + 1} members</Text>
+          <GroupAvatar
+            names={conversation.memberIds.map((id) => peopleById[id]?.name).filter(Boolean)}
+            size={76}
+          />
+        ) : (
+          <UserAvatar name={title} size={76} status={person?.status} />
+        )}
+        <span className="chat-details__name">{title}</span>
+        {isGroup ? (
+          <span className="chat-details__role">{conversation.memberIds.length + 1} members</span>
         ) : (
           <>
-            <Text type="secondary">{person?.role}</Text>
-            <Tag
-              variant="filled"
-              color={person?.status === 'online' ? 'success' : 'default'}
-              style={{ marginInlineEnd: 0 }}
+            <span className="chat-details__role">{person?.role}</span>
+            <span
+              className={`chat-details__presence vd-tone--${PRESENCE_TONE[person?.status] || 'gray'}`}
             >
+              <span className="vd-dot" aria-hidden="true" />
               {person?.status === 'offline' && person.lastSeenMinutes
                 ? `Last seen ${relativeTime(person.lastSeenMinutes)}`
                 : STATUS_LABEL[person?.status]}
-            </Tag>
+            </span>
           </>
         )}
 
-        <Flex gap={8} style={{ marginTop: 8 }}>
-          <Button icon={<PhoneOutlined />} onClick={() => notWired('Calling')} aria-label="Call" />
-          <Button
-            icon={<VideoCameraOutlined />}
-            onClick={() => notWired('Video calling')}
-            aria-label="Video call"
-          />
-          <Button
-            icon={<BellOutlined />}
-            type={conversation.muted ? 'primary' : 'default'}
+        <div className="chat-details__quick">
+          <button type="button" className="chat-quick" onClick={() => notWired('Calling')}>
+            <PhoneOutlined aria-hidden="true" />
+            Call
+          </button>
+          <button type="button" className="chat-quick" onClick={() => notWired('Video calling')}>
+            <VideoCameraOutlined aria-hidden="true" />
+            Video
+          </button>
+          <button
+            type="button"
+            className={`chat-quick${conversation.muted ? ' chat-quick--on' : ''}`}
             onClick={onToggleMute}
             aria-pressed={conversation.muted}
-            aria-label={conversation.muted ? 'Unmute' : 'Mute'}
-          />
-        </Flex>
-      </Flex>
-
-      <Divider style={{ margin: '12px 0' }} />
+          >
+            {conversation.muted ? (
+              <BellFilled aria-hidden="true" />
+            ) : (
+              <BellOutlined aria-hidden="true" />
+            )}
+            {conversation.muted ? 'Muted' : 'Mute'}
+          </button>
+        </div>
+      </div>
 
       <Section title={isGroup ? 'Topic' : 'About'}>
-        <Text type="secondary">{isGroup ? conversation.topic : person?.bio}</Text>
+        <p className="chat-details__text">{isGroup ? conversation.topic : person?.bio}</p>
       </Section>
 
       {person && (
         <Section title="Contact">
           <ul className="vd-plain-list chat-details__facts">
-            <li>
-              <MailOutlined />
+            <Fact icon={<MailOutlined />}>
               <a href={`mailto:${person.email}`}>{person.email}</a>
-            </li>
-            <li>
-              <PhoneOutlined />
+            </Fact>
+            <Fact icon={<PhoneOutlined />}>
               <span>{person.phone}</span>
-            </li>
-            <li>
-              <EnvironmentOutlined />
+            </Fact>
+            <Fact icon={<EnvironmentOutlined />}>
               <span>{person.location}</span>
-            </li>
-            {localTime(person.timezone) && (
-              <li>
-                <ClockCircleOutlined />
-                <span>{localTime(person.timezone)} local time</span>
-              </li>
+            </Fact>
+            {time && (
+              <Fact icon={<ClockCircleOutlined />}>
+                <span>{time} local time</span>
+              </Fact>
             )}
           </ul>
         </Section>
       )}
 
       {isGroup && (
-        <Section title="Members">
+        <Section
+          title="Members"
+          extra={
+            <span className="chat-details__file-meta">{conversation.memberIds.length + 1}</span>
+          }
+        >
           <ul className="vd-plain-list">
             {conversation.memberIds.map((id) => {
               const member = peopleById[id];
@@ -163,20 +179,18 @@ const ChatDetails = ({
                 <li key={id} className="chat-details__member">
                   <UserAvatar name={member.name} size={32} status={member.status} />
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <Text style={{ display: 'block' }} ellipsis>
-                      {member.name}
-                    </Text>
-                    <Text type="secondary" style={{ fontSize: 12 }}>
-                      {member.role}
-                    </Text>
+                    <span className="chat-details__file-name">{member.name}</span>
+                    <span className="chat-details__file-meta">{member.role}</span>
                   </div>
-                  <Button
-                    type="text"
-                    size="small"
-                    icon={<MessageOutlined />}
-                    onClick={() => onStartChat(id)}
-                    aria-label={`Message ${member.name}`}
-                  />
+                  <Tooltip title={`Message ${member.name.split(' ')[0]}`}>
+                    <Button
+                      type="text"
+                      size="small"
+                      icon={<MessageOutlined />}
+                      onClick={() => onStartChat(id)}
+                      aria-label={`Message ${member.name}`}
+                    />
+                  </Tooltip>
                 </li>
               );
             })}
@@ -184,13 +198,22 @@ const ChatDetails = ({
         </Section>
       )}
 
-      <Section title="Shared files" extra={<Text type="secondary">{files.length}</Text>}>
+      <Section
+        title="Shared files"
+        extra={<span className="chat-details__file-meta">{files.length}</span>}
+      >
         {files.length === 0 ? (
-          <Text type="secondary">Files you send or receive here will be listed.</Text>
+          <p className="chat-details__text">Files you send or receive here will be listed.</p>
         ) : (
           <ul className="vd-plain-list">
             {files.map((item) => (
               <li key={item.id} className="chat-details__file">
+                <span
+                  className={`chat-tile vd-tone--${KIND_TONES[item.kind] || 'gray'}`}
+                  aria-hidden="true"
+                >
+                  {KIND_ICONS[item.kind] || KIND_ICONS.file}
+                </span>
                 <div style={{ minWidth: 0, flex: 1 }}>
                   {item.url ? (
                     <a href={item.url} download={item.name} className="chat-details__file-name">
@@ -199,9 +222,9 @@ const ChatDetails = ({
                   ) : (
                     <span className="chat-details__file-name">{item.name}</span>
                   )}
-                  <Text type="secondary" style={{ fontSize: 12 }}>
+                  <span className="chat-details__file-meta">
                     {formatBytes(item.size)} · {dayjs(item.sentAt).format('MMM D')}
-                  </Text>
+                  </span>
                 </div>
               </li>
             ))}
@@ -210,32 +233,30 @@ const ChatDetails = ({
       </Section>
 
       <Section title="Settings">
-        <Flex vertical gap={12}>
-          <Flex justify="space-between" align="center">
-            <Text>
-              <PushpinOutlined style={{ marginInlineEnd: 8 }} />
-              Pin to top
-            </Text>
-            <Switch
-              size="small"
-              checked={conversation.pinned}
-              onChange={onTogglePin}
-              aria-label="Pin to top"
-            />
-          </Flex>
-          <Flex justify="space-between" align="center">
-            <Text>
-              <BellOutlined style={{ marginInlineEnd: 8 }} />
-              Mute notifications
-            </Text>
-            <Switch
-              size="small"
-              checked={conversation.muted}
-              onChange={onToggleMute}
-              aria-label="Mute notifications"
-            />
-          </Flex>
-        </Flex>
+        <div className="chat-details__setting">
+          <span>
+            <PushpinOutlined aria-hidden="true" />
+            Pin to top
+          </span>
+          <Switch
+            size="small"
+            checked={conversation.pinned}
+            onChange={onTogglePin}
+            aria-label="Pin to top"
+          />
+        </div>
+        <div className="chat-details__setting">
+          <span>
+            <BellOutlined aria-hidden="true" />
+            Mute notifications
+          </span>
+          <Switch
+            size="small"
+            checked={conversation.muted}
+            onChange={onToggleMute}
+            aria-label="Mute notifications"
+          />
+        </div>
       </Section>
 
       <Section title="Danger zone">

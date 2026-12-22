@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import LayoutLogo from './LayoutLogo';
 import LayoutMenu from './LayoutMenu';
 import LayoutUserCard from './LayoutUserCard';
-import { SIDER_BG, SIDER_COLLAPSED_WIDTH, SIDER_WIDTH } from '@/context/theme-mode-context';
+import { SIDER_COLLAPSED_WIDTH, SIDER_WIDTH } from '@/context/theme-mode-context';
 import { useThemeMode } from '@/context/useThemeMode';
 
 const { Sider } = Layout;
@@ -24,7 +24,7 @@ const LayoutSidebar = ({
 
   const nav = (
     <nav className="app-sider__inner" aria-label={t('nav.mainNav')}>
-      <LayoutLogo />
+      <LayoutLogo onClose={isMobile ? onClose : undefined} />
       <div className="app-sider__scroll">
         <LayoutMenu
           selectedKey={selectedKey}
@@ -34,7 +34,7 @@ const LayoutSidebar = ({
           onItemClick={isMobile ? onClose : undefined}
         />
       </div>
-      <LayoutUserCard collapsed={collapsed} />
+      <LayoutUserCard collapsed={collapsed && !isMobile} />
     </nav>
   );
 
@@ -51,12 +51,8 @@ const LayoutSidebar = ({
         size={SIDER_WIDTH}
         rootClassName="app-drawer"
         aria-label={t('nav.mainNav')}
-        closable
-        closeIcon={<span aria-hidden="true">&times;</span>}
-        styles={{
-          body: { padding: 0, background: SIDER_BG },
-          header: { background: SIDER_BG, borderBottom: 0 },
-        }}
+        closable={false}
+        styles={{ body: { padding: 0 } }}
       >
         {nav}
       </Drawer>
@@ -67,7 +63,7 @@ const LayoutSidebar = ({
     <>
       <Sider
         id="app-sidebar"
-        className="app-sider app-shell"
+        className="app-sider"
         trigger={null}
         width={SIDER_WIDTH}
         collapsedWidth={SIDER_COLLAPSED_WIDTH}

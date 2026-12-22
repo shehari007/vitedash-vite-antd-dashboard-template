@@ -1,0 +1,141 @@
+/* Users page. Colours come from the --vd-* properties and the vd-tone
+   classes, so everything follows light, dark, and the customizer. */
+
+/* Two stat tiles per row on phones. */
+@media (max-width: 575px) {
+  .users-kpis .vd-stat .ant-card-body {
+    padding: 14px !important;
+  }
+  .users-kpis .vd-stat__top {
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .users-kpis .vd-stat__icon {
+    width: 26px;
+    height: 26px;
+    font-size: 13px;
+    border-radius: 7px;
+  }
+  .users-kpis .vd-stat__value .ant-statistic-content {
+    font-size: 21px;
+  }
+}
+
+.users-muted {
+  color: var(--vd-text-3);
+}
+
+/* --- Toolbar ---------------------------------------------------------------- */
+.users-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.users-toolbar__search.ant-input-affix-wrapper {
+  flex: 1 1 240px;
+  max-width: 320px;
+}
+.users-toolbar__select.ant-select {
+  width: 150px;
+}
+.users-toolbar__count {
+  margin-inline-start: auto;
+  font-size: 13px;
+  color: var(--vd-text-3);
+  white-space: nowrap;
+}
+@media (max-width: 575px) {
+  .users-toolbar__search.ant-input-affix-wrapper {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .users-toolbar__select.ant-select {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+  .users-toolbar__count {
+    flex-basis: 100%;
+    margin-inline-start: 0;
+  }
+}
+
+/* --- Bulk actions ------------------------------------------------------------ */
+.users-bulk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 8px 8px 8px 14px;
+  border-radius: var(--vd-radius-lg, 10px);
+  background: var(--vd-primary-bg);
+  border: 1px solid var(--vd-primary-border);
+}
+.users-bulk__count {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--vd-primary-text);
+  margin-inline-end: auto;
+}
+
+/* --- Cells -------------------------------------------------------------------- */
+.users-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.users-person__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.35;
+}
+.users-person__name {
+  font-weight: 500;
+  color: var(--vd-text);
+  white-space: nowrap;
+}
+.users-person__email.ant-typography {
+  font-size: 12.5px;
+  max-width: 220px;
+}
+
+.users-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.users-role__icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+}
+
+.users-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+.users-pill::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}

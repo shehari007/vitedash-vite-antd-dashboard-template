@@ -94,7 +94,11 @@
     "website": "Volver al sitio web",
     "profile": "Perfil",
     "settings": "Ajustes",
-    "logout": "Cerrar sesión"
+    "logout": "Cerrar sesión",
+    "create": "Crear",
+    "search": "Buscar",
+    "allCaughtUp": "Estás al día",
+    "newBadge": "{{count}} nuevas"
   },
   "footer": {
     "builtBy": "© {{year}} {{app}}. Creado por Muhammad Sheharyar Butt.",
@@ -146,7 +150,8 @@
     "lockSubtitle": "Introduce tu contraseña para continuar donde lo dejaste.",
     "unlock": "Desbloquear",
     "notYou": "¿No eres tú? Inicia sesión con otra cuenta",
-    "signedInAs": "Sesión iniciada como"
+    "signedInAs": "Sesión iniciada como",
+    "demoPick": "Elige una cuenta de demostración. Cualquier contraseña sirve."
   },
   "page": {
     "charts": {

@@ -17,19 +17,16 @@ describe('PageHeader', () => {
     expect(screen.getByRole('button', { name: 'Add' })).toBeInTheDocument();
   });
 
-  it('builds a breadcrumb from the navigation tree', () => {
+  it('renders the title as the page level heading', () => {
     renderWithProviders(<PageHeader title="Products" />, { route: '/dashboard/products' });
 
-    expect(screen.getByText('Workspace')).toBeInTheDocument();
-    expect(screen.getByText('Management')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Products' })).toBeInTheDocument();
   });
 
-  it('omits the breadcrumb when asked', () => {
-    renderWithProviders(<PageHeader title="Products" breadcrumb={false} />, {
-      route: '/dashboard/products',
-    });
+  it('leaves the breadcrumb to the header bar', () => {
+    renderWithProviders(<PageHeader title="Products" />, { route: '/dashboard/products' });
 
-    expect(screen.queryByText('Workspace')).not.toBeInTheDocument();
+    expect(screen.queryByText('Management')).not.toBeInTheDocument();
   });
 });
 

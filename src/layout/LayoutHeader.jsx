@@ -1,21 +1,7 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Breadcrumb, Button, Dropdown, Grid, Layout, Tooltip } from 'antd';
 import {
-  Avatar,
-  Badge,
-  Button,
-  Divider,
-  Dropdown,
-  Grid,
-  Layout,
-  Space,
-  Switch,
-  Tag,
-  Tooltip,
-  theme,
-} from 'antd';
-import {
-  BellOutlined,
   BgColorsOutlined,
   CloudUploadOutlined,
   DownOutlined,
@@ -42,27 +28,33 @@ import {
 import { useTranslation } from 'react-i18next';
 import CommandPalette from '@/components/CommandPalette';
 import ThemeCustomizer from '@/components/ThemeCustomizer';
+import UserAvatar from '@/components/UserAvatar';
+import HeaderNotifications from './HeaderNotifications';
+import { OPEN_COMMAND_PALETTE } from './commandPaletteEvent';
+import { getBreadcrumbTrail } from './navConfig';
 import { useThemeMode } from '@/context/useThemeMode';
 import { useAuth } from '@/context/useAuth';
 import { ROLE_LABELS } from '@/context/auth-context';
-import { NOTIFICATIONS } from '@/data/workspace';
 import { LANGUAGES } from '@/i18n';
+import logoIcon from '@/assets/logo/logo-icon.png';
 
 const { Header } = Layout;
 
-const iconButtonStyle = { fontSize: 16, width: 36, height: 36 };
+/* Read once: the platform does not change while the page is open. */
+const IS_MAC =
+  typeof navigator !== 'undefined' && /mac|iphone|ipad/i.test(navigator.platform || '');
 
-/* The header has roughly 850px to work with on a 1100px laptop once the rail
-   takes its share, and less on a tablet. Fixed widths overlapped there, so the
-   search box narrows and the longer labels drop out as space runs short. */
-const searchWidth = (screens) => {
-  if (screens.xl) return 280;
-  if (screens.lg) return 220;
-  return 180;
-};
-
+/**
+ * The bar across the top of the content panel.
+ *
+ * Left: the rail toggle and where you are (the breadcrumb lives here rather
+ * than above every page title, which gives each page its first 40px back).
+ * Right: search, create, and the global toggles, thinning out as the screen
+ * narrows so nothing ever overlaps.
+ */
 const LayoutHeader = ({ navExpanded, toggleSidebar, isMobile }) => {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const { t } = useTranslation();
   const { isDark, toggleMode, language, setLanguage } = useThemeMode();
   const { user, signOut, lock } = useAuth();
@@ -71,11 +63,7 @@ const LayoutHeader = ({ navExpanded, toggleSidebar, isMobile }) => {
   const [customizerOpen, setCustomizerOpen] = useState(false);
   const screens = Grid.useBreakpoint();
 
-  const {
-    token: { colorBgContainer, colorBorderSecondary, colorTextTertiary, boxShadowTertiary },
-  } = theme.useToken();
-
-  const unread = NOTIFICATIONS.filter((item) => !item.read);
+  const trail = getBreadcrumbTrail(pathname, t);
 
   // Ctrl+K on Windows and Linux, Cmd+K on macOS.
   useEffect(() => {
@@ -85,8 +73,13 @@ const LayoutHeader = ({ navExpanded, toggleSidebar, isMobile }) => {
         setPaletteOpen((open) => !open);
       }
     };
+    const onOpen = () => setPaletteOpen(true);
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener(OPEN_COMMAND_PALETTE, onOpen);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener(OPEN_COMMAND_PALETTE, onOpen);
+    };
   }, []);
 
   // The fullscreen state can also change from the Escape key or the browser
@@ -147,37 +140,24 @@ const LayoutHeader = ({ navExpanded, toggleSidebar, isMobile }) => {
     },
   ];
 
-  const notificationItems = [
-    ...NOTIFICATIONS.slice(0, 4).map((item) => ({
-      key: item.key || item.id,
-      label: (
-        <Space orientation="vertical" size={0} style={{ maxWidth: 260 }}>
-          <span style={{ fontWeight: item.read ? 400 : 600 }}>{item.title}</span>
-          <span style={{ fontSize: 12, opacity: 0.65 }}>{item.body}</span>
-        </Space>
-      ),
-      onClick: () => navigate('/dashboard/notifications'),
-    })),
-    { type: 'divider' },
-    {
-      key: 'all',
-      label: t('common.seeAll'),
-      onClick: () => navigate('/dashboard/notifications'),
-    },
-  ];
-
   const languageItems = LANGUAGES.map((item) => ({
     key: item.code,
     label: item.label,
     onClick: () => setLanguage(item.code),
   }));
 
+  const role = ROLE_LABELS[user?.role] || user?.jobTitle;
+
   const userMenuItems = [
     {
-      key: 'website',
-      icon: <HomeOutlined />,
-      label: t('header.website'),
-      onClick: () => navigate('/'),
+      key: 'identity',
+      type: 'group',
+      label: (
+        <div className="hdr-user-menu__identity">
+          <strong>{user?.name}</strong>
+          <span>{user?.email || role}</span>
+        </div>
+      ),
     },
     { type: 'divider' },
     {
@@ -191,6 +171,12 @@ const LayoutHeader = ({ navExpanded, toggleSidebar, isMobile }) => {
       icon: <SettingOutlined />,
       label: t('header.settings'),
       onClick: () => navigate('/dashboard/settings'),
+    },
+    {
+      key: 'website',
+      icon: <HomeOutlined />,
+      label: t('header.website'),
+      onClick: () => navigate('/'),
     },
     { type: 'divider' },
     {
@@ -211,201 +197,152 @@ const LayoutHeader = ({ navExpanded, toggleSidebar, isMobile }) => {
     },
   ];
 
+  const iconButton = ({ title, icon, onClick, label }) => (
+    <Tooltip title={title}>
+      <Button
+        type="text"
+        className="hdr-icon-btn"
+        icon={icon}
+        onClick={onClick}
+        aria-label={label || title}
+      />
+    </Tooltip>
+  );
+
   return (
-    <Header
-      style={{
-        background: colorBgContainer,
-        borderBottom: `1px solid ${colorBorderSecondary}`,
-        boxShadow: boxShadowTertiary,
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        position: 'sticky',
-        top: 0,
-        zIndex: 99,
-        gap: 12,
-      }}
-    >
-      <Space size={isMobile ? 4 : 12} style={{ minWidth: 0 }}>
+    <Header className="app-header">
+      <div className="app-header__start">
         {/* Driven by the real nav state. A `collapsed || isMobile` expression
             always renders the unfold glyph on mobile, even with the drawer
             wide open. */}
         <Button
           type="text"
-          shape="circle"
+          className="hdr-icon-btn"
           icon={navExpanded ? <MenuFoldOutlined /> : <MenuUnfoldOutlined />}
           onClick={toggleSidebar}
           aria-label={navExpanded ? t('nav.closeNav') : t('nav.openNav')}
           aria-expanded={navExpanded}
           aria-controls="app-sidebar"
-          style={iconButtonStyle}
         />
 
         {isMobile ? (
-          <Button
-            type="text"
-            shape="circle"
-            icon={<SearchOutlined />}
-            onClick={() => setPaletteOpen(true)}
-            aria-label={t('common.search')}
-            style={iconButtonStyle}
-          />
+          <Link to="/dashboard/home" className="app-header__mark" aria-label="ViteDash, home">
+            <img src={logoIcon} alt="" width={26} height={26} />
+          </Link>
         ) : (
-          <Button
-            onClick={() => setPaletteOpen(true)}
-            icon={<SearchOutlined />}
-            style={{
-              width: searchWidth(screens),
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-              justifyContent: 'flex-start',
-            }}
-          >
-            <span
-              style={{
-                flex: 1,
-                minWidth: 0,
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                textAlign: 'start',
-                color: colorTextTertiary,
-              }}
-            >
-              {t('header.searchPlaceholder')}
-            </span>
-            {screens.lg && <Tag style={{ margin: 0, fontSize: 11 }}>{t('header.commandHint')}</Tag>}
-          </Button>
+          trail.length > 0 && (
+            <>
+              <span className="app-header__divider" aria-hidden="true" />
+              <Breadcrumb
+                className="app-header__crumbs"
+                items={trail.map((crumb) =>
+                  crumb.to && crumb.to !== pathname
+                    ? { title: <Link to={crumb.to}>{crumb.label}</Link> }
+                    : { title: crumb.label }
+                )}
+              />
+            </>
+          )
         )}
-      </Space>
+      </div>
 
-      <Space size={4} align="center">
-        <Space.Compact>
+      <div className="app-header__end">
+        {screens.lg ? (
+          <button type="button" className="hdr-search" onClick={() => setPaletteOpen(true)}>
+            <SearchOutlined aria-hidden="true" />
+            <span className="hdr-search__label">{t('header.searchPlaceholder')}</span>
+            <kbd className="hdr-search__kbd">{IS_MAC ? '⌘ K' : t('header.commandHint')}</kbd>
+          </button>
+        ) : (
+          iconButton({
+            title: t('header.search'),
+            icon: <SearchOutlined />,
+            onClick: () => setPaletteOpen(true),
+            label: t('common.search'),
+          })
+        )}
+
+        <Dropdown menu={{ items: quickActionItems }} placement="bottomRight" trigger={['click']}>
           <Button
             type="primary"
+            className="hdr-create"
             icon={<PlusOutlined />}
-            onClick={() => navigate('/dashboard/blank')}
-            // Icon only below xl, so it needs a name of its own.
-            aria-label={screens.xl ? undefined : t('header.newPage')}
+            aria-label={screens.xl ? undefined : t('header.quickActions')}
           >
-            {screens.xl && t('header.quickActions')}
-          </Button>
-          <Dropdown menu={{ items: quickActionItems }} placement="bottomRight" trigger={['click']}>
-            <Button type="primary" icon={<DownOutlined />} aria-label={t('header.quickActions')} />
-          </Dropdown>
-        </Space.Compact>
-
-        {!isMobile && (
-          <>
-            <Divider vertical style={{ margin: '0 4px' }} />
-            {/* The way back out of the demo to the public landing page. With
-                the landing route swapped for a redirect, it simply lands on
-                the dashboard home, so it is safe to keep either way. */}
-            <Tooltip title={t('header.website')}>
-              <Button
-                type="text"
-                shape="circle"
-                icon={<HomeOutlined />}
-                onClick={() => navigate('/')}
-                aria-label={t('header.website')}
-                style={iconButtonStyle}
-              />
-            </Tooltip>
-            <Tooltip title={isFullscreen ? t('header.exitFullscreen') : t('header.fullscreen')}>
-              <Button
-                type="text"
-                shape="circle"
-                icon={isFullscreen ? <FullscreenExitOutlined /> : <FullscreenOutlined />}
-                onClick={toggleFullscreen}
-                aria-label={isFullscreen ? t('header.exitFullscreen') : t('header.fullscreen')}
-                style={iconButtonStyle}
-              />
-            </Tooltip>
-
-            <Dropdown menu={{ items: languageItems, selectedKeys: [language] }} trigger={['click']}>
-              <Tooltip title={t('header.language')}>
-                <Button
-                  type="text"
-                  shape="circle"
-                  icon={<GlobalOutlined />}
-                  aria-label={t('header.language')}
-                  style={iconButtonStyle}
-                />
-              </Tooltip>
-            </Dropdown>
-
-            <Tooltip title={t('header.customize')}>
-              <Button
-                type="text"
-                shape="circle"
-                icon={<BgColorsOutlined />}
-                onClick={() => setCustomizerOpen(true)}
-                aria-label={t('header.customize')}
-                style={iconButtonStyle}
-              />
-            </Tooltip>
-          </>
-        )}
-
-        <Tooltip title={isDark ? t('header.lightMode') : t('header.darkMode')}>
-          <Switch
-            checked={isDark}
-            onChange={toggleMode}
-            checkedChildren={<MoonOutlined />}
-            unCheckedChildren={<SunOutlined />}
-            aria-label={isDark ? t('header.lightMode') : t('header.darkMode')}
-          />
-        </Tooltip>
-
-        <Dropdown menu={{ items: notificationItems }} placement="bottomRight" trigger={['click']}>
-          <Badge count={unread.length} size="small">
-            <Button
-              type="text"
-              shape="circle"
-              icon={<BellOutlined />}
-              aria-label={t('header.notificationsUnread', { count: unread.length })}
-              style={iconButtonStyle}
-            />
-          </Badge>
-        </Dropdown>
-
-        <Divider vertical style={{ margin: '0 4px' }} />
-
-        <Dropdown menu={{ items: userMenuItems }} placement="bottomRight" arrow trigger={['click']}>
-          <Button
-            type="text"
-            aria-label={t('header.accountMenu')}
-            style={{
-              height: 48,
-              padding: '4px 8px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-            }}
-          >
-            <Avatar
-              size={32}
-              style={{ backgroundColor: 'var(--rail-accent, #1677ff)' }}
-              icon={<UserOutlined />}
-            />
-            {screens.lg && (
+            {screens.xl && (
               <>
-                <Space
-                  orientation="vertical"
-                  size={0}
-                  style={{ textAlign: 'start', lineHeight: 1.2 }}
-                >
-                  <span style={{ fontSize: 13, fontWeight: 500 }}>{user?.name}</span>
-                  <span style={{ fontSize: 12, opacity: 0.6 }}>
-                    {ROLE_LABELS[user?.role] || user?.jobTitle}
-                  </span>
-                </Space>
-                <DownOutlined style={{ fontSize: 10, opacity: 0.45 }} />
+                {t('header.create')}
+                <DownOutlined className="hdr-create__chevron" />
               </>
             )}
           </Button>
         </Dropdown>
-      </Space>
+
+        {!isMobile && <span className="app-header__divider" aria-hidden="true" />}
+
+        {!isMobile && (
+          <>
+            {/* The way back out of the demo to the public landing page. With
+                the landing route swapped for a redirect, it simply lands on
+                the dashboard home, so it is safe to keep either way. */}
+            {iconButton({
+              title: t('header.website'),
+              icon: <HomeOutlined />,
+              onClick: () => navigate('/'),
+            })}
+            {screens.xl &&
+              iconButton({
+                title: isFullscreen ? t('header.exitFullscreen') : t('header.fullscreen'),
+                icon: isFullscreen ? <FullscreenExitOutlined /> : <FullscreenOutlined />,
+                onClick: toggleFullscreen,
+              })}
+            <Dropdown
+              menu={{ items: languageItems, selectedKeys: [language] }}
+              trigger={['click']}
+              placement="bottomRight"
+            >
+              <Tooltip title={t('header.language')}>
+                <Button
+                  type="text"
+                  className="hdr-icon-btn"
+                  icon={<GlobalOutlined />}
+                  aria-label={t('header.language')}
+                />
+              </Tooltip>
+            </Dropdown>
+            {iconButton({
+              title: t('header.customize'),
+              icon: <BgColorsOutlined />,
+              onClick: () => setCustomizerOpen(true),
+            })}
+          </>
+        )}
+
+        {iconButton({
+          title: isDark ? t('header.lightMode') : t('header.darkMode'),
+          icon: isDark ? <SunOutlined /> : <MoonOutlined />,
+          onClick: toggleMode,
+        })}
+
+        <HeaderNotifications />
+
+        <Dropdown
+          menu={{ items: userMenuItems }}
+          placement="bottomRight"
+          trigger={['click']}
+          classNames={{ root: 'hdr-user-menu' }}
+        >
+          <button type="button" className="hdr-user" aria-label={t('header.accountMenu')}>
+            <UserAvatar name={user?.name || 'User'} size={30} />
+            {screens.xxl && (
+              <span className="hdr-user__text">
+                <span className="hdr-user__name">{user?.name}</span>
+                <span className="hdr-user__role">{role}</span>
+              </span>
+            )}
+          </button>
+        </Dropdown>
+      </div>
 
       <CommandPalette
         open={paletteOpen}

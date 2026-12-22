@@ -8,6 +8,7 @@ import {
   Dropdown,
   Flex,
   Form,
+  Grid,
   Input,
   Modal,
   Row,
@@ -21,6 +22,8 @@ import {
 import {
   AppstoreOutlined,
   BgColorsOutlined,
+  CheckCircleFilled,
+  CloudServerOutlined,
   CloudUploadOutlined,
   CustomerServiceOutlined,
   DeleteOutlined,
@@ -32,8 +35,11 @@ import {
   FilePdfOutlined,
   FileTextOutlined,
   FileZipOutlined,
+  FilterOutlined,
   FolderAddOutlined,
   FolderFilled,
+  FolderOpenFilled,
+  FolderOutlined,
   LinkOutlined,
   MoreOutlined,
   PlaySquareOutlined,
@@ -54,26 +60,47 @@ import './files.css';
 const { Text } = Typography;
 const { Dragger } = Upload;
 
+/* `tone` names a shared vd-tone pair, so icon tiles stay readable in light
+   and dark without hand mixed colours. */
 const KIND = {
-  pdf: { icon: <FilePdfOutlined />, color: '#dc2626', label: 'PDF' },
-  doc: { icon: <FileTextOutlined />, color: '#1d4ed8', label: 'Document' },
-  sheet: { icon: <FileExcelOutlined />, color: '#15803d', label: 'Spreadsheet' },
-  image: { icon: <FileImageOutlined />, color: '#0f766e', label: 'Image' },
-  design: { icon: <BgColorsOutlined />, color: '#be185d', label: 'Design' },
-  video: { icon: <PlaySquareOutlined />, color: '#6d28d9', label: 'Video' },
-  audio: { icon: <CustomerServiceOutlined />, color: '#c2410c', label: 'Audio' },
-  archive: { icon: <FileZipOutlined />, color: '#a16207', label: 'Archive' },
-  file: { icon: <FileOutlined />, color: '#64748b', label: 'File' },
+  pdf: { icon: <FilePdfOutlined />, tone: 'red', label: 'PDF' },
+  doc: { icon: <FileTextOutlined />, tone: 'blue', label: 'Document' },
+  sheet: { icon: <FileExcelOutlined />, tone: 'green', label: 'Spreadsheet' },
+  image: { icon: <FileImageOutlined />, tone: 'cyan', label: 'Image' },
+  design: { icon: <BgColorsOutlined />, tone: 'pink', label: 'Design' },
+  video: { icon: <PlaySquareOutlined />, tone: 'violet', label: 'Video' },
+  audio: { icon: <CustomerServiceOutlined />, tone: 'amber', label: 'Audio' },
+  archive: { icon: <FileZipOutlined />, tone: 'amber', label: 'Archive' },
+  file: { icon: <FileOutlined />, tone: 'gray', label: 'File' },
 };
 
 /** The storage meter groups the nine kinds into five buckets people recognise. */
 const BUCKETS = [
-  { key: 'doc', label: 'Documents', kinds: ['pdf', 'doc', 'sheet'], color: '#1d4ed8' },
-  { key: 'image', label: 'Images', kinds: ['image', 'design'], color: '#0f766e' },
-  { key: 'video', label: 'Video and audio', kinds: ['video', 'audio'], color: '#6d28d9' },
-  { key: 'archive', label: 'Archives', kinds: ['archive'], color: '#a16207' },
-  { key: 'file', label: 'Other', kinds: ['file'], color: '#64748b' },
+  { key: 'doc', label: 'Documents', kinds: ['pdf', 'doc', 'sheet'], tone: 'blue' },
+  { key: 'image', label: 'Images', kinds: ['image', 'design'], tone: 'cyan' },
+  { key: 'video', label: 'Video and audio', kinds: ['video', 'audio'], tone: 'violet' },
+  { key: 'archive', label: 'Archives', kinds: ['archive'], tone: 'amber' },
+  { key: 'file', label: 'Other', kinds: ['file'], tone: 'gray' },
 ];
+
+/* Folder tints. Known folders get a fixed tone, new ones a stable pick from
+   the name, so a folder keeps its colour between visits. */
+const FOLDER_TONES = {
+  design: 'pink',
+  documents: 'blue',
+  marketing: 'amber',
+  engineering: 'cyan',
+  finance: 'green',
+  media: 'violet',
+};
+const TONE_CYCLE = ['blue', 'green', 'violet', 'cyan', 'pink', 'amber'];
+const folderTone = (folder) => {
+  if (!folder) return 'gray';
+  if (FOLDER_TONES[folder.id]) return FOLDER_TONES[folder.id];
+  let hash = 0;
+  for (const char of folder.name) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return TONE_CYCLE[hash % TONE_CYCLE.length];
+};
 
 const hydrate = (files, now = Date.now()) =>
   files.map(({ minutesAgo, ...file }) => ({
@@ -82,8 +109,12 @@ const hydrate = (files, now = Date.now()) =>
     modifiedAt: now - minutesAgo * 60000,
   }));
 
-const FileIcon = ({ kind, size = 18 }) => (
-  <span className="file-icon" style={{ color: KIND[kind].color, fontSize: size }}>
+const FileIcon = ({ kind, size = 36 }) => (
+  <span
+    className={`file-icon vd-tone--${KIND[kind].tone}`}
+    style={{ width: size, height: size, fontSize: Math.round(size * 0.46) }}
+    aria-hidden="true"
+  >
     {KIND[kind].icon}
   </span>
 );
@@ -97,6 +128,8 @@ const FileManager = () => {
   const { t } = useTranslation();
   const { message, modal } = App.useApp();
   const { user } = useAuth();
+  const screens = Grid.useBreakpoint();
+  const compact = !screens.md;
 
   const [files, setFiles] = useState(() => hydrate(FILES));
   const [folders, setFolders] = useState(FILE_FOLDERS);
@@ -131,6 +164,7 @@ const FileManager = () => {
       files.filter((file) => bucket.kinds.includes(file.kind)).reduce((s, f) => s + f.size, 0),
   }));
   const used = usage.reduce((total, bucket) => total + bucket.bytes, 0);
+  const usedPercent = Math.round((used / STORAGE_QUOTA) * 100);
   const starred = files.filter((file) => file.starred).sort((a, b) => b.modifiedAt - a.modifiedAt);
 
   const upload = (file) => {
@@ -237,17 +271,23 @@ const FileManager = () => {
       key: 'name',
       sorter: (a, b) => a.name.localeCompare(b.name),
       render: (name, file) => (
-        <Flex align="center" gap={12}>
-          <FileIcon kind={file.kind} size={22} />
+        <Flex align="center" gap={12} style={{ minWidth: 0 }}>
+          <FileIcon kind={file.kind} />
           <div style={{ minWidth: 0 }}>
-            <Text strong style={{ display: 'block' }}>
-              {name}
-            </Text>
+            <Flex align="center" gap={6} style={{ minWidth: 0 }}>
+              <Text strong ellipsis={{ tooltip: name }} style={{ minWidth: 0 }}>
+                {name}
+              </Text>
+              {file.starred && (
+                <StarFilled className="files-star" aria-label="Starred" role="img" />
+              )}
+            </Flex>
             <Text type="secondary" style={{ fontSize: 12 }}>
-              {KIND[file.kind].label}
+              {compact
+                ? `${formatBytes(file.size)} · ${relativeTime(minutesSince(file.modifiedAt))}`
+                : KIND[file.kind].label}
             </Text>
           </div>
-          {file.starred && <StarFilled style={{ color: '#fadb14' }} aria-label="Starred" />}
         </Flex>
       ),
     },
@@ -258,7 +298,7 @@ const FileManager = () => {
       responsive: ['lg'],
       render: (id) => (
         <Flex align="center" gap={8}>
-          <FolderFilled style={{ color: folderMap[id]?.color }} />
+          <FolderFilled className={`files-folder-glyph vd-tone--${folderTone(folderMap[id])}`} />
           {folderMap[id]?.name}
         </Flex>
       ),
@@ -279,7 +319,7 @@ const FileManager = () => {
       title: 'Modified',
       dataIndex: 'modifiedAt',
       key: 'modifiedAt',
-      responsive: ['sm'],
+      responsive: ['md'],
       sorter: (a, b) => a.modifiedAt - b.modifiedAt,
       render: (value) => <Text type="secondary">{relativeTime(minutesSince(value))}</Text>,
     },
@@ -288,8 +328,9 @@ const FileManager = () => {
       dataIndex: 'size',
       key: 'size',
       align: 'end',
+      responsive: ['md'],
       sorter: (a, b) => a.size - b.size,
-      render: (value) => formatBytes(value),
+      render: (value) => <span className="vd-num">{formatBytes(value)}</span>,
     },
     {
       title: <span className="vd-visually-hidden">Actions</span>,
@@ -324,57 +365,70 @@ const FileManager = () => {
 
       <Row gutter={[16, 16]}>
         <Col xs={24} xl={8}>
-          <Card title="Storage" style={{ height: '100%' }}>
-            <Flex justify="space-between" align="baseline" style={{ marginBottom: 8 }}>
-              <Text style={{ fontSize: 24, fontWeight: 600 }}>{formatBytes(used)}</Text>
-              <Text type="secondary">of {formatBytes(STORAGE_QUOTA)}</Text>
-            </Flex>
+          <Card
+            title={
+              <span className="files-card-title">
+                <CloudServerOutlined className="files-card-title__icon" />
+                Storage
+              </span>
+            }
+            extra={<span className="files-chip">{usedPercent}% used</span>}
+            className="files-storage"
+          >
+            <div className="storage-head">
+              <span className="storage-head__used vd-num">{formatBytes(used)}</span>
+              <span className="storage-head__total">used of {formatBytes(STORAGE_QUOTA)}</span>
+            </div>
             <div
               className="storage-bar"
               role="img"
-              aria-label={`${Math.round((used / STORAGE_QUOTA) * 100)} percent of storage used`}
+              aria-label={`${usedPercent} percent of storage used`}
             >
               {usage.map((bucket) => (
                 <span
                   key={bucket.key}
                   style={{
                     width: `${(bucket.bytes / STORAGE_QUOTA) * 100}%`,
-                    background: bucket.color,
+                    background: `var(--tone-${bucket.tone})`,
                   }}
                 />
               ))}
             </div>
-            <ul className="vd-plain-list" style={{ marginTop: 16 }}>
+            <ul className="vd-plain-list storage-legend">
               {usage.map((bucket) => (
                 <li key={bucket.key} className="vd-legend-row">
-                  <span className="vd-legend-row__swatch" style={{ background: bucket.color }} />
+                  <span
+                    className="vd-legend-row__swatch"
+                    style={{ background: `var(--tone-${bucket.tone})` }}
+                  />
                   <span className="vd-legend-row__label">{bucket.label}</span>
-                  <Text type="secondary">{formatBytes(bucket.bytes)}</Text>
+                  <Text type="secondary" className="vd-num">
+                    {formatBytes(bucket.bytes)}
+                  </Text>
                 </li>
               ))}
             </ul>
-            <Dragger
-              beforeUpload={upload}
-              showUploadList={false}
-              multiple
-              style={{ marginTop: 16, padding: '4px 0' }}
-            >
-              <p className="ant-upload-drag-icon" style={{ marginBottom: 8 }}>
+            <Dragger beforeUpload={upload} showUploadList={false} multiple className="files-drop">
+              <span className="files-drop__icon vd-tone--blue" aria-hidden="true">
                 <CloudUploadOutlined />
-              </p>
-              <p className="ant-upload-text" style={{ fontSize: 14 }}>
-                Drop files here or click to upload
-              </p>
-              <p className="ant-upload-hint" style={{ fontSize: 12 }}>
-                Files stay in your browser. Nothing is sent anywhere.
-              </p>
+              </span>
+              <span className="files-drop__text">
+                <strong>Drop files or click to upload</strong>
+                <span>Files stay in your browser. Nothing is sent anywhere.</span>
+              </span>
             </Dragger>
           </Card>
         </Col>
 
         <Col xs={24} xl={16}>
           <Card
-            title="Folders"
+            title={
+              <span className="files-card-title">
+                <FolderOutlined className="files-card-title__icon" />
+                Folders
+                <span className="files-chip">{folders.length}</span>
+              </span>
+            }
             style={{ height: '100%' }}
             extra={
               folderId && (
@@ -397,26 +451,36 @@ const FileManager = () => {
                     aria-pressed={active}
                     onClick={() => setFolderId(active ? null : folder.id)}
                   >
-                    <FolderFilled style={{ color: folder.color, fontSize: 30 }} />
+                    <span className="folder-tile__top">
+                      <span
+                        className={`folder-tile__icon vd-tone--${folderTone(folder)}`}
+                        aria-hidden="true"
+                      >
+                        {active ? <FolderOpenFilled /> : <FolderFilled />}
+                      </span>
+                      {active && <CheckCircleFilled className="folder-tile__check" />}
+                    </span>
                     <span className="folder-tile__name">{folder.name}</span>
                     <span className="folder-tile__meta">
-                      {inFolder.length} files · {formatBytes(size)}
+                      {inFolder.length} {inFolder.length === 1 ? 'file' : 'files'} ·{' '}
+                      {formatBytes(size)}
                     </span>
                   </button>
                 );
               })}
             </div>
 
-            <Text type="secondary" className="files-section-label">
+            <h3 className="files-section-label">
+              <StarOutlined aria-hidden="true" />
               Starred
-            </Text>
+            </h3>
             {starred.length === 0 ? (
               <Text type="secondary">Star a file from its menu and it shows up here.</Text>
             ) : (
               <ul className="vd-plain-list starred-list">
                 {starred.map((file) => (
                   <li key={file.id}>
-                    <FileIcon kind={file.kind} size={20} />
+                    <FileIcon kind={file.kind} size={32} />
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <Text strong ellipsis style={{ display: 'block' }}>
                         {file.name}
@@ -445,6 +509,7 @@ const FileManager = () => {
           <Card
             title={
               <Breadcrumb
+                className="files-breadcrumb"
                 items={[
                   folderId
                     ? {
@@ -467,21 +532,30 @@ const FileManager = () => {
               <Segmented
                 value={view}
                 onChange={setView}
+                aria-label="View"
                 options={[
-                  { value: 'list', icon: <UnorderedListOutlined />, label: 'List' },
-                  { value: 'grid', icon: <AppstoreOutlined />, label: 'Grid' },
+                  {
+                    value: 'list',
+                    icon: <UnorderedListOutlined />,
+                    label: compact ? <span className="vd-visually-hidden">List</span> : 'List',
+                  },
+                  {
+                    value: 'grid',
+                    icon: <AppstoreOutlined />,
+                    label: compact ? <span className="vd-visually-hidden">Grid</span> : 'Grid',
+                  },
                 ]}
               />
             }
           >
-            <Flex gap={8} wrap style={{ marginBottom: 16 }}>
+            <div className="files-toolbar">
               <Input
                 allowClear
-                prefix={<SearchOutlined style={{ opacity: 0.5 }} />}
+                prefix={<SearchOutlined style={{ color: 'var(--vd-text-3)' }} />}
                 placeholder="Search files"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                style={{ width: 260 }}
+                className="files-toolbar__search"
                 aria-label="Search files"
               />
               <Select
@@ -489,14 +563,18 @@ const FileManager = () => {
                 placeholder="Any type"
                 value={kind}
                 onChange={setKind}
-                style={{ width: 170 }}
+                className="files-toolbar__select"
                 aria-label="Filter by type"
+                prefix={<FilterOutlined style={{ color: 'var(--vd-text-3)' }} />}
                 options={Object.entries(KIND).map(([key, meta]) => ({
                   value: key,
                   label: meta.label,
                 }))}
               />
-            </Flex>
+              <span className="files-toolbar__count vd-num">
+                {visible.length} of {files.length} files
+              </span>
+            </div>
 
             {visible.length === 0 ? (
               <EmptyState
@@ -519,22 +597,20 @@ const FileManager = () => {
             ) : view === 'list' ? (
               <Table
                 rowKey="id"
+                className="files-table"
                 columns={columns}
                 dataSource={visible}
                 pagination={{ pageSize: 8, hideOnSinglePage: true, showSizeChanger: false }}
-                scroll={{ x: 'max-content' }}
+                // On a phone the table keeps to the card: a fixed layout lets
+                // long names truncate instead of pushing the menu off screen.
+                tableLayout={compact ? 'fixed' : undefined}
+                scroll={compact ? undefined : { x: 'max-content' }}
               />
             ) : (
               <div className="file-grid">
                 {visible.map((file) => (
                   <div key={file.id} className="file-card">
-                    <div
-                      className="file-card__preview"
-                      style={{
-                        color: KIND[file.kind].color,
-                        background: `${KIND[file.kind].color}14`,
-                      }}
-                    >
+                    <div className={`file-card__preview vd-tone--${KIND[file.kind].tone}`}>
                       {file.kind === 'image' && file.url ? (
                         <img src={file.url} alt="" />
                       ) : (
@@ -561,30 +637,27 @@ const FileManager = () => {
                         />
                       </Dropdown>
                     </Flex>
-                    <Flex align="center" gap={6} style={{ marginTop: 8 }}>
-                      <span
-                        className="vd-dot"
-                        style={{
-                          background: folderMap[file.folderId]?.color || colorFor(file.name),
-                        }}
+                    <div className="file-card__foot">
+                      <FolderFilled
+                        className={`files-folder-glyph vd-tone--${folderTone(folderMap[file.folderId])}`}
+                        aria-hidden="true"
                       />
                       <Text type="secondary" style={{ fontSize: 12 }}>
                         {folderMap[file.folderId]?.name}
                       </Text>
                       {file.starred && (
                         <StarFilled
-                          style={{ color: '#fadb14', marginInlineStart: 'auto' }}
+                          className="files-star"
+                          style={{ marginInlineStart: 'auto' }}
                           aria-label="Starred"
+                          role="img"
                         />
                       )}
-                    </Flex>
+                    </div>
                   </div>
                 ))}
               </div>
             )}
-            <Text type="secondary" style={{ display: 'block', marginTop: 12, fontSize: 12 }}>
-              {visible.length} of {files.length} files
-            </Text>
           </Card>
         </Col>
       </Row>

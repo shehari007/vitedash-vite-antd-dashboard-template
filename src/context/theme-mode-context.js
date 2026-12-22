@@ -28,13 +28,39 @@ export const FONT_FAMILY =
  * style rc-menu writes beats every class rule, so itemPaddingInline cannot
  * move the expanded icon.
  * ------------------------------------------------------------------------- */
-export const SIDER_WIDTH = 248;
+export const SIDER_WIDTH = 256;
 export const SIDER_COLLAPSED_WIDTH = 80;
 export const SIDER_INLINE_INDENT = 24;
 
-export const SIDER_BG = '#101B34';
-/** Collapsed flyout surface, reads as elevated against SIDER_BG. */
-export const SIDER_BG_ELEVATED = '#1B2A49';
+/* ---------------------------------------------------------------------------
+ * Surfaces
+ *
+ * The shell is three layers. The canvas is what the sidebar sits on, the panel
+ * is the rounded content area inset into it, and cards sit on the panel. Each
+ * step is a small, deliberate change in lightness rather than a shadow, which
+ * keeps the page calm and lets borders do the separating.
+ *
+ * The sidebar follows the theme now: it is part of the canvas in both modes,
+ * not a fixed navy block, so the content panel is the brightest thing on screen.
+ * ------------------------------------------------------------------------- */
+export const SURFACES = {
+  light: {
+    canvas: '#f0f2f5',
+    panel: '#f8f9fb',
+    card: '#ffffff',
+    border: '#e4e7ec',
+    borderStrong: '#d5d9e0',
+    text: '#0d1321',
+  },
+  dark: {
+    canvas: '#08090c',
+    panel: '#0f1115',
+    card: '#16181d',
+    border: '#24272e',
+    borderStrong: '#30343d',
+    text: '#eceef3',
+  },
+};
 
 /* ---------------------------------------------------------------------------
  * Theme customizer options
@@ -43,8 +69,9 @@ export const SIDER_BG_ELEVATED = '#1B2A49';
  * colour here and it shows up as a swatch with no other change needed.
  * ------------------------------------------------------------------------- */
 export const PRIMARY_PRESETS = [
+  { key: 'cobalt', color: '#3e63dd', name: 'Cobalt' },
   { key: 'blue', color: '#1677ff', name: 'Blue' },
-  { key: 'violet', color: '#722ed1', name: 'Violet' },
+  { key: 'violet', color: '#6e56cf', name: 'Violet' },
   { key: 'green', color: '#0e9f6e', name: 'Green' },
   { key: 'cyan', color: '#0d9aa1', name: 'Cyan' },
   { key: 'sunset', color: '#e8590c', name: 'Sunset' },
@@ -54,7 +81,7 @@ export const PRIMARY_PRESETS = [
 export const RADIUS_PRESETS = [0, 4, 8, 12, 16];
 
 export const DEFAULT_THEME = {
-  primaryColor: '#1677ff',
+  primaryColor: '#3e63dd',
   borderRadius: 8,
   compact: false,
 };
@@ -62,9 +89,9 @@ export const DEFAULT_THEME = {
 /**
  * Tint a hex colour for use as a translucent background.
  *
- * The selected menu pill uses this instead of a solid fill: measured against
- * the dark rail a solid primary put pastel group icons at 1.8:1, while the
- * 16% tint resolves to a surface where the dimmest accent still clears 7:1.
+ * Used for icon chips, focus halos, and chart fills, where a solid primary
+ * would shout and a token such as colorPrimaryBg is not translucent enough to
+ * sit on more than one surface.
  */
 export const hexToRgba = (hex, alpha) => {
   const value = hex.replace('#', '');

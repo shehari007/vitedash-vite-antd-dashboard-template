@@ -1,5 +1,5 @@
-import { Fragment, useLayoutEffect, useRef } from 'react';
-import { App, Button, Dropdown, Flex, Tooltip, Typography } from 'antd';
+import { useLayoutEffect, useRef } from 'react';
+import { App, Button, Dropdown, Flex, Tooltip } from 'antd';
 import {
   ArrowLeftOutlined,
   BellOutlined,
@@ -12,14 +12,13 @@ import {
   VideoCameraOutlined,
 } from '@ant-design/icons';
 import UserAvatar from '@/components/UserAvatar';
+import GroupAvatar from './GroupAvatar';
 import EmptyState from '@/components/EmptyState';
 import { ME } from '@/data/chat';
 import { relativeTime } from '@/utils/format';
 import ChatMessage from './ChatMessage';
 import ChatComposer from './ChatComposer';
 import { conversationTitle, dayLabel, groupMessagesByDay, startsRun } from './chatModel';
-
-const { Text } = Typography;
 
 const STATUS_LINE = { online: 'Online', away: 'Away', busy: 'Do not disturb' };
 
@@ -89,12 +88,34 @@ const ChatThread = ({
 
   const isGroup = conversation.type === 'group';
   const person = isGroup ? null : peopleById[conversation.memberIds[0]];
+  const memberNames = conversation.memberIds.map((id) => peopleById[id]?.name).filter(Boolean);
   const title = conversationTitle(conversation, peopleById);
   const byId = Object.fromEntries(conversation.messages.map((item) => [item.id, item]));
   const nameOf = (senderId) => (senderId === ME ? 'You' : peopleById[senderId]?.name || 'Unknown');
   const notWired = (what) => message.info(`${what} is not wired up in the demo.`);
 
+  // On a phone the header has no room for the call buttons, so they move into
+  // the overflow menu.
+  const callItems = showBack
+    ? [
+        {
+          key: 'call',
+          icon: <PhoneOutlined />,
+          label: 'Voice call',
+          onClick: () => notWired('Calling'),
+        },
+        {
+          key: 'video',
+          icon: <VideoCameraOutlined />,
+          label: 'Video call',
+          onClick: () => notWired('Video calling'),
+        },
+        { type: 'divider' },
+      ]
+    : [];
+
   const menuItems = [
+    ...callItems,
     {
       key: 'pin',
       icon: <PushpinOutlined />,
@@ -135,42 +156,48 @@ const ChatThread = ({
           />
         )}
         <button type="button" className="chat-thread__who" onClick={onToggleDetails}>
-          <UserAvatar
-            name={title}
-            size={40}
-            shape={isGroup ? 'square' : 'circle'}
-            status={person?.status}
-          />
+          {isGroup ? (
+            <GroupAvatar names={memberNames} size={42} />
+          ) : (
+            <UserAvatar name={title} size={42} status={person?.status} />
+          )}
           <span style={{ minWidth: 0 }}>
             <span className="chat-thread__name">{title}</span>
-            <span className="chat-thread__status">
+            <span
+              className={`chat-thread__status${isTyping ? ' chat-thread__status--typing' : ''}`}
+            >
               {isTyping
-                ? `${peopleById[typing.senderId]?.name.split(' ')[0]} is typing`
+                ? `${peopleById[typing.senderId]?.name.split(' ')[0]} is typing...`
                 : subtitleFor(conversation, person, peopleById)}
             </span>
           </span>
         </button>
-        <Flex gap={2} style={{ marginInlineStart: 'auto' }}>
-          <Tooltip title="Voice call">
-            <Button
-              type="text"
-              icon={<PhoneOutlined />}
-              onClick={() => notWired('Calling')}
-              aria-label="Voice call"
-            />
-          </Tooltip>
-          <Tooltip title="Video call">
-            <Button
-              type="text"
-              icon={<VideoCameraOutlined />}
-              onClick={() => notWired('Video calling')}
-              aria-label="Video call"
-            />
-          </Tooltip>
+        <div className="chat-thread__actions">
+          {!showBack && (
+            <>
+              <Tooltip title="Voice call">
+                <Button
+                  type="text"
+                  icon={<PhoneOutlined />}
+                  onClick={() => notWired('Calling')}
+                  aria-label="Voice call"
+                />
+              </Tooltip>
+              <Tooltip title="Video call">
+                <Button
+                  type="text"
+                  icon={<VideoCameraOutlined />}
+                  onClick={() => notWired('Video calling')}
+                  aria-label="Video call"
+                />
+              </Tooltip>
+              <span className="chat-thread__divider" aria-hidden="true" />
+            </>
+          )}
           <Tooltip title={detailsOpen ? 'Hide details' : 'Show details'}>
             <Button
-              type={detailsOpen ? 'primary' : 'text'}
-              ghost={detailsOpen}
+              type="text"
+              className={detailsOpen ? 'chat-icon-btn--active' : undefined}
               icon={<InfoCircleOutlined />}
               onClick={onToggleDetails}
               aria-pressed={detailsOpen}
@@ -180,14 +207,19 @@ const ChatThread = ({
           <Dropdown menu={{ items: menuItems }} trigger={['click']} placement="bottomRight">
             <Button type="text" icon={<MoreOutlined />} aria-label="Conversation options" />
           </Dropdown>
-        </Flex>
+        </div>
       </header>
 
       <div className="chat-thread__scroll" ref={scrollRef}>
         {conversation.messages.length === 0 ? (
-          <Flex vertical align="center" justify="center" gap={12} style={{ height: '100%' }}>
-            <UserAvatar name={title} size={64} shape={isGroup ? 'square' : 'circle'} />
-            <Text strong>Start the conversation with {title}</Text>
+          <div className="chat-empty-thread">
+            {isGroup ? (
+              <GroupAvatar names={memberNames} size={64} />
+            ) : (
+              <UserAvatar name={title} size={64} />
+            )}
+            <span className="chat-empty-thread__title">Start the conversation with {title}</span>
+            <span className="chat-empty-thread__hint">Say hello, or pick a quick opener.</span>
             <Flex gap={8} wrap justify="center">
               {STARTERS.map((starter) => (
                 <Button key={starter} shape="round" onClick={() => onSend(starter)}>
@@ -195,11 +227,13 @@ const ChatThread = ({
                 </Button>
               ))}
             </Flex>
-          </Flex>
+          </div>
         ) : (
           <div role="log" aria-label={`Messages with ${title}`} aria-live="polite">
             {groupMessagesByDay(conversation.messages).map((group) => (
-              <Fragment key={group.day}>
+              // Each day is its own box, so its sticky date pill scrolls away
+              // with it instead of piling up on top of the next day's pill.
+              <div key={group.day}>
                 <div className="chat-day">
                   <span>{dayLabel(group.date)}</span>
                 </div>
@@ -218,7 +252,7 @@ const ChatThread = ({
                     onDelete={() => onDelete(item.id)}
                   />
                 ))}
-              </Fragment>
+              </div>
             ))}
           </div>
         )}

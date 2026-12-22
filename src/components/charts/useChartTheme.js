@@ -20,17 +20,10 @@ export const useChartTheme = () => {
     border: token.colorBorderSecondary,
     // Ordered so neighbouring series never sit on similar hues, and every one
     // of them holds up against both the light and the dark card background.
-    series: [
-      token.colorPrimary,
-      token.colorSuccess,
-      token.colorWarning,
-      token.colorError,
-      '#722ed1',
-      '#13c2c2',
-    ],
+    series: [token.colorPrimary, '#12a594', '#f5a524', '#8e4ec6', '#e5484d', '#0090ff'],
     gridProps: {
       stroke: token.colorSplit,
-      strokeDasharray: '4 4',
+      strokeDasharray: '3 5',
       vertical: false,
     },
     axisProps: {

@@ -4,10 +4,10 @@
  */
 
 export const MAIL_LABELS = [
-  { key: 'work', label: 'Work', color: '#1677ff' },
-  { key: 'personal', label: 'Personal', color: '#52c41a' },
-  { key: 'finance', label: 'Finance', color: '#faad14' },
-  { key: 'updates', label: 'Updates', color: '#722ed1' },
+  { key: 'work', label: 'Work', color: '#3e63dd' },
+  { key: 'personal', label: 'Personal', color: '#30a46c' },
+  { key: 'finance', label: 'Finance', color: '#f5a524' },
+  { key: 'updates', label: 'Updates', color: '#8e4ec6' },
 ];
 
 export const MAIL_CONTACTS = [

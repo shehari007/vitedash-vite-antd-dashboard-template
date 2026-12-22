@@ -1,11 +1,21 @@
-import { App, Button, Divider, Flex, Popconfirm, Tag, Tooltip, Typography } from 'antd';
+import { App, Button, Flex, Popconfirm, Tooltip, Typography } from 'antd';
 import {
   ArrowLeftOutlined,
+  BgColorsOutlined,
+  ContainerOutlined,
+  CustomerServiceOutlined,
   DeleteOutlined,
   DownloadOutlined,
   EyeInvisibleOutlined,
+  FileExcelOutlined,
+  FileImageOutlined,
   FileOutlined,
-  InboxOutlined,
+  FilePdfOutlined,
+  FileTextOutlined,
+  FileZipOutlined,
+  MailOutlined,
+  PaperClipOutlined,
+  PlaySquareOutlined,
   RollbackOutlined,
   ShareAltOutlined,
   StarFilled,
@@ -16,11 +26,25 @@ import dayjs from 'dayjs';
 import UserAvatar from '@/components/UserAvatar';
 import EmptyState from '@/components/EmptyState';
 import { MAIL_LABELS } from '@/data/mail';
-import { formatBytes, minutesSince, relativeTime } from '@/utils/format';
+import { fileKind, formatBytes, minutesSince, relativeTime } from '@/utils/format';
+import { labelTone } from './mailTones';
 
-const { Title, Text, Paragraph } = Typography;
+const { Title, Paragraph, Text } = Typography;
 
 const LABELS = Object.fromEntries(MAIL_LABELS.map((label) => [label.key, label]));
+
+/** Icon and tint per attachment kind, so a PDF reads as a PDF at a glance. */
+const KINDS = {
+  pdf: { icon: <FilePdfOutlined />, tone: 'red' },
+  doc: { icon: <FileTextOutlined />, tone: 'blue' },
+  sheet: { icon: <FileExcelOutlined />, tone: 'green' },
+  image: { icon: <FileImageOutlined />, tone: 'cyan' },
+  design: { icon: <BgColorsOutlined />, tone: 'pink' },
+  video: { icon: <PlaySquareOutlined />, tone: 'violet' },
+  audio: { icon: <CustomerServiceOutlined />, tone: 'amber' },
+  archive: { icon: <FileZipOutlined />, tone: 'amber' },
+  file: { icon: <FileOutlined />, tone: 'gray' },
+};
 
 /** The reading pane on the right, or the whole screen on a phone. */
 const MailReader = ({
@@ -39,7 +63,15 @@ const MailReader = ({
   if (!mail) {
     return (
       <Flex align="center" justify="center" style={{ height: '100%' }}>
-        <EmptyState title="No message selected" description="Choose a message to read it here." />
+        <EmptyState
+          image={
+            <span className="mail-empty-icon vd-tone--blue">
+              <MailOutlined />
+            </span>
+          }
+          title="No message selected"
+          description="Choose a message from the list to read it here."
+        />
       </Flex>
     );
   }
@@ -54,10 +86,11 @@ const MailReader = ({
         {showBack && (
           <Button type="text" icon={<ArrowLeftOutlined />} onClick={onBack} aria-label="Back" />
         )}
+        {showBack && <span className="mail-reader__sep" aria-hidden="true" />}
         <Tooltip title="Archive">
           <Button
             type="text"
-            icon={<InboxOutlined />}
+            icon={<ContainerOutlined />}
             onClick={() => onMove('archive')}
             disabled={mail.folder === 'archive'}
             aria-label="Archive"
@@ -92,6 +125,7 @@ const MailReader = ({
             />
           </Tooltip>
         )}
+        <span className="mail-reader__sep" aria-hidden="true" />
         <Tooltip title="Mark as unread">
           <Button
             type="text"
@@ -104,7 +138,7 @@ const MailReader = ({
         <Tooltip title={mail.starred ? 'Unstar' : 'Star'}>
           <Button
             type="text"
-            icon={mail.starred ? <StarFilled style={{ color: '#fadb14' }} /> : <StarOutlined />}
+            icon={mail.starred ? <StarFilled style={{ color: '#e2b33c' }} /> : <StarOutlined />}
             onClick={onToggleStar}
             aria-pressed={mail.starred}
             aria-label={mail.starred ? 'Unstar' : 'Star'}
@@ -113,37 +147,37 @@ const MailReader = ({
       </div>
 
       <div className="mail-reader__scroll">
-        <Title level={4} style={{ marginTop: 0, marginBottom: 8 }}>
+        <Title level={2} className="mail-reader__subject">
           {mail.subject || '(no subject)'}
         </Title>
-        <Flex gap={6} wrap style={{ marginBottom: 20 }}>
-          {mail.labels.map((key) => (
-            <Tag key={key} color={LABELS[key]?.color}>
-              {LABELS[key]?.label}
-            </Tag>
-          ))}
-        </Flex>
+        {mail.labels.length > 0 && (
+          <Flex gap={6} wrap>
+            {mail.labels.map((key) => (
+              <span key={key} className={`mail-pill vd-tone--${labelTone(key)}`}>
+                {LABELS[key]?.label}
+              </span>
+            ))}
+          </Flex>
+        )}
 
-        <Flex gap={12} align="flex-start">
-          <UserAvatar name={sender.name} size={44} />
+        <div className="mail-reader__sender">
+          <UserAvatar name={sender.name} size={40} />
           <div style={{ flex: 1, minWidth: 0 }}>
             <Flex justify="space-between" gap={8} wrap>
-              <Text strong>
-                {sender.name}{' '}
-                <Text type="secondary" style={{ fontWeight: 400 }}>
-                  &lt;{sender.email}&gt;
-                </Text>
-              </Text>
-              <Text type="secondary" style={{ fontSize: 12 }}>
+              <span style={{ minWidth: 0 }}>
+                <span className="mail-reader__sender-name">{sender.name}</span>{' '}
+                <span className="mail-reader__sender-email">&lt;{sender.email}&gt;</span>
+              </span>
+              <time className="mail-reader__date" dateTime={new Date(mail.sentAt).toISOString()}>
                 {dayjs(mail.sentAt).format('ddd, MMM D, HH:mm')} (
                 {relativeTime(minutesSince(mail.sentAt))})
-              </Text>
+              </time>
             </Flex>
-            <Text type="secondary" style={{ fontSize: 13 }}>
+            <span className="mail-reader__sender-email">
               to {fromMe ? (mail.to || []).map((to) => to.name).join(', ') : 'me'}
-            </Text>
+            </span>
           </div>
-        </Flex>
+        </div>
 
         <div className="mail-reader__body">
           {mail.body.map((paragraph, index) => (
@@ -155,44 +189,54 @@ const MailReader = ({
 
         {mail.attachments.length > 0 && (
           <>
-            <Divider titlePlacement="start" plain>
+            <div className="mail-reader__section-title">
+              <PaperClipOutlined aria-hidden="true" />
               {mail.attachments.length} attachment{mail.attachments.length > 1 ? 's' : ''}
-            </Divider>
-            <Flex gap={12} wrap>
-              {mail.attachments.map((file) => (
-                <div key={file.name} className="mail-attachment">
-                  <FileOutlined className="mail-attachment__icon" />
-                  <div style={{ minWidth: 0, flex: 1 }}>
-                    <Text ellipsis style={{ display: 'block', maxWidth: 160 }}>
-                      {file.name}
-                    </Text>
-                    <Text type="secondary" style={{ fontSize: 12 }}>
-                      {formatBytes(file.size)}
-                    </Text>
+            </div>
+            <div className="mail-attachments">
+              {mail.attachments.map((file) => {
+                const kind = KINDS[fileKind(file.name)] || KINDS.file;
+                return (
+                  <div key={file.name} className="mail-attachment">
+                    <span className={`mail-attachment__icon vd-tone--${kind.tone}`}>
+                      {kind.icon}
+                    </span>
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <Text ellipsis style={{ display: 'block', fontWeight: 500 }}>
+                        {file.name}
+                      </Text>
+                      <Text type="secondary" style={{ fontSize: 12 }}>
+                        {formatBytes(file.size)}
+                      </Text>
+                    </div>
+                    <Tooltip title="Download">
+                      <Button
+                        type="text"
+                        size="small"
+                        icon={<DownloadOutlined />}
+                        aria-label={`Download ${file.name}`}
+                        onClick={() =>
+                          message.info(
+                            'Sample attachments have no content behind them in the demo.'
+                          )
+                        }
+                      />
+                    </Tooltip>
                   </div>
-                  <Button
-                    type="text"
-                    size="small"
-                    icon={<DownloadOutlined />}
-                    aria-label={`Download ${file.name}`}
-                    onClick={() =>
-                      message.info('Sample attachments have no content behind them in the demo.')
-                    }
-                  />
-                </div>
-              ))}
-            </Flex>
+                );
+              })}
+            </div>
           </>
         )}
 
-        <Flex gap={8} style={{ marginTop: 28 }} wrap>
+        <div className="mail-reader__actions">
           <Button icon={<RollbackOutlined />} onClick={onReply}>
             Reply
           </Button>
           <Button icon={<ShareAltOutlined />} onClick={onForward}>
             Forward
           </Button>
-        </Flex>
+        </div>
       </div>
     </article>
   );

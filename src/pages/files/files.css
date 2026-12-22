@@ -1,8 +1,65 @@
 /* File manager
    Imported by the page itself, so Vite ships it in that page's chunk and it
-   never adds to the first load. Colours come from the --vd-* properties
-   written by ThemeModeContext. */
+   never adds to the first load. Colours come from the --vd-* and --tone-*
+   properties, so light, dark and the customizer all apply. */
 
+.files-card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.files-card-title__icon {
+  color: var(--vd-text-3);
+}
+.files-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vd-text-2);
+  background: var(--vd-fill-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+/* An icon in a tinted rounded square. Size is set inline. */
+.file-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  flex-shrink: 0;
+}
+.files-star {
+  color: #e2b33c;
+  flex-shrink: 0;
+}
+/* Folder glyphs only want the tone's colour, not its background. */
+.files-folder-glyph.anticon {
+  background: none;
+  flex-shrink: 0;
+}
+
+/* --- Storage ------------------------------------------------------------- */
+.storage-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.storage-head__used {
+  font-size: 28px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--vd-text);
+}
+.storage-head__total {
+  font-size: 13px;
+  color: var(--vd-text-3);
+}
 .storage-bar {
   display: flex;
   height: 10px;
@@ -15,10 +72,75 @@
   display: block;
   height: 100%;
 }
+.storage-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  column-gap: 24px;
+  margin-top: 16px;
+}
 
+/* The storage card matches the folders card's height, and the drop zone
+   takes up whatever room is left so it is a generous target. */
+.files-storage.ant-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.files-storage > .ant-card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.files-drop.ant-upload-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 150px;
+  margin-top: 20px;
+}
+.files-drop .ant-upload.ant-upload-drag {
+  flex: 1;
+  border-radius: var(--vd-radius-lg, 12px);
+  background: var(--vd-fill);
+}
+.files-drop .ant-upload-drag-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 100%;
+  padding: 12px;
+}
+.files-drop__icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+.files-drop__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: center;
+}
+.files-drop__text strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--vd-text);
+}
+.files-drop__text span {
+  font-size: 12px;
+  color: var(--vd-text-3);
+}
+
+/* --- Folders ------------------------------------------------------------- */
 .folder-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
   gap: 12px;
 }
 .folder-tile {
@@ -26,57 +148,131 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 2px;
   padding: 14px;
-  border-radius: var(--vd-radius-lg, 8px);
+  border-radius: var(--vd-radius-lg, 12px);
   border: 1px solid var(--vd-border);
+  background: var(--vd-bg);
   cursor: pointer;
   transition:
     border-color 0.15s ease,
-    background-color 0.15s ease;
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 .folder-tile:hover {
   border-color: var(--vd-primary-border);
-  background: var(--vd-fill);
+  box-shadow: var(--vd-card-shadow-hover);
 }
 .folder-tile--active,
 .folder-tile--active:hover {
   border-color: var(--vd-primary);
   background: var(--vd-primary-bg);
+  box-shadow: none;
+}
+.folder-tile__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.folder-tile__icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+.folder-tile__check {
+  color: var(--vd-primary);
+  font-size: 16px;
 }
 .folder-tile__name {
   font-weight: 600;
   color: var(--vd-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .folder-tile__meta {
   font-size: 12px;
   color: var(--vd-text-3);
+  font-variant-numeric: tabular-nums;
 }
 
-.file-icon {
-  display: inline-flex;
+h3.files-section-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 24px 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--vd-text-3);
 }
+.starred-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+}
+.starred-list li + li {
+  border-top: 1px solid var(--vd-border);
+}
+
+/* --- All files ----------------------------------------------------------- */
+.files-breadcrumb {
+  font-size: 15px;
+  font-weight: 600;
+}
+.files-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.files-toolbar__search.ant-input-affix-wrapper {
+  flex: 1 1 220px;
+  max-width: 300px;
+}
+.files-toolbar__select.ant-select {
+  flex: 0 1 180px;
+  min-width: 150px;
+}
+.files-toolbar__count {
+  margin-inline-start: auto;
+  font-size: 12px;
+  color: var(--vd-text-3);
+}
+
 .file-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
   gap: 12px;
 }
 .file-card {
-  padding: 12px;
+  padding: 10px 10px 12px;
   border: 1px solid var(--vd-border);
-  border-radius: var(--vd-radius-lg, 8px);
-  transition: box-shadow 0.15s ease;
+  border-radius: var(--vd-radius-lg, 12px);
+  background: var(--vd-bg);
+  transition:
+    box-shadow 0.15s ease,
+    border-color 0.15s ease;
 }
 .file-card:hover {
-  box-shadow: var(--vd-shadow);
+  border-color: var(--vd-primary-border);
+  box-shadow: var(--vd-card-shadow-hover);
 }
 .file-card__preview {
-  height: 104px;
+  height: 112px;
   border-radius: var(--vd-radius, 8px);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 40px;
+  font-size: 36px;
   margin-bottom: 10px;
   overflow: hidden;
 }
@@ -85,26 +281,39 @@
   height: 100%;
   object-fit: cover;
 }
+.file-card__foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--vd-border);
+}
 
 .folder-tile:focus-visible {
   outline: 2px solid var(--vd-primary);
   outline-offset: 2px;
 }
 
-.files-section-label {
-  display: block;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  margin: 20px 0 8px;
-}
-.starred-list li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 0;
-}
-.starred-list li + li {
-  border-top: 1px solid var(--vd-border);
+@media (max-width: 767px) {
+  .folder-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .file-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .file-card__preview {
+    height: 88px;
+  }
+  .files-toolbar__search.ant-input-affix-wrapper {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .files-toolbar__select.ant-select {
+    flex: 1 1 0;
+  }
+  /* Name and menu only: the name cell carries size and date underneath. */
+  .files-table .ant-table-cell:last-child {
+    width: 48px;
+  }
 }

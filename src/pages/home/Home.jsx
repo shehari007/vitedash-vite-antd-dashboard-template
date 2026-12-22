@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   App,
@@ -14,29 +14,26 @@ import {
   Skeleton,
   Space,
   Table,
-  Tag,
   Timeline,
   Typography,
   theme,
 } from 'antd';
 import {
-  CheckCircleOutlined,
-  ClockCircleOutlined,
+  ArrowRightOutlined,
   DollarOutlined,
   DownloadOutlined,
   PercentageOutlined,
   PlusOutlined,
-  RollbackOutlined,
   ShoppingCartOutlined,
-  TruckOutlined,
   UserAddOutlined,
 } from '@ant-design/icons';
 import {
   Area,
-  AreaChart,
   CartesianGrid,
   Cell,
+  ComposedChart,
   Legend,
+  Line,
   Pie,
   PieChart,
   ResponsiveContainer,
@@ -61,10 +58,10 @@ import './home.css';
 const { Text } = Typography;
 
 const ORDER_STATUS = {
-  paid: { color: 'success', icon: <CheckCircleOutlined />, label: 'Paid' },
-  shipped: { color: 'processing', icon: <TruckOutlined />, label: 'Shipped' },
-  pending: { color: 'warning', icon: <ClockCircleOutlined />, label: 'Pending' },
-  refunded: { color: 'default', icon: <RollbackOutlined />, label: 'Refunded' },
+  paid: { tone: 'green', label: 'Paid' },
+  shipped: { tone: 'blue', label: 'Shipped' },
+  pending: { tone: 'amber', label: 'Pending' },
+  refunded: { tone: 'gray', label: 'Refunded' },
 };
 
 const greetingKey = (hour) => {
@@ -72,6 +69,18 @@ const greetingKey = (hour) => {
   if (hour < 18) return 'page.home.afternoon';
   return 'page.home.evening';
 };
+
+/** A compact legend that sits above the plot instead of under the axis. */
+const renderLegend = ({ payload = [] }) => (
+  <ul className="home-legend">
+    {payload.map((entry) => (
+      <li key={entry.value}>
+        <span className="home-legend__swatch" style={{ background: entry.color }} />
+        {entry.value}
+      </li>
+    ))}
+  </ul>
+);
 
 /** The to do list in the corner. Local state only, so it is fully interactive. */
 const TaskCard = () => {
@@ -89,10 +98,10 @@ const TaskCard = () => {
   return (
     <Card
       title="My tasks"
-      extra={<Text type="secondary">{open} open</Text>}
+      extra={<span className="home-count">{open} open</span>}
       style={{ height: '100%' }}
     >
-      <Space.Compact style={{ width: '100%', marginBottom: 12 }}>
+      <Space.Compact style={{ width: '100%', marginBottom: 8 }}>
         <Input
           placeholder="Add a task and press Enter"
           value={draft}
@@ -104,7 +113,7 @@ const TaskCard = () => {
       </Space.Compact>
       <ul className="vd-plain-list">
         {tasks.map((task) => (
-          <li key={task.id} className="vd-task">
+          <li key={task.id} className="home-task">
             <Checkbox
               checked={task.done}
               onChange={() =>
@@ -113,15 +122,17 @@ const TaskCard = () => {
                 )
               }
             >
-              <span
-                className={task.done ? 'vd-task__title vd-task__title--done' : 'vd-task__title'}
-              >
+              <span className={task.done ? 'home-task__title home-task__title--done' : undefined}>
                 {task.title}
               </span>
             </Checkbox>
-            <Tag variant="filled" color={task.due === 'Today' && !task.done ? 'orange' : 'default'}>
+            <span
+              className={`home-pill home-pill--plain vd-tone--${
+                task.due === 'Today' && !task.done ? 'amber' : 'gray'
+              }`}
+            >
               {task.due}
-            </Tag>
+            </span>
           </li>
         ))}
       </ul>
@@ -140,13 +151,8 @@ const Home = () => {
   const load = useCallback(() => getDashboard({ range }), [range]);
   const { data, loading, error, refresh } = useAsync(load);
 
-  const firstName = user?.name?.split(' ')[0] || 'there';
+  const firstName = user?.firstName || user?.name?.split(' ')[0] || 'there';
   const title = t(greetingKey(new Date().getHours()), { name: firstName });
-
-  const channelColors = useMemo(
-    () => [token.colorPrimary, token.colorSuccess, token.colorWarning, '#722ed1'],
-    [token.colorPrimary, token.colorSuccess, token.colorWarning]
-  );
 
   const orderColumns = [
     {
@@ -154,18 +160,24 @@ const Home = () => {
       dataIndex: 'customer',
       key: 'customer',
       render: (name, record) => (
-        <Flex align="center" gap={10}>
+        <Flex align="center" gap={12}>
           <UserAvatar name={name} size={32} />
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontWeight: 500 }}>{name}</div>
-            <Text type="secondary" style={{ fontSize: 12 }}>
+            <div className="home-cell-title">{name}</div>
+            <Text type="secondary" className="home-cell-sub">
               {record.id}
             </Text>
           </div>
         </Flex>
       ),
     },
-    { title: 'Product', dataIndex: 'product', key: 'product', responsive: ['lg'] },
+    {
+      title: 'Product',
+      dataIndex: 'product',
+      key: 'product',
+      responsive: ['lg'],
+      render: (product) => <Text>{product}</Text>,
+    },
     {
       title: 'Placed',
       dataIndex: 'minutesAgo',
@@ -178,7 +190,7 @@ const Home = () => {
       dataIndex: 'amount',
       key: 'amount',
       align: 'end',
-      render: (amount) => <Text strong>{formatCurrency(amount)}</Text>,
+      render: (amount) => <span className="home-amount">{formatCurrency(amount)}</span>,
     },
     {
       title: t('common.status'),
@@ -186,11 +198,7 @@ const Home = () => {
       key: 'status',
       render: (status) => {
         const config = ORDER_STATUS[status];
-        return (
-          <Tag color={config.color} icon={config.icon}>
-            {config.label}
-          </Tag>
-        );
+        return <span className={`home-pill vd-tone--${config.tone}`}>{config.label}</span>;
       },
     },
   ];
@@ -243,13 +251,14 @@ const Home = () => {
   const kpis = data?.kpis;
   const trendLabel = `vs previous ${range === '12m' ? 'year' : 'period'}`;
   const channelTotal = data?.channels.reduce((total, item) => total + item.value, 0) || 0;
+  const topRevenue = data?.topProducts[0]?.revenue || 1;
 
   return (
     <>
       {header}
 
-      <Row gutter={[16, 16]}>
-        <Col xs={24} sm={12} xl={6}>
+      <Row gutter={[16, 16]} className="home-kpis">
+        <Col xs={12} xl={6}>
           <StatCard
             loading={loading}
             title="Revenue"
@@ -261,7 +270,7 @@ const Home = () => {
             icon={<DollarOutlined />}
           />
         </Col>
-        <Col xs={24} sm={12} xl={6}>
+        <Col xs={12} xl={6}>
           <StatCard
             loading={loading}
             title="Orders"
@@ -269,11 +278,11 @@ const Home = () => {
             trend={kpis?.orders.trend}
             trendLabel={trendLabel}
             sparkline={kpis?.orders.series}
-            accent={token.colorSuccess}
+            accent={chart.series[1]}
             icon={<ShoppingCartOutlined />}
           />
         </Col>
-        <Col xs={24} sm={12} xl={6}>
+        <Col xs={12} xl={6}>
           <StatCard
             loading={loading}
             title="New customers"
@@ -281,11 +290,11 @@ const Home = () => {
             trend={kpis?.customers.trend}
             trendLabel={trendLabel}
             sparkline={kpis?.customers.series}
-            accent="#722ed1"
+            accent={chart.series[3]}
             icon={<UserAddOutlined />}
           />
         </Col>
-        <Col xs={24} sm={12} xl={6}>
+        <Col xs={12} xl={6}>
           <StatCard
             loading={loading}
             title="Conversion rate"
@@ -295,34 +304,47 @@ const Home = () => {
             trend={kpis?.conversion.trend}
             trendLabel={trendLabel}
             sparkline={kpis?.conversion.series}
-            accent={token.colorWarning}
+            accent={chart.series[2]}
             icon={<PercentageOutlined />}
           />
         </Col>
+      </Row>
 
-        <Col xs={24} xl={16}>
+      {/* Below xl the cards pair up by height (channels with goals, activity
+          with tasks). At xl the `order` values move goals down to the last row
+          so the table sits beside the equally tall product ranking. */}
+      <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+        <Col xs={24} xl={16} className="home-stretch">
           <ChartCard
             loading={loading}
             title="Revenue overview"
             subtitle={`Revenue against expenses, ${data?.rangeLabel.toLowerCase() ?? ''}`}
-            height={320}
+            height={334}
           >
-            <AreaChart data={data?.revenueSeries || []} margin={{ top: 8, right: 8, left: 0 }}>
+            <ComposedChart
+              data={data?.revenueSeries || []}
+              margin={{ top: 4, right: 12, left: 0, bottom: 0 }}
+            >
               <defs>
                 <linearGradient id="homeRevenue" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor={chart.series[0]} stopOpacity={0.32} />
+                  <stop offset="0%" stopColor={chart.series[0]} stopOpacity={0.22} />
                   <stop offset="100%" stopColor={chart.series[0]} stopOpacity={0} />
-                </linearGradient>
-                <linearGradient id="homeExpenses" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor={chart.series[2]} stopOpacity={0.24} />
-                  <stop offset="100%" stopColor={chart.series[2]} stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid {...chart.gridProps} />
-              <XAxis dataKey="label" {...chart.axisProps} minTickGap={16} />
-              <YAxis {...chart.axisProps} width={48} tickFormatter={compactNumber} />
-              <Tooltip content={<ChartTooltip formatter={(value) => formatCurrency(value)} />} />
-              <Legend wrapperStyle={{ fontSize: 12, color: chart.axis }} />
+              <XAxis dataKey="label" {...chart.axisProps} minTickGap={20} dy={6} />
+              <YAxis {...chart.axisProps} width={44} tickFormatter={compactNumber} />
+              <Tooltip
+                content={<ChartTooltip formatter={(value) => formatCurrency(value)} />}
+                cursor={{ stroke: chart.border, strokeWidth: 1 }}
+              />
+              <Legend
+                verticalAlign="top"
+                align="right"
+                height={36}
+                itemSorter={null}
+                content={renderLegend}
+              />
               <Area
                 type="monotone"
                 dataKey="revenue"
@@ -330,16 +352,19 @@ const Home = () => {
                 stroke={chart.series[0]}
                 strokeWidth={2}
                 fill="url(#homeRevenue)"
+                activeDot={{ r: 4, strokeWidth: 2, stroke: token.colorBgContainer }}
               />
-              <Area
+              <Line
                 type="monotone"
                 dataKey="expenses"
                 name="Expenses"
                 stroke={chart.series[2]}
                 strokeWidth={2}
-                fill="url(#homeExpenses)"
+                strokeDasharray="5 4"
+                dot={false}
+                activeDot={{ r: 4, strokeWidth: 2, stroke: token.colorBgContainer }}
               />
-            </AreaChart>
+            </ComposedChart>
           </ChartCard>
         </Col>
 
@@ -349,20 +374,21 @@ const Home = () => {
               <Skeleton active paragraph={{ rows: 6 }} />
             ) : (
               <>
-                <div dir="ltr" style={{ position: 'relative', height: 200 }}>
+                <div dir="ltr" className="home-donut">
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                       <Pie
                         data={data.channels}
                         dataKey="value"
                         nameKey="name"
-                        innerRadius={62}
-                        outerRadius={88}
+                        innerRadius={64}
+                        outerRadius={86}
                         paddingAngle={2}
+                        cornerRadius={4}
                         stroke="none"
                       >
                         {data.channels.map((entry, index) => (
-                          <Cell key={entry.name} fill={channelColors[index]} />
+                          <Cell key={entry.name} fill={chart.series[index]} />
                         ))}
                       </Pie>
                       <Tooltip
@@ -370,29 +396,25 @@ const Home = () => {
                       />
                     </PieChart>
                   </ResponsiveContainer>
-                  <div className="vd-donut-label" aria-hidden="true">
-                    <Text type="secondary" style={{ fontSize: 12 }}>
-                      Total
-                    </Text>
-                    <Text strong style={{ fontSize: 18 }}>
-                      ${compactNumber(channelTotal)}
-                    </Text>
+                  <div className="home-donut__label" aria-hidden="true">
+                    <span className="home-donut__caption">Total sales</span>
+                    <span className="home-donut__value vd-num">${compactNumber(channelTotal)}</span>
                   </div>
                 </div>
-                <ul className="vd-plain-list" style={{ marginTop: 12 }}>
+                <ul className="vd-plain-list home-channels">
                   {data.channels.map((channel, index) => (
                     <li key={channel.name} className="vd-legend-row">
                       <span
                         className="vd-legend-row__swatch"
-                        style={{ background: channelColors[index] }}
+                        style={{ background: chart.series[index] }}
                       />
                       <span className="vd-legend-row__label">{channel.name}</span>
-                      <Text type="secondary">
+                      <Text type="secondary" className="vd-num">
                         {Math.round((channel.value / channelTotal) * 100)}%
                       </Text>
-                      <Text strong style={{ minWidth: 72, textAlign: 'end' }}>
+                      <span className="home-amount home-channels__value">
                         {formatCurrency(channel.value)}
-                      </Text>
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -401,12 +423,54 @@ const Home = () => {
           </Card>
         </Col>
 
-        <Col xs={24} xl={16}>
+        <Col xs={24} md={12} xl={{ span: 8, order: 2 }}>
+          <Card title="Monthly goals" className="home-fill-card">
+            {loading || !data ? (
+              <Skeleton active paragraph={{ rows: 5 }} />
+            ) : (
+              <ul className="vd-plain-list home-goals">
+                {data.goals.map((goal, index) => {
+                  const percent = Math.round((goal.current / goal.target) * 100);
+                  const format = (value) =>
+                    goal.currency ? formatCurrency(value) : `${value}${goal.suffix || ''}`;
+                  return (
+                    <li key={goal.key} className="home-goal">
+                      <Progress
+                        type="circle"
+                        percent={percent}
+                        size={56}
+                        strokeWidth={9}
+                        strokeColor={chart.series[index]}
+                        railColor={token.colorFillSecondary}
+                        status="normal"
+                        format={(value) => <span className="home-goal__percent">{value}%</span>}
+                      />
+                      <div style={{ minWidth: 0, flex: 1 }}>
+                        <Text strong style={{ display: 'block' }}>
+                          {goal.label}
+                        </Text>
+                        <Text type="secondary" className="home-cell-sub vd-num">
+                          {format(goal.current)} of {format(goal.target)}
+                        </Text>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </Card>
+        </Col>
+
+        <Col xs={24} xl={{ span: 16, order: 1 }}>
           <Card
             title="Recent orders"
-            extra={<Link to="/dashboard/invoices">View all</Link>}
+            extra={
+              <Link to="/dashboard/invoices" className="home-link">
+                View all <ArrowRightOutlined />
+              </Link>
+            }
             style={{ height: '100%' }}
-            styles={{ body: { paddingTop: 8 } }}
+            styles={{ body: { paddingBlock: 8 } }}
           >
             <Table
               rowKey="id"
@@ -420,93 +484,71 @@ const Home = () => {
           </Card>
         </Col>
 
-        <Col xs={24} md={12} xl={8}>
-          <Card title="Monthly goals" style={{ height: '100%' }}>
-            {loading || !data ? (
-              <Skeleton active paragraph={{ rows: 5 }} />
-            ) : (
-              <Flex vertical gap={20}>
-                {data.goals.map((goal, index) => {
-                  const percent = Math.round((goal.current / goal.target) * 100);
-                  const format = (value) =>
-                    goal.currency ? formatCurrency(value) : `${value}${goal.suffix || ''}`;
-                  return (
-                    <Flex key={goal.key} align="center" gap={16}>
-                      <Progress
-                        type="circle"
-                        percent={percent}
-                        size={64}
-                        strokeColor={channelColors[index]}
-                      />
-                      <div style={{ minWidth: 0 }}>
-                        <Text strong style={{ display: 'block' }}>
-                          {goal.label}
-                        </Text>
-                        <Text type="secondary" style={{ fontSize: 13 }}>
-                          {format(goal.current)} of {format(goal.target)}
-                        </Text>
-                      </div>
-                    </Flex>
-                  );
-                })}
-              </Flex>
-            )}
-          </Card>
-        </Col>
-
-        <Col xs={24} lg={8}>
+        <Col xs={24} xl={{ span: 8, order: 1 }}>
           <Card title="Top products" style={{ height: '100%' }}>
             {loading || !data ? (
               <Skeleton active paragraph={{ rows: 6 }} />
             ) : (
               <ol className="vd-plain-list">
-                {data.topProducts.map((product, index) => {
-                  const share = Math.round((product.revenue / data.topProducts[0].revenue) * 100);
-                  return (
-                    <li key={product.name} className="vd-rank-row">
-                      <span className="vd-rank-row__index">{index + 1}</span>
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <Flex justify="space-between" gap={8}>
-                          <Text strong ellipsis>
-                            {product.name}
-                          </Text>
-                          <Text>{formatCurrency(product.revenue)}</Text>
-                        </Flex>
-                        <Flex justify="space-between" gap={8}>
-                          <Text type="secondary" style={{ fontSize: 12 }}>
-                            {product.category}
-                          </Text>
-                          <Text type="secondary" style={{ fontSize: 12 }}>
-                            {product.sold} sold
-                          </Text>
-                        </Flex>
-                        <Progress percent={share} showInfo={false} size="small" />
-                      </div>
-                    </li>
-                  );
-                })}
+                {data.topProducts.map((product, index) => (
+                  <li key={product.name} className="home-rank">
+                    <span className="home-rank__index" aria-hidden="true">
+                      {index + 1}
+                    </span>
+                    <div className="home-rank__body">
+                      <Flex justify="space-between" gap={8}>
+                        <Text strong ellipsis>
+                          {product.name}
+                        </Text>
+                        <span className="home-amount">{formatCurrency(product.revenue)}</span>
+                      </Flex>
+                      <Flex justify="space-between" gap={8}>
+                        <Text type="secondary" className="home-cell-sub">
+                          {product.category}
+                        </Text>
+                        <Text type="secondary" className="home-cell-sub vd-num">
+                          {product.sold} sold
+                        </Text>
+                      </Flex>
+                      <Progress
+                        percent={Math.round((product.revenue / topRevenue) * 100)}
+                        showInfo={false}
+                        size={{ height: 4 }}
+                        status="normal"
+                        strokeColor={token.colorPrimary}
+                        railColor={token.colorFillSecondary}
+                        style={{ margin: '6px 0 0' }}
+                      />
+                    </div>
+                  </li>
+                ))}
               </ol>
             )}
           </Card>
         </Col>
 
-        <Col xs={24} md={12} lg={8}>
+        <Col xs={24} md={12} xl={{ span: 8, order: 2 }}>
           <Card
             title="Recent activity"
-            extra={<Link to="/dashboard/activity">Audit log</Link>}
+            extra={
+              <Link to="/dashboard/activity" className="home-link">
+                Audit log <ArrowRightOutlined />
+              </Link>
+            }
             style={{ height: '100%' }}
           >
             {loading || !data ? (
               <Skeleton active paragraph={{ rows: 6 }} />
             ) : (
               <Timeline
+                className="home-timeline"
                 items={data.activity.map((item) => ({
                   key: item.id,
                   color: item.color,
                   content: (
                     <>
                       <Text>{item.text}</Text>
-                      <Text type="secondary" style={{ display: 'block', fontSize: 12 }}>
+                      <Text type="secondary" className="home-cell-sub" style={{ display: 'block' }}>
                         {relativeTime(item.minutesAgo)}
                       </Text>
                     </>
@@ -517,7 +559,7 @@ const Home = () => {
           </Card>
         </Col>
 
-        <Col xs={24} md={12} lg={8}>
+        <Col xs={24} md={12} xl={{ span: 8, order: 2 }}>
           <TaskCard />
         </Col>
       </Row>

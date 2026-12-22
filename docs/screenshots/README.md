@@ -22,12 +22,13 @@ with screenshots of the previous version.
 | `mobile.png`          | A 414px viewport with the navigation drawer open                      |
 
 All of them are 1440 x 900 at a device pixel ratio of 1, except the mobile shot
-at 414 x 896. Every file is under 400 kB, and all but the landing page are under
-200 kB.
+at 414 x 896. Every file is under 400 kB.
 
 The same run also writes JPEG copies of the dashboard and the four apps to
-`public/screens/`. Those are what the landing page shows, at roughly a third of
-the size of the PNGs.
+`public/screens/`, in both modes (`chat-light.jpg`, `chat-dark.jpg`, and so on).
+The landing page follows the visitor's theme and shows the matching pair, at
+roughly a third of the size of the PNGs. The sign in pages use
+`dashboard-dark.jpg` in their showcase panel.
 
 ## Regenerating them
 

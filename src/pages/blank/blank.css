@@ -1,0 +1,300 @@
+/* Blank page
+   Page local styles, shipped in the page's own chunk. Colours come from the
+   --vd-* custom properties and the vd-tone classes, so light, dark, and the
+   theme customizer all apply. */
+
+.blank-muted {
+  font-size: 13px;
+  color: var(--vd-text-3);
+}
+
+.blank-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.blank-tile {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+}
+
+/* A file path in code style. Paths read left to right in every language. */
+.blank-path {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--vd-fill-hover);
+  font-family: var(--vd-font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--vd-text);
+  direction: ltr;
+  overflow-wrap: anywhere;
+}
+.blank-path .anticon {
+  font-size: 11px;
+  color: var(--vd-text-3);
+}
+
+/* Steps */
+.blank-step {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 16px;
+}
+.blank-step__rail {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+/* The thread between numbers. */
+.blank-step:not(:last-child) .blank-step__rail::after {
+  content: '';
+  position: absolute;
+  top: 34px;
+  bottom: 6px;
+  inset-inline-start: 50%;
+  width: 1px;
+  background: var(--vd-border);
+}
+.blank-step__num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+}
+.blank-step__body {
+  min-width: 0;
+  padding-bottom: 28px;
+}
+.blank-step:last-child .blank-step__body {
+  padding-bottom: 0;
+}
+.blank-step__title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 3px 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: var(--vd-text);
+}
+.blank-step__text {
+  margin: 0 0 10px;
+  max-width: 640px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--vd-text-2);
+}
+.blank-step__files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+/* Code snippets */
+.blank-code {
+  position: relative;
+  border: 1px solid var(--vd-border);
+  border-radius: 10px;
+  background: var(--vd-fill);
+}
+.blank-code pre {
+  margin: 0;
+  padding: 12px 44px 12px 14px;
+  overflow-x: auto;
+  font-family: var(--vd-font-mono);
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--vd-text);
+  text-align: left;
+  white-space: pre;
+  tab-size: 2;
+}
+.blank-code pre code {
+  font-family: inherit;
+  background: none;
+  padding: 0;
+}
+.blank-code__copy.ant-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  color: var(--vd-text-3);
+  background: var(--vd-bg);
+  box-shadow: 0 0 0 1px var(--vd-border);
+}
+.blank-code__copy.ant-btn:hover {
+  color: var(--vd-text);
+}
+
+/* Side cards */
+.blank-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.blank-blocks {
+  display: flex;
+  flex-direction: column;
+}
+.blank-block {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+}
+.blank-block:first-child {
+  padding-top: 0;
+}
+.blank-block:last-child {
+  padding-bottom: 0;
+}
+.blank-block + .blank-block {
+  border-top: 1px solid var(--vd-hairline);
+}
+.blank-block__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.blank-block__name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--vd-text);
+}
+.blank-block__desc {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--vd-text-2);
+}
+.blank-block__path {
+  margin-top: 4px;
+  font-family: var(--vd-font-mono);
+  font-size: 11.5px;
+  color: var(--vd-text-3);
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.blank-links {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: -6px -8px;
+}
+.blank-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-radius: 8px;
+  color: var(--vd-text);
+  transition: background-color 0.15s ease;
+}
+.blank-link:hover {
+  background: var(--vd-fill-hover);
+  color: var(--vd-text);
+}
+.blank-link:focus-visible {
+  outline: 2px solid var(--vd-primary);
+  outline-offset: 0;
+}
+.blank-link__icon {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  color: var(--vd-text-2);
+  border: 1px solid var(--vd-border);
+  background: var(--vd-bg);
+}
+.blank-link__text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.blank-link__label {
+  font-size: 14px;
+  font-weight: 500;
+}
+.blank-link__desc {
+  font-size: 12.5px;
+  color: var(--vd-text-3);
+}
+.blank-link__arrow {
+  font-size: 12px;
+  color: var(--vd-text-3);
+  transition: transform 0.15s ease;
+}
+.blank-link:hover .blank-link__arrow {
+  color: var(--vd-text);
+}
+.blank-link:hover .anticon-arrow-right {
+  transform: translateX(2px);
+}
+[dir='rtl'] .blank-link .anticon-arrow-right {
+  transform: scaleX(-1);
+}
+[dir='rtl'] .blank-link:hover .anticon-arrow-right {
+  transform: scaleX(-1) translateX(2px);
+}
+
+/* The empty canvas */
+.blank-canvas {
+  border: 1.5px dashed var(--vd-border);
+  border-radius: var(--vd-radius-lg, 12px);
+}
+:root:not([data-theme='dark']) .blank-canvas {
+  border-color: rgba(13, 19, 33, 0.14);
+}
+.blank-canvas .vd-empty {
+  padding: 40px 16px;
+}
+
+@media (max-width: 575px) {
+  .blank-step {
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .blank-step__num {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+  }
+  .blank-step:not(:last-child) .blank-step__rail::after {
+    top: 30px;
+  }
+  .blank-code pre {
+    font-size: 12px;
+  }
+}

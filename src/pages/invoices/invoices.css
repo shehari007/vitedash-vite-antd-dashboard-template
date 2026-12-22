@@ -1,0 +1,270 @@
+/* Invoices page. Colours come from the --vd-* properties and the vd-tone
+   classes, so everything follows light, dark, and the customizer. */
+
+.invoices-muted {
+  color: var(--vd-text-3);
+}
+
+/* --- KPI tiles: two per row and a little tighter on phones ---------------------- */
+.invoices-kpis {
+  margin-bottom: 16px;
+}
+@media (max-width: 575px) {
+  .invoices-kpis .vd-stat .ant-card-body {
+    padding: 14px !important;
+  }
+  .invoices-kpis .vd-stat__top {
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .invoices-kpis .vd-stat__icon {
+    width: 26px;
+    height: 26px;
+    font-size: 13px;
+    border-radius: 7px;
+  }
+  .invoices-kpis .vd-stat__value .ant-statistic-content {
+    font-size: 21px;
+  }
+}
+
+/* --- Toolbar ------------------------------------------------------------------- */
+.invoices-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 16px;
+}
+.invoices-toolbar__segments.ant-segmented {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.invoices-toolbar__search.ant-input-affix-wrapper {
+  flex: 1 1 200px;
+  max-width: 280px;
+}
+.invoices-segment {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.invoices-segment__count {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--vd-fill);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+  color: var(--vd-text-3);
+}
+.ant-segmented-item-selected .invoices-segment__count {
+  background: var(--vd-primary-bg);
+  color: var(--vd-primary-text);
+}
+@media (max-width: 575px) {
+  .invoices-toolbar__search.ant-input-affix-wrapper {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  /* Four labels fit a phone; four labels plus counts do not. */
+  .invoices-segment__count {
+    display: none;
+  }
+}
+
+/* --- Cells --------------------------------------------------------------------- */
+.invoices-id {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.invoices-id:focus-visible {
+  outline: 2px solid var(--vd-primary);
+  outline-offset: 4px;
+}
+.invoices-id:hover .invoices-id__number {
+  color: var(--vd-primary);
+}
+.invoices-id__tile {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--vd-fill);
+  color: var(--vd-text-2);
+  font-size: 15px;
+}
+.invoices-id__text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.invoices-id__number {
+  font-weight: 600;
+  color: var(--vd-text);
+}
+.invoices-id__client {
+  font-size: 12.5px;
+  color: var(--vd-text-3);
+}
+@media (max-width: 575px) {
+  .invoices-id__tile {
+    display: none;
+  }
+}
+/* The client has its own column from lg up. */
+@media (min-width: 992px) {
+  .invoices-id__client {
+    display: none;
+  }
+}
+
+.invoices-client {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+  color: var(--vd-text);
+}
+.invoices-client--lg {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.invoices-date {
+  color: var(--vd-text-2);
+  white-space: nowrap;
+}
+.invoices-date--late {
+  color: var(--tone-red);
+}
+
+.invoices-amount {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+.invoices-amount__value {
+  font-weight: 600;
+  color: var(--vd-text);
+}
+.invoices-amount__status.invoices-pill {
+  display: none;
+}
+@media (max-width: 575px) {
+  .invoices-amount__status.invoices-pill {
+    display: inline-flex;
+    height: 20px;
+    font-size: 11.5px;
+  }
+}
+
+.invoices-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.invoices-row--active > td {
+  background: var(--vd-primary-bg) !important;
+}
+
+.invoices-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+.invoices-pill::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* --- Drawer -------------------------------------------------------------------- */
+.invoices-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.invoices-drawer__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.invoices-drawer__hero {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 20px;
+  border: 1px solid var(--vd-border);
+  border-radius: var(--vd-radius-lg, 12px);
+  background: var(--vd-fill);
+}
+.invoices-drawer__label {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vd-text-3);
+  letter-spacing: 0;
+}
+.invoices-drawer__hero .invoices-drawer__label {
+  margin: 0;
+}
+.invoices-drawer__amount {
+  font-size: 30px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--vd-text);
+  line-height: 1.2;
+}
+.invoices-drawer__hint {
+  font-size: 13px;
+  color: var(--vd-text-2);
+}
+.invoices-drawer__facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 24px;
+  margin: 0;
+  padding: 18px 0;
+  border-top: 1px solid var(--vd-hairline);
+  border-bottom: 1px solid var(--vd-hairline);
+}
+.invoices-drawer__facts dt {
+  margin-bottom: 4px;
+  font-size: 12px;
+  color: var(--vd-text-3);
+}
+.invoices-drawer__facts dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--vd-text);
+}
+.invoices-drawer__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

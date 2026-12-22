@@ -1,5 +1,6 @@
 import { Avatar, theme } from 'antd';
 import { colorFor, initials } from '@/utils/format';
+import { photoFor } from '@/data/avatars';
 
 const PRESENCE_LABELS = { online: 'Online', away: 'Away', busy: 'Busy', offline: 'Offline' };
 
@@ -14,9 +15,13 @@ const PRESENCE_LABELS = { online: 'Online', away: 'Away', busy: 'Busy', offline:
  *   <UserAvatar name="Emma Wilson" status="online" size={40} />
  *
  * Pass `src` when you do have a real picture, for example from an upload.
+ * Without one, the demo team's bundled photos are used (see data/avatars.js),
+ * and anyone else gets initials. If a photo fails to load, antd falls back to
+ * the initials as well.
  */
 const UserAvatar = ({ name, src, size = 36, status, shape = 'circle', style }) => {
   const { token } = theme.useToken();
+  const photo = src || photoFor(name);
 
   const presenceColors = {
     online: token.colorSuccess,
@@ -34,11 +39,12 @@ const UserAvatar = ({ name, src, size = 36, status, shape = 'circle', style }) =
     >
       <Avatar
         size={size}
-        src={src}
+        src={photo}
         shape={shape}
-        alt={src ? name : undefined}
+        alt={photo ? name : undefined}
+        draggable={false}
         style={{
-          backgroundColor: src ? undefined : colorFor(name),
+          backgroundColor: photo ? undefined : colorFor(name),
           color: '#fff',
           fontWeight: 600,
           fontSize: Math.round(size * 0.38),

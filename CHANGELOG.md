@@ -4,6 +4,92 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.0.0]
+
+A full visual redesign. Every page, the app shell, the landing page, and the
+auth screens were reworked into one calmer, more modern design system, and the
+sidebar now puts every page one click away. Behaviour, routes, and services are
+unchanged unless listed below.
+
+### Breaking
+
+- **`PageHeader` no longer renders a breadcrumb,** because the breadcrumb moved
+  into the header bar. Its `breadcrumb` prop was removed; delete it where you
+  pass it. `PageHeader` now renders an `h1`.
+- **The default primary colour is Cobalt (`#3e63dd`)** instead of antd blue.
+  Visitors with a saved colour keep it, and Blue is still a preset in the
+  customizer. To keep the old default, set `primaryColor: '#1677ff'` in
+  `DEFAULT_THEME` in `src/context/theme-mode-context.js`.
+- **The sidebar follows the theme** instead of staying navy, and its pages are
+  direct links rather than folded groups. If you added entries to
+  `src/layout/navConfig.jsx`, move them from a group's `items` into a section's
+  `items` and give each one an `Icon`.
+
+### Changed
+
+- **New design system.** Three surfaces (the canvas the sidebar sits on, a
+  rounded content panel, and cards on the panel), hairline borders instead of
+  heavy shadows, Inter with optical sizing for sharper headings, a refined
+  status palette, and soft tinted chips through new `vd-tone--*` classes that
+  read in both light and dark mode. The default primary colour is now Cobalt
+  (`#3e63dd`); the old blue is still a preset.
+- **Sidebar.** It follows the theme instead of staying navy, and every page is
+  a direct link with its own icon. Only the auth and error page galleries fold
+  into groups. Chat, Mail, and Notifications show unread counts, which become
+  dots when the rail is collapsed. The account card at the foot opens the full
+  account menu.
+- **Header.** The breadcrumb moved into the header bar, next to a search field
+  with a shortcut hint, a Create menu, icon toggles, and a notifications panel
+  with mark all as read.
+- **`PageHeader`** takes an optional `icon` for a tile beside the title.
+- **`StatCard`, `ChartCard`, `EmptyState`, and `ErrorState`** were restyled.
+  `EmptyState` gained `icon` and `tone` props.
+- **Every dashboard page** was redesigned: consistent toolbars, sentence case
+  status pills, proper icons, working row actions and exports where they were
+  missing, and layouts checked at 1440, 1280, 820, and 390 pixels in both
+  themes.
+- **Landing page.** A new hero where the product rises out of a brand stage,
+  a flat block in the primary colour with the slanted edge of the logo's
+  strokes, with live cards floating on it. Numbered sections, a theming
+  playground that restyles the page live, a developer section with a code
+  sample, a directory of every page, a mobile menu, and screenshots that follow
+  the visitor's theme. The FAQ is also published as `FAQPage` structured data.
+- **No decorative grids or dot patterns.** The same brand stage is used on the
+  sign in showcase, the profile cover, the Help Center hero, and the social
+  cards (`public/og-image.png` and `docs/social-preview.png`).
+- **Profile photos.** The demo team has real photos, bundled in
+  `public/avatars` (Unsplash License, see `CREDITS.md` there) so no visitor's
+  browser contacts a third party. `UserAvatar` picks them up by name through
+  `src/data/avatars.js` and falls back to initials for everyone else. The demo
+  administrator is now Muhammad Sheharyar Butt, with his GitHub photo, and the
+  dashboard greets him by `firstName`.
+- **Chat.** Group conversations show their members' photos, and an Online now
+  row opens a direct message with one tap.
+- **Auth pages, 404, and maintenance** have a new layout. Sign in offers one
+  click demo accounts and sign up shows password strength.
+- **Avatars** use a new palette and a better hash, so the demo team no longer
+  shares one colour.
+- **First load is 337 kB gzipped,** down from 346 kB. The header and footer no
+  longer use antd's `Switch` and `Tag`, so neither ships before first paint.
+- **Landing screenshots** are now `public/screens/<name>-light.jpg` and
+  `<name>-dark.jpg`, and `docs/screenshots/capture.mjs` writes both.
+
+### Fixed
+
+- With the operating system's reduce motion setting on, dropdowns and popovers
+  opened off screen. The reduced motion rule no longer squeezes the animations
+  that position them.
+- Chat day separators stacked on top of each other while scrolling.
+- Notifications marked as read stayed in the Unread filter.
+- Inter's tabular figures were applied to every table cell, which widened the
+  hyphens in IDs and file names. Numeric cells opt in with `vd-num` instead.
+- In Arabic, untranslated English sentences showed their full stop or question
+  mark at the start ("?Forgot your password"). Text elements now take their
+  direction from their own first letter while keeping the right to left
+  alignment.
+- A session saved in the browser kept a demo account's old details after the
+  account changed; it now picks up the current record.
+
 ## [3.0.0]
 
 The release that turns the template's demo pages into working apps. Chat, Mail,
@@ -289,6 +375,7 @@ correctness and accessibility fixes that surfaced along the way.
 - New pages, user interface improvements, and more components
 - Upgraded to React 19, Vite 8, and Ant Design 6
 
+[4.0.0]: https://github.com/shehari007/vitedash-vite-antd-dashboard-template/releases/tag/v4.0.0
 [3.0.0]: https://github.com/shehari007/vitedash-vite-antd-dashboard-template/releases/tag/v3.0.0
 [2.2.0]: https://github.com/shehari007/vitedash-vite-antd-dashboard-template/releases/tag/v2.2.0
 [2.1.0]: https://github.com/shehari007/vitedash-vite-antd-dashboard-template/releases/tag/v2.1.0

@@ -45,7 +45,7 @@ export default defineConfig(({ mode }) => ({
     outDir: 'dist',
     sourcemap: false,
     // Vite 8.4 (Rolldown 1.x) emits everything the first paint needs as one
-    // entry chunk, about 1.08 MB raw and 346 kB gzipped, where 8.2 spread the
+    // entry chunk, about 1.05 MB raw and 337 kB gzipped, where 8.2 spread the
     // same code over 36 files. Gzipped size is the number that matters, and it
     // is tracked in the README. The limit sits just above the current entry so
     // a genuine regression still warns.
@@ -60,7 +60,7 @@ export default defineConfig(({ mode }) => ({
      * load before the sign in screen paints. Measured on this app with Vite
      * 8.4, that grouping costs 538 kB gzipped on first load. Letting the
      * bundler decide, which is what happens with no `output.manualChunks` at
-     * all, splits by actual usage and brings it down to 346 kB.
+     * all, splits by actual usage and brings it down to 337 kB.
      *
      * Run `npm run analyze` before you add one back. If the treemap shows a
      * genuinely shared dependency being duplicated across many chunks, group

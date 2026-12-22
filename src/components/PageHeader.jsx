@@ -1,58 +1,43 @@
-import { Link, useLocation } from 'react-router-dom';
-import { Breadcrumb, Flex, Space, Typography } from 'antd';
-import { useTranslation } from 'react-i18next';
-import { getBreadcrumbTrail } from '@/layout/navConfig';
+import { Typography } from 'antd';
 
-const { Title, Text } = Typography;
+const { Title } = Typography;
 
 /**
- * The standard top of a page: breadcrumb, title, subtitle, and an actions slot.
+ * The standard top of a page: title, subtitle, and an actions slot.
  *
  * Every page used to hand roll this, which is why no two of them had the same
- * spacing. The breadcrumb builds itself from the navigation tree, so adding a
- * page to navConfig.jsx is all it takes for the trail to be correct.
+ * spacing. The breadcrumb lives in the header bar now (see LayoutHeader), so
+ * this stays compact and the page content starts higher.
  *
  *   <PageHeader
  *     title="Products"
  *     subtitle="Everything you sell"
  *     extra={<Button type="primary">Add product</Button>}
  *   />
+ *
+ * `children` renders under the title row, for tabs or a filter bar that
+ * belongs to the header rather than to the first card.
  */
-const PageHeader = ({ title, subtitle, extra, breadcrumb = true, children }) => {
-  const { pathname } = useLocation();
-  const { t } = useTranslation();
-  const trail = breadcrumb ? getBreadcrumbTrail(pathname, t) : [];
-
-  return (
-    <div style={{ marginBottom: 24 }}>
-      {trail.length > 0 && (
-        <Breadcrumb
-          style={{ marginBottom: 8 }}
-          items={trail.map((crumb) =>
-            crumb.to && crumb.to !== pathname
-              ? { title: <Link to={crumb.to}>{crumb.label}</Link> }
-              : { title: crumb.label }
-          )}
-        />
-      )}
-
-      <Flex align="flex-start" justify="space-between" gap={16} wrap="wrap">
+const PageHeader = ({ title, subtitle, extra, icon, children }) => (
+  <div className="vd-page-header">
+    <div className="vd-page-header__row">
+      <div className="vd-page-header__titles">
+        {icon && (
+          <span className="vd-page-header__icon" aria-hidden="true">
+            {icon}
+          </span>
+        )}
         <div style={{ minWidth: 0 }}>
-          <Title level={3} style={{ margin: 0 }}>
+          <Title level={1} className="vd-page-header__title">
             {title}
           </Title>
-          {subtitle && (
-            <Text type="secondary" style={{ display: 'block', marginTop: 4 }}>
-              {subtitle}
-            </Text>
-          )}
+          {subtitle && <p className="vd-page-header__subtitle">{subtitle}</p>}
         </div>
-        {extra && <Space wrap>{extra}</Space>}
-      </Flex>
-
-      {children}
+      </div>
+      {extra && <div className="vd-page-header__extra">{extra}</div>}
     </div>
-  );
-};
+    {children}
+  </div>
+);
 
 export default PageHeader;

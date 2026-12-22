@@ -1,0 +1,382 @@
+/* Settings
+   Imported by the page itself, so it ships in the page's own chunk. Every
+   colour comes from the --vd-* custom properties, which follow light, dark,
+   and the theme customizer. */
+
+.settings {
+  max-width: 1120px;
+}
+
+.settings-tabs > .ant-tabs-nav {
+  margin-bottom: 20px;
+}
+
+.settings-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.settings-card {
+  overflow: hidden;
+}
+
+/* --- A section: intro on the left, fields on the right ------------------- */
+.settings-section {
+  display: grid;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  gap: 16px 48px;
+  padding: 28px 24px;
+}
+.settings-section + .settings-section {
+  border-top: 1px solid var(--vd-border);
+}
+.settings-section__intro {
+  min-width: 0;
+}
+.settings-section__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: var(--vd-text);
+}
+.settings-section__desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--vd-text-2);
+}
+.settings-section__fields {
+  min-width: 0;
+  max-width: 540px;
+}
+.settings-section__fields > .ant-form-item:last-child,
+.settings-section__fields .ant-form-item:last-child {
+  margin-bottom: 0;
+}
+.settings-section__fields .ant-form-item-extra {
+  margin-top: 4px;
+  font-size: 12.5px;
+}
+
+.settings-prefix {
+  color: var(--vd-text-3);
+  margin-inline-end: -2px;
+}
+
+/* --- Footer save bar ------------------------------------------------------ */
+.settings-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 24px;
+  border-top: 1px solid var(--vd-border);
+  background: var(--vd-fill);
+}
+.settings-footer__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--vd-text-2);
+}
+.settings-footer__status .anticon {
+  color: var(--vd-success);
+}
+.settings-footer__actions {
+  display: flex;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+/* --- Toggle rows ---------------------------------------------------------- */
+.settings-toggle {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+}
+.settings-toggle:first-child {
+  padding-top: 0;
+}
+.settings-toggle:last-child {
+  padding-bottom: 0;
+}
+.settings-toggle + .settings-toggle {
+  border-top: 1px solid var(--vd-hairline);
+}
+.settings-toggle__text {
+  display: flex;
+  gap: 12px;
+  min-width: 0;
+}
+.settings-toggle__label {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--vd-text);
+}
+.settings-toggle__hint {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--vd-text-2);
+}
+.settings-toggle .ant-switch {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.settings-tile {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+
+/* --- Appearance: theme preview cards ------------------------------------- */
+.settings-themes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 200px));
+  gap: 12px;
+}
+.settings-theme {
+  display: block;
+  cursor: pointer;
+  border-radius: 12px;
+  border: 1px solid var(--vd-border);
+  padding: 6px;
+  background: var(--vd-bg);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.settings-theme:hover {
+  border-color: var(--vd-primary-border);
+}
+.settings-theme.is-active {
+  border-color: var(--vd-primary);
+  box-shadow: 0 0 0 3px var(--vd-primary-halo);
+}
+.settings-theme:has(input:focus-visible) {
+  outline: 2px solid var(--vd-primary);
+  outline-offset: 2px;
+}
+.settings-theme__preview {
+  display: grid;
+  grid-template-columns: 26% 1fr;
+  gap: 6px;
+  height: 92px;
+  padding: 8px;
+  border-radius: 8px;
+}
+.settings-theme__preview--light {
+  background: #f0f2f5;
+}
+.settings-theme__preview--dark {
+  background: #08090c;
+}
+.settings-theme__rail {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 2px;
+}
+.settings-theme__rail span {
+  height: 5px;
+  border-radius: 3px;
+}
+.settings-theme__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 6px;
+}
+.settings-theme__panel span {
+  height: 6px;
+  border-radius: 3px;
+}
+.settings-theme__preview--light .settings-theme__rail span {
+  background: #d5d9e0;
+}
+.settings-theme__preview--light .settings-theme__panel {
+  background: #ffffff;
+  border: 1px solid #e4e7ec;
+}
+.settings-theme__preview--light .settings-theme__panel span {
+  background: #e4e7ec;
+}
+.settings-theme__preview--dark .settings-theme__rail span {
+  background: #30343d;
+}
+.settings-theme__preview--dark .settings-theme__panel {
+  background: #16181d;
+  border: 1px solid #24272e;
+}
+.settings-theme__preview--dark .settings-theme__panel span {
+  background: #30343d;
+}
+.settings-theme__panel span.is-accent {
+  width: 40%;
+  background: var(--vd-primary);
+}
+.settings-theme__label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 6px 4px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--vd-text);
+}
+.settings-theme__label .anticon {
+  margin-inline-end: 6px;
+  color: var(--vd-text-2);
+}
+.settings-theme__label .settings-theme__check {
+  margin: 0;
+  color: var(--vd-primary);
+}
+
+/* --- Appearance: accent swatches ----------------------------------------- */
+.settings-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.settings-swatch {
+  all: unset;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+  transition: transform 0.15s ease;
+}
+.settings-swatch:hover {
+  transform: scale(1.08);
+}
+.settings-swatch.is-active {
+  box-shadow:
+    0 0 0 2px var(--vd-bg),
+    0 0 0 4px currentColor;
+}
+.settings-swatch:focus-visible {
+  outline: 2px solid var(--vd-primary);
+  outline-offset: 3px;
+}
+.settings-swatch-note {
+  display: block;
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: var(--vd-text-3);
+}
+
+/* --- Security: sessions --------------------------------------------------- */
+.settings-session {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+}
+.settings-session:first-child {
+  padding-top: 0;
+}
+.settings-session + .settings-session {
+  border-top: 1px solid var(--vd-hairline);
+}
+.settings-session__text {
+  flex: 1;
+  min-width: 0;
+}
+.settings-session__name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--vd-text);
+}
+.settings-session__meta {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--vd-text-3);
+}
+
+.settings-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+/* --- Danger zone ---------------------------------------------------------- */
+.settings-card--danger {
+  border-color: color-mix(in srgb, var(--vd-error) 35%, var(--vd-border));
+}
+.settings-card--danger .settings-section__title {
+  color: var(--vd-error);
+}
+
+@media (max-width: 991px) {
+  .settings-section {
+    grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+    gap: 16px 32px;
+  }
+}
+
+@media (max-width: 767px) {
+  .settings-section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 20px 16px;
+  }
+  .settings-section__fields {
+    max-width: none;
+  }
+  .settings-footer {
+    padding: 12px 16px;
+  }
+  .settings-themes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .settings-footer__status {
+    width: 100%;
+  }
+  .settings-footer__actions {
+    width: 100%;
+  }
+  .settings-footer__actions .ant-btn {
+    flex: 1;
+  }
+}

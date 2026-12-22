@@ -1,0 +1,257 @@
+/* Forms
+   Page local styles. Colours come from the --vd-* custom properties so light,
+   dark, and the theme customizer all apply. */
+
+.forms-tabs > .ant-tabs-nav {
+  margin-bottom: 20px;
+}
+
+.forms-card .ant-card-body {
+  padding: 0;
+}
+
+/* --- Sections inside a form card ----------------------------------------- */
+/* No bottom padding: the last Form.Item's own 24px margin provides it, so
+   every field keeps the same rhythm whatever row or column it sits in. */
+.forms-section {
+  padding: 24px 24px 0;
+}
+.forms-section + .forms-section {
+  border-top: 1px solid var(--vd-border);
+}
+.forms-section__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.forms-section__tile {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+}
+.forms-section__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: var(--vd-text);
+}
+.forms-section__desc {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--vd-text-2);
+}
+
+.forms-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 24px;
+  border-top: 1px solid var(--vd-border);
+  background: var(--vd-fill);
+}
+.forms-footer__hint {
+  font-size: 13px;
+  color: var(--vd-text-2);
+}
+.forms-footer__actions {
+  display: flex;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+.forms-card {
+  overflow: hidden;
+}
+
+/* Switch with a label beside it, aligned with the inputs next to it. */
+.forms-inline-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  font-size: 14px;
+  color: var(--vd-text-2);
+}
+
+/* --- Live preview --------------------------------------------------------- */
+.forms-preview {
+  position: sticky;
+  top: 84px;
+}
+.forms-preview__name {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  color: var(--vd-text);
+  overflow-wrap: anywhere;
+}
+.forms-preview__name.is-empty {
+  color: var(--vd-text-3);
+  font-weight: 500;
+}
+.forms-preview__desc {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--vd-text-2);
+  overflow-wrap: anywhere;
+}
+.forms-preview__list {
+  margin: 16px 0 0;
+  border-top: 1px solid var(--vd-hairline);
+}
+.forms-preview__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  font-size: 13.5px;
+  border-bottom: 1px solid var(--vd-hairline);
+}
+.forms-preview__row dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--vd-text-2);
+}
+.forms-preview__row dt .anticon {
+  color: var(--vd-text-3);
+}
+.forms-preview__row dd {
+  margin: 0;
+  font-weight: 500;
+  color: var(--vd-text);
+  text-align: end;
+  min-width: 0;
+}
+.forms-preview__row dd.is-empty {
+  font-weight: 400;
+  color: var(--vd-text-3);
+}
+.forms-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 20px;
+}
+.forms-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.forms-preview__progress {
+  margin-top: 16px;
+}
+.forms-preview__progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: var(--vd-text-3);
+  margin-bottom: 4px;
+}
+
+/* --- Wizard --------------------------------------------------------------- */
+.forms-wizard {
+  max-width: 820px;
+  margin-inline: auto;
+}
+.forms-wizard__steps {
+  padding: 24px 24px 20px;
+  border-bottom: 1px solid var(--vd-border);
+}
+.forms-wizard__body {
+  padding: 24px;
+  min-height: 260px;
+}
+.forms-wizard__intro {
+  margin-bottom: 20px;
+}
+.forms-wizard__intro h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--vd-text);
+}
+.forms-wizard__intro p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--vd-text-2);
+}
+.forms-review {
+  margin: 0;
+  border: 1px solid var(--vd-border);
+  border-radius: 10px;
+}
+.forms-review__group {
+  padding: 4px 16px;
+}
+.forms-review__group + .forms-review__group {
+  border-top: 1px solid var(--vd-border);
+}
+.forms-review__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--vd-text-3);
+}
+.forms-review__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+  font-size: 14px;
+}
+.forms-review__row dt {
+  color: var(--vd-text-2);
+}
+.forms-review__row dd {
+  margin: 0;
+  font-weight: 500;
+  color: var(--vd-text);
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1199px) {
+  .forms-preview {
+    position: static;
+  }
+}
+
+@media (max-width: 575px) {
+  .forms-section {
+    padding: 20px 16px 0;
+  }
+  .forms-footer {
+    padding: 12px 16px;
+  }
+  .forms-footer__actions {
+    width: 100%;
+  }
+  .forms-footer__actions .ant-btn {
+    flex: 1;
+  }
+  .forms-wizard__steps,
+  .forms-wizard__body {
+    padding: 20px 16px;
+  }
+}

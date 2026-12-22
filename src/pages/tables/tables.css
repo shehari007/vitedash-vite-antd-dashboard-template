@@ -1,0 +1,354 @@
+/* Projects table. Colours come from the --vd-* properties and the vd-tone
+   classes, so everything follows light, dark, and the customizer. */
+
+/* Two stat tiles per row on phones. */
+@media (max-width: 575px) {
+  .projects-kpis .vd-stat .ant-card-body {
+    padding: 14px !important;
+  }
+  .projects-kpis .vd-stat__top {
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .projects-kpis .vd-stat__icon {
+    width: 26px;
+    height: 26px;
+    font-size: 13px;
+    border-radius: 7px;
+  }
+  .projects-kpis .vd-stat__value .ant-statistic-content {
+    font-size: 21px;
+  }
+}
+
+.projects-muted {
+  color: var(--vd-text-3);
+}
+.projects-empty-icon {
+  font-size: 40px;
+  color: var(--vd-text-3);
+}
+
+/* --- Toolbar ---------------------------------------------------------------- */
+.projects-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.projects-toolbar__search.ant-input-affix-wrapper {
+  flex: 1 1 240px;
+  max-width: 320px;
+}
+.projects-toolbar__select.ant-select {
+  width: 150px;
+}
+.projects-toolbar__count {
+  margin-inline-start: auto;
+  font-size: 13px;
+  color: var(--vd-text-3);
+  white-space: nowrap;
+}
+@media (max-width: 575px) {
+  .projects-toolbar__search.ant-input-affix-wrapper {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .projects-toolbar__select.ant-select {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+  .projects-toolbar__count {
+    flex-basis: 100%;
+    margin-inline-start: 0;
+  }
+}
+
+.projects-bulk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 8px 8px 8px 14px;
+  border-radius: var(--vd-radius-lg, 10px);
+  background: var(--vd-primary-bg);
+  border: 1px solid var(--vd-primary-border);
+}
+.projects-bulk__count {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--vd-primary-text);
+  margin-inline-end: auto;
+}
+
+/* --- Cells -------------------------------------------------------------------- */
+.projects-name {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.projects-name:focus-visible {
+  outline: 2px solid var(--vd-primary);
+  outline-offset: 4px;
+}
+.projects-name:hover .projects-name__title {
+  color: var(--vd-primary);
+}
+.projects-name__chevron {
+  font-size: 10px;
+  color: var(--vd-text-3);
+  transition: transform 0.15s ease;
+}
+.projects-name__chevron.is-open {
+  transform: rotate(90deg);
+}
+[dir='rtl'] .projects-name__chevron:not(.is-open) {
+  transform: rotate(180deg);
+}
+.projects-name__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.35;
+}
+.projects-name__title {
+  font-weight: 600;
+  color: var(--vd-text);
+  white-space: nowrap;
+}
+.projects-name__desc.ant-typography {
+  font-size: 12.5px;
+  max-width: 172px;
+}
+.projects-name__status.projects-pill {
+  display: none;
+}
+@media (max-width: 575px) {
+  .projects-name__desc.ant-typography {
+    display: none;
+  }
+  .projects-name__status.projects-pill {
+    display: inline-flex;
+    align-self: flex-start;
+    height: 20px;
+    margin-top: 4px;
+    font-size: 11.5px;
+  }
+}
+
+.projects-team {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.projects-team__owner {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+  white-space: nowrap;
+  color: var(--vd-text);
+  font-size: 13px;
+}
+.projects-team__role.ant-typography {
+  font-size: 12px;
+}
+
+.projects-priority {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  color: var(--vd-text);
+}
+.projects-priority__bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+.projects-priority__bars i {
+  width: 3px;
+  border-radius: 1px;
+  background: var(--vd-fill-strong);
+}
+.projects-priority__bars i:nth-child(1) {
+  height: 5px;
+}
+.projects-priority__bars i:nth-child(2) {
+  height: 8px;
+}
+.projects-priority__bars i:nth-child(3) {
+  height: 12px;
+}
+.projects-priority--red .is-on {
+  background: var(--vd-error);
+}
+.projects-priority--amber .is-on {
+  background: var(--vd-warning);
+}
+.projects-priority--gray .is-on {
+  background: var(--vd-text-3);
+}
+
+.projects-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+.projects-pill::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.projects-pill--plain::before {
+  display: none;
+}
+
+.projects-meter {
+  display: block;
+  flex: 1;
+  min-width: 48px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--vd-fill);
+  overflow: hidden;
+}
+.projects-meter__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--vd-primary);
+}
+.projects-meter__fill--done {
+  background: var(--vd-success);
+}
+
+.projects-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.projects-progress__value {
+  min-width: 34px;
+  text-align: end;
+  font-weight: 600;
+  color: var(--vd-text);
+}
+.projects-trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 40px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.projects-trend .anticon {
+  font-size: 10px;
+}
+.projects-trend--up {
+  color: var(--tone-green);
+}
+.projects-trend--down {
+  color: var(--tone-red);
+}
+
+.projects-rate.ant-rate {
+  font-size: 13px;
+}
+.projects-rate.ant-rate .ant-rate-star:not(:last-child) {
+  margin-inline-end: 3px;
+}
+
+.projects-budget {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 110px;
+}
+/* In a column the meter must not flex, or its height collapses to zero. */
+.projects-budget .projects-meter {
+  flex: none;
+  width: 100%;
+}
+.projects-budget__values {
+  font-size: 13px;
+  white-space: nowrap;
+}
+.projects-budget__values strong {
+  font-weight: 600;
+  color: var(--vd-text);
+}
+
+/* --- Expanded row ------------------------------------------------------------- */
+.projects-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px 32px;
+  padding: 8px 4px;
+}
+.projects-details__label {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vd-text-3);
+  letter-spacing: 0;
+}
+.projects-details__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--vd-text-2);
+}
+.projects-details__rating {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 12.5px;
+}
+.projects-details__team {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.projects-details__team li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.projects-details__budget {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: start;
+  gap: 24px;
+  margin: 0;
+}
+.projects-details__budget dt {
+  font-size: 12px;
+  color: var(--vd-text-3);
+}
+.projects-details__budget dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+  color: var(--vd-text);
+}

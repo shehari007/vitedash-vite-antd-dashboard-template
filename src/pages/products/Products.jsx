@@ -1,24 +1,16 @@
 import { useCallback, useState } from 'react';
-import {
-  Alert,
-  Button,
-  Card,
-  Col,
-  Input,
-  Rate,
-  Row,
-  Select,
-  Space,
-  Switch,
-  Table,
-  Tag,
-  Tooltip,
-} from 'antd';
+import { Alert, Button, Card, Col, Grid, Input, Row, Select, Switch, Table, Tooltip } from 'antd';
 import {
   AppstoreOutlined,
+  CameraOutlined,
+  ClockCircleOutlined,
+  CustomerServiceOutlined,
   DollarOutlined,
+  HomeOutlined,
+  LaptopOutlined,
   ReloadOutlined,
   SearchOutlined,
+  StarFilled,
   StarOutlined,
   WarningOutlined,
 } from '@ant-design/icons';
@@ -31,11 +23,32 @@ import { useAsync } from '@/hooks/useAsync';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { getCatalogSummary, getProducts } from '@/services/catalogService';
 import { PRODUCT_CATEGORIES } from '@/data/products';
+import { formatCurrency } from '@/utils/format';
+import './products.css';
 
-const STATUS_TAGS = {
-  active: { color: 'success', label: 'In stock' },
-  low_stock: { color: 'warning', label: 'Low stock' },
-  out_of_stock: { color: 'error', label: 'Out of stock' },
+const STATUSES = {
+  active: { tone: 'green', label: 'In stock' },
+  low_stock: { tone: 'amber', label: 'Low stock' },
+  out_of_stock: { tone: 'red', label: 'Out of stock' },
+};
+
+// One glyph and one soft tint per category, so rows scan by kind at a glance.
+const CATEGORY_STYLES = {
+  Audio: { icon: <CustomerServiceOutlined />, tone: 'violet' },
+  Wearables: { icon: <ClockCircleOutlined />, tone: 'pink' },
+  Computing: { icon: <LaptopOutlined />, tone: 'blue' },
+  Home: { icon: <HomeOutlined />, tone: 'cyan' },
+  Photography: { icon: <CameraOutlined />, tone: 'amber' },
+};
+const FALLBACK_CATEGORY = { icon: <AppstoreOutlined />, tone: 'gray' };
+
+const StatusPill = ({ status, className = '' }) => {
+  const config = STATUSES[status];
+  return (
+    <span className={`products-pill vd-tone--${config.tone} ${className}`.trim()}>
+      {config.label}
+    </span>
+  );
 };
 
 /**
@@ -47,6 +60,7 @@ const STATUS_TAGS = {
  */
 const Products = () => {
   const { t } = useTranslation();
+  const isPhone = Grid.useBreakpoint().sm === false;
 
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState(null);
@@ -79,39 +93,68 @@ const Products = () => {
     apply(value);
   };
 
+  const clearFilters = () => {
+    setSearch('');
+    setCategory(null);
+    setPage(1);
+  };
+
+  const hasFilters = Boolean(search || category);
+  const total = data?.total ?? 0;
+  const grandTotal = summary?.totalProducts;
+  const countLabel =
+    hasFilters && grandTotal ? `${total} of ${grandTotal} products` : `${total} products`;
+
   const columns = [
     {
       title: 'Product',
       dataIndex: 'name',
       key: 'name',
       sorter: true,
-      render: (name, record) => (
-        <Space orientation="vertical" size={0}>
-          <span style={{ fontWeight: 500 }}>{name}</span>
-          <span style={{ fontSize: 12, opacity: 0.6 }}>{record.sku}</span>
-        </Space>
-      ),
+      render: (name, record) => {
+        const style = CATEGORY_STYLES[record.category] || FALLBACK_CATEGORY;
+        return (
+          <div className="products-name">
+            <span className={`products-name__tile vd-tone--${style.tone}`} aria-hidden="true">
+              {style.icon}
+            </span>
+            <span className="products-name__text">
+              <span className="products-name__title">{name}</span>
+              <span className="products-name__sku">{record.sku}</span>
+              {/* Phones hide the status column, so the pill moves under the name. */}
+              <StatusPill status={record.status} className="products-name__status" />
+            </span>
+          </div>
+        );
+      },
     },
     {
       title: 'Category',
       dataIndex: 'category',
       key: 'category',
-      responsive: ['md'],
-      render: (value) => <Tag>{value}</Tag>,
+      responsive: ['lg'],
+      render: (value) => <span className="products-category">{value}</span>,
     },
     {
       title: 'Price',
       dataIndex: 'price',
       key: 'price',
+      align: 'end',
       sorter: true,
-      render: (value) => `$${value.toLocaleString()}`,
+      render: (value) => <span className="products-price vd-num">{formatCurrency(value)}</span>,
     },
     {
       title: 'Stock',
       dataIndex: 'stock',
       key: 'stock',
+      align: 'end',
       sorter: true,
       responsive: ['sm'],
+      render: (value) => (
+        <span className={value === 0 ? 'products-stock is-empty vd-num' : 'products-stock vd-num'}>
+          {value.toLocaleString()}
+        </span>
+      ),
     },
     {
       title: 'Rating',
@@ -119,20 +162,18 @@ const Products = () => {
       key: 'rating',
       responsive: ['lg'],
       render: (value) => (
-        <Space size={6}>
-          <Rate disabled allowHalf defaultValue={value} style={{ fontSize: 12 }} />
-          <span style={{ fontSize: 12, opacity: 0.7 }}>{value}</span>
-        </Space>
+        <span className="products-rating vd-num" aria-label={`Rated ${value} out of 5`}>
+          <StarFilled aria-hidden="true" />
+          {value.toFixed(1)}
+        </span>
       ),
     },
     {
       title: t('common.status'),
       dataIndex: 'status',
       key: 'status',
-      render: (status) => {
-        const config = STATUS_TAGS[status];
-        return <Tag color={config.color}>{config.label}</Tag>;
-      },
+      responsive: ['sm'],
+      render: (status) => <StatusPill status={status} />,
     },
   ];
 
@@ -142,66 +183,81 @@ const Products = () => {
         title={t('page.products.title')}
         subtitle={t('page.products.subtitle')}
         extra={
-          <Space>
-            <Tooltip title="Throw an error from the service so you can see the failure state">
-              <Space size={6}>
-                <WarningOutlined style={{ opacity: 0.6 }} />
+          <div className="products-actions">
+            <Tooltip title="Make the service throw so you can see the failure state">
+              <span className="products-simulate">
                 <Switch
+                  id="products-simulate-error"
                   size="small"
                   checked={simulateError}
                   onChange={resetToFirstPage(setSimulateError)}
-                  aria-label="Simulate a failed request"
                 />
-              </Space>
+                <label htmlFor="products-simulate-error">Simulate error</label>
+              </span>
             </Tooltip>
-            <Button icon={<ReloadOutlined />} onClick={refresh}>
-              {t('common.refresh')}
-            </Button>
-          </Space>
+            <Tooltip title={isPhone ? t('common.refresh') : undefined}>
+              <Button
+                icon={<ReloadOutlined spin={loading} />}
+                onClick={refresh}
+                aria-label={isPhone ? t('common.refresh') : undefined}
+              >
+                {!isPhone && t('common.refresh')}
+              </Button>
+            </Tooltip>
+          </div>
         }
       />
 
-      <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
-        <Col xs={24} sm={12} xl={6}>
+      <Row gutter={[16, 16]} className="products-kpis">
+        <Col xs={12} xl={6}>
           <StatCard
             title="Products"
             value={summary?.totalProducts ?? 0}
             icon={<AppstoreOutlined />}
+            loading={!summary}
           />
         </Col>
-        <Col xs={24} sm={12} xl={6}>
+        <Col xs={12} xl={6}>
           <StatCard
             title="Inventory value"
             value={summary?.inventoryValue ?? 0}
             prefix="$"
             icon={<DollarOutlined />}
+            accent="#12a594"
+            loading={!summary}
           />
         </Col>
-        <Col xs={24} sm={12} xl={6}>
+        <Col xs={12} xl={6}>
           <StatCard
             title="Out of stock"
             value={summary?.outOfStock ?? 0}
             icon={<WarningOutlined />}
+            accent="#e5484d"
+            loading={!summary}
           />
         </Col>
-        <Col xs={24} sm={12} xl={6}>
+        <Col xs={12} xl={6}>
           <StatCard
             title="Average rating"
-            value={summary?.averageRating ?? 0}
+            value={Number(summary?.averageRating ?? 0)}
+            precision={2}
+            suffix="/ 5"
             icon={<StarOutlined />}
+            accent="#f5a524"
+            loading={!summary}
           />
         </Col>
       </Row>
 
-      <Card>
-        <Space wrap style={{ marginBottom: 16 }}>
+      <Card className="products-card">
+        <div className="products-toolbar">
           <Input
             allowClear
-            prefix={<SearchOutlined style={{ opacity: 0.45 }} />}
+            prefix={<SearchOutlined className="products-muted" />}
             placeholder="Search by name or SKU"
             value={search}
             onChange={(event) => resetToFirstPage(setSearch)(event.target.value)}
-            style={{ width: 260 }}
+            className="products-toolbar__search"
             aria-label="Search products"
           />
           <Select
@@ -210,10 +266,15 @@ const Products = () => {
             value={category}
             onChange={resetToFirstPage(setCategory)}
             options={PRODUCT_CATEGORIES.map((item) => ({ value: item, label: item }))}
-            style={{ width: 180 }}
+            className="products-toolbar__select"
             aria-label="Filter by category"
           />
-        </Space>
+          {!error && (
+            <span className="products-toolbar__count vd-num" aria-live="polite">
+              {loading && !data ? 'Loading products' : countLabel}
+            </span>
+          )}
+        </div>
 
         {simulateError && !error && (
           <Alert
@@ -242,22 +303,19 @@ const Products = () => {
             pagination={{
               current: page,
               pageSize,
-              total: data?.total ?? 0,
+              total,
               onChange: setPage,
               showSizeChanger: false,
-              showTotal: (total) => `${total} products`,
+              hideOnSinglePage: true,
             }}
             locale={{
               emptyText: (
                 <EmptyState
+                  icon={<SearchOutlined />}
                   title="No products matched"
                   description="Try a different search term or clear the category filter."
                   actionLabel="Clear filters"
-                  onAction={() => {
-                    setSearch('');
-                    setCategory(null);
-                    setPage(1);
-                  }}
+                  onAction={clearFilters}
                 />
               ),
             }}

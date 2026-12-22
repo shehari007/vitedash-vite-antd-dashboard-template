@@ -4,9 +4,9 @@
 
 | Version | Supported           |
 | ------- | ------------------- |
-| 3.0.x   | Yes                 |
-| 2.2.x   | Security fixes only |
-| < 2.2   | No                  |
+| 4.0.x   | Yes                 |
+| 3.0.x   | Security fixes only |
+| < 3.0   | No                  |
 
 ## Reporting a vulnerability
 

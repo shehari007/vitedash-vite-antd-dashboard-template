@@ -1,0 +1,225 @@
+/* Activity log
+   Page local styles. Colours come from the --vd-* custom properties so light,
+   dark, and the theme customizer all apply. */
+
+.activity-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--vd-border);
+}
+.activity-toolbar__search {
+  flex: 1 1 220px;
+  max-width: 320px;
+}
+.activity-toolbar .ant-select {
+  width: 170px;
+}
+.activity-toolbar__count {
+  margin-inline-start: auto;
+  font-size: 13px;
+  color: var(--vd-text-3);
+  white-space: nowrap;
+}
+
+.activity-group + .activity-group {
+  border-top: 1px solid var(--vd-border);
+}
+.activity-group__title {
+  margin: 0;
+  padding: 14px 20px 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--vd-text-3);
+}
+
+.activity-list {
+  padding: 0 20px 6px;
+}
+.activity-row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 0;
+}
+.activity-row + .activity-row {
+  border-top: 1px solid var(--vd-hairline);
+}
+/* The rail that threads the icons of one day together. */
+.activity-row:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 17px;
+  top: 52px;
+  bottom: -14px;
+  width: 1px;
+  background: var(--vd-border);
+}
+
+.activity-row__icon {
+  position: relative;
+  z-index: 1;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+
+.activity-row__text {
+  flex: 1;
+  min-width: 0;
+}
+.activity-row__summary {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--vd-text-2);
+}
+.activity-row__summary strong {
+  font-weight: 600;
+  color: var(--vd-text);
+}
+.activity-row__detail {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--vd-text-2);
+}
+.activity-row__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--vd-text-3);
+}
+.activity-row__meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.activity-ip {
+  font-family: var(--vd-font-mono);
+  font-size: 12px;
+  padding: 0 6px;
+  border-radius: 5px;
+  background: var(--vd-fill);
+  color: var(--vd-text-2);
+}
+
+.activity-row__side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.activity-row__time {
+  font-size: 12.5px;
+  color: var(--vd-text-3);
+  white-space: nowrap;
+}
+
+.activity-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.activity-skeleton {
+  padding: 16px 20px;
+}
+
+/* --- Side column ---------------------------------------------------------- */
+.activity-filter-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.activity-filter {
+  padding: 8px 10px;
+}
+.activity-filter[aria-pressed='true'] {
+  background: var(--vd-primary-bg);
+}
+.activity-filter__tile {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+.activity-filter__label {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.activity-filter__count {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--vd-text-2);
+  font-variant-numeric: tabular-nums;
+}
+.activity-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--vd-fill);
+  overflow: hidden;
+  display: flex;
+  gap: 2px;
+  margin-bottom: 14px;
+}
+.activity-bar span {
+  height: 100%;
+}
+
+@media (max-width: 575px) {
+  .activity-toolbar {
+    padding: 12px 16px;
+  }
+  .activity-toolbar__search,
+  .activity-toolbar .ant-select {
+    flex: 1 1 100%;
+    max-width: none;
+    width: 100%;
+  }
+  .activity-toolbar__count {
+    margin-inline-start: 0;
+  }
+  .activity-group__title {
+    padding-inline: 16px;
+  }
+  .activity-list {
+    padding: 0 16px 4px;
+  }
+  .activity-row {
+    gap: 12px;
+  }
+  .activity-row__side {
+    display: none;
+  }
+}
+@media (min-width: 576px) {
+  .activity-row__time--inline {
+    display: none !important;
+  }
+}

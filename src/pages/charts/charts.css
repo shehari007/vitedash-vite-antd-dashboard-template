@@ -1,0 +1,86 @@
+/* Charts page. Colours come from the --vd-* properties, so the legends follow
+   light, dark, and the customizer like the charts themselves. */
+
+/* Two stat tiles per row on phones: drop the sparkline and the comparison
+   label, keep the number and the trend pill. */
+@media (max-width: 575px) {
+  .charts-kpis .vd-stat .ant-card-body {
+    padding: 14px !important;
+  }
+  .charts-kpis .vd-stat__top {
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .charts-kpis .vd-stat__icon {
+    width: 26px;
+    height: 26px;
+    font-size: 13px;
+    border-radius: 7px;
+  }
+  .charts-kpis .vd-stat__value .ant-statistic-content {
+    font-size: 21px;
+  }
+  .charts-kpis .vd-stat__spark,
+  .charts-kpis .vd-stat__label {
+    display: none;
+  }
+  .charts-kpis .vd-stat__foot {
+    margin-top: 8px;
+  }
+}
+
+/* Cards that share a row share a height, whatever their chart height. */
+.charts-grid > .ant-col > .ant-card {
+  height: 100%;
+}
+
+.charts-legend {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0 4px 0 0;
+  list-style: none;
+  font-size: 12px;
+  color: var(--vd-text-2);
+}
+.charts-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.charts-legend__swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+.charts-legend__swatch--line {
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+/* The donut legend: two tidy columns with the share on the right. */
+.charts-legend--grid {
+  display: grid;
+  /* Two columns when the card is wide enough, one when it is not. */
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px 20px;
+  padding: 12px 8px 0;
+  font-size: 12.5px;
+}
+.charts-legend__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.charts-legend__value {
+  font-weight: 600;
+  color: var(--vd-text);
+  font-variant-numeric: tabular-nums;
+}

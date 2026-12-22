@@ -13,24 +13,33 @@ import {
   Modal,
   Popconfirm,
   Row,
+  Segmented,
   Select,
   TimePicker,
-  Typography,
+  Tooltip,
 } from 'antd';
-import { ClockCircleOutlined, DeleteOutlined, PlusOutlined } from '@ant-design/icons';
+import {
+  CalendarOutlined,
+  DeleteOutlined,
+  LeftOutlined,
+  PlusOutlined,
+  RightOutlined,
+  ScheduleOutlined,
+} from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import PageHeader from '@/components/PageHeader';
 import EmptyState from '@/components/EmptyState';
 import './calendar.css';
 
-const { Text } = Typography;
-
+/* `tone` picks the shared vd-tone pair for chips and pills, so every event
+   type stays readable in light and dark. `color` is the solid swatch used in
+   the type picker. */
 const EVENT_TYPES = {
-  meeting: { label: 'Meeting', status: 'processing', color: '#1677ff' },
-  deadline: { label: 'Deadline', status: 'error', color: '#ff4d4f' },
-  launch: { label: 'Launch', status: 'success', color: '#52c41a' },
-  personal: { label: 'Personal', status: 'warning', color: '#faad14' },
+  meeting: { label: 'Meeting', tone: 'blue', color: '#3e63dd' },
+  deadline: { label: 'Deadline', tone: 'red', color: '#e5484d' },
+  launch: { label: 'Launch', tone: 'green', color: '#30a46c' },
+  personal: { label: 'Personal', tone: 'amber', color: '#f5a524' },
 };
 
 const DATE = 'YYYY-MM-DD';
@@ -60,6 +69,62 @@ const seedEvents = () =>
 
 const byTime = (a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`);
 
+/** "Today", "Tomorrow", or "Thu, Dec 24" for an agenda day heading. */
+const dayHeading = (date) => {
+  const day = dayjs(date);
+  if (day.isSame(dayjs(), 'day')) return 'Today';
+  if (day.isSame(dayjs().add(1, 'day'), 'day')) return 'Tomorrow';
+  return day.format('ddd, MMM D');
+};
+
+/**
+ * The calendar's own toolbar: today, previous and next, the period title, and
+ * the month or year switch. Replaces antd's default pair of
+ * selects, which read like a form rather than a calendar.
+ */
+const CalendarToolbar = ({ value, type, onChange, onTypeChange }) => {
+  const unit = type === 'year' ? 'year' : 'month';
+  return (
+    <div className="calendar-toolbar">
+      <div className="calendar-toolbar__nav">
+        <Button onClick={() => onChange(dayjs())}>Today</Button>
+        <div className="calendar-toolbar__arrows">
+          <Tooltip title={`Previous ${unit}`}>
+            <Button
+              type="text"
+              icon={<LeftOutlined />}
+              onClick={() => onChange(value.subtract(1, unit))}
+              aria-label={`Previous ${unit}`}
+            />
+          </Tooltip>
+          <Tooltip title={`Next ${unit}`}>
+            <Button
+              type="text"
+              icon={<RightOutlined />}
+              onClick={() => onChange(value.add(1, unit))}
+              aria-label={`Next ${unit}`}
+            />
+          </Tooltip>
+        </div>
+        <h2 className="calendar-toolbar__title" aria-live="polite">
+          {type === 'year' ? value.format('YYYY') : value.format('MMMM YYYY')}
+        </h2>
+      </div>
+      <div className="calendar-toolbar__end">
+        <Segmented
+          value={type}
+          onChange={onTypeChange}
+          options={[
+            { value: 'month', label: 'Month' },
+            { value: 'year', label: 'Year' },
+          ]}
+          aria-label="Calendar view"
+        />
+      </div>
+    </div>
+  );
+};
+
 const Calendar = () => {
   const { t } = useTranslation();
   const { message } = App.useApp();
@@ -84,23 +149,34 @@ const Calendar = () => {
     .sort(byTime);
 
   const cellRender = (value, info) => {
+    if (info.type === 'month') {
+      // Year view: how busy each month is.
+      const key = value.format('YYYY-MM');
+      const count = events.filter((event) => event.date.startsWith(key)).length;
+      if (!count) return null;
+      return (
+        <span className="calendar-month-count vd-tone--blue">
+          {count} event{count > 1 ? 's' : ''}
+        </span>
+      );
+    }
     if (info.type !== 'date') return info.originNode;
     const items = byDate[value.format(DATE)];
     if (!items) return null;
     return (
       <ul className="vd-plain-list calendar-cell">
         {items.slice(0, 2).map((item) => (
-          <li key={item.id}>
-            <Badge status={EVENT_TYPES[item.type].status} text={item.title} />
+          <li
+            key={item.id}
+            className={`calendar-chip vd-tone--${EVENT_TYPES[item.type].tone}`}
+            title={`${item.time} ${item.title}`}
+          >
+            <span className={`calendar-chip__dot calendar-bar--${item.type}`} aria-hidden="true" />
+            <span className="calendar-chip__time">{item.time}</span>
+            <span className="calendar-chip__title">{item.title}</span>
           </li>
         ))}
-        {items.length > 2 && (
-          <li>
-            <Text type="secondary" style={{ fontSize: 12 }}>
-              +{items.length - 2} more
-            </Text>
-          </li>
-        )}
+        {items.length > 2 && <li className="calendar-cell__more">+{items.length - 2} more</li>}
       </ul>
     );
   };
@@ -122,17 +198,15 @@ const Calendar = () => {
     message.success('Event added');
   };
 
-  const renderEvent = (event, showDate = false) => (
+  const renderEvent = (event) => (
     <li key={event.id} className="calendar-event">
-      <span className="calendar-event__bar" style={{ background: EVENT_TYPES[event.type].color }} />
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <Text strong style={{ display: 'block' }}>
-          {event.title}
-        </Text>
-        <Text type="secondary" style={{ fontSize: 12 }}>
-          <ClockCircleOutlined /> {showDate ? `${dayjs(event.date).format('ddd, MMM D')} at ` : ''}
-          {event.time} · {EVENT_TYPES[event.type].label}
-        </Text>
+      <span className="calendar-event__time">{event.time}</span>
+      <span className={`calendar-event__bar calendar-bar--${event.type}`} aria-hidden="true" />
+      <div className="calendar-event__main">
+        <span className="calendar-event__title">{event.title}</span>
+        <span className={`calendar-pill vd-tone--${EVENT_TYPES[event.type].tone}`}>
+          {EVENT_TYPES[event.type].label}
+        </span>
       </div>
       <Popconfirm
         title="Delete this event?"
@@ -143,12 +217,21 @@ const Calendar = () => {
         <Button
           type="text"
           size="small"
+          className="calendar-event__delete"
           icon={<DeleteOutlined />}
           aria-label={`Delete ${event.title}`}
         />
       </Popconfirm>
     </li>
   );
+
+  // The next two weeks, grouped under one heading per day.
+  const upcomingDays = upcoming.reduce((days, event) => {
+    const last = days[days.length - 1];
+    if (last?.date === event.date) last.events.push(event);
+    else days.push({ date: event.date, events: [event] });
+    return days;
+  }, []);
 
   return (
     <>
@@ -164,44 +247,90 @@ const Calendar = () => {
 
       <Row gutter={[16, 16]} align="stretch">
         <Col xs={24} xl={16}>
-          <Card style={{ height: '100%' }}>
+          <Card className="calendar-board">
             <AntCalendar
               value={selected}
               cellRender={cellRender}
+              headerRender={(props) => <CalendarToolbar {...props} />}
               // The selected day also becomes the default date for a new event.
               onSelect={(date) => setSelected(date)}
             />
+            <ul className="vd-plain-list calendar-legend" aria-label="Event types">
+              {Object.entries(EVENT_TYPES).map(([key, meta]) => (
+                <li key={key}>
+                  <span className={`calendar-legend__swatch calendar-bar--${key}`} />
+                  {meta.label}
+                </li>
+              ))}
+            </ul>
           </Card>
         </Col>
         <Col xs={24} xl={8}>
-          <Flex vertical gap={16} style={{ height: '100%' }}>
-            <Card
-              title={selected.isSame(dayjs(), 'day') ? 'Today' : selected.format('dddd, MMM D')}
-              extra={
-                <Button size="small" icon={<PlusOutlined />} onClick={() => setModalOpen(true)}>
-                  Add
-                </Button>
-              }
-            >
-              {dayEvents.length === 0 ? (
-                <EmptyState
-                  title="Nothing scheduled"
-                  description="Enjoy the quiet, or add an event."
-                />
-              ) : (
-                <ul className="vd-plain-list">{dayEvents.map((event) => renderEvent(event))}</ul>
-              )}
-            </Card>
-            <Card title="Next two weeks" style={{ flex: 1 }}>
-              {upcoming.length === 0 ? (
-                <EmptyState title="All clear" description="No events in the next 14 days." />
-              ) : (
-                <ul className="vd-plain-list">
-                  {upcoming.map((event) => renderEvent(event, true))}
-                </ul>
-              )}
-            </Card>
-          </Flex>
+          <Row gutter={[16, 16]}>
+            <Col xs={24} md={12} xl={24}>
+              <Card
+                title={
+                  <span className="calendar-card-title">
+                    <span className="calendar-date-tile" aria-hidden="true">
+                      <span>{selected.format('MMM')}</span>
+                      <strong>{selected.format('D')}</strong>
+                    </span>
+                    <span>
+                      {selected.isSame(dayjs(), 'day') ? 'Today' : selected.format('dddd')}
+                      <span className="calendar-card-title__sub">
+                        {dayEvents.length === 0
+                          ? 'No events'
+                          : `${dayEvents.length} event${dayEvents.length > 1 ? 's' : ''}`}
+                      </span>
+                    </span>
+                  </span>
+                }
+                extra={
+                  <Button size="small" icon={<PlusOutlined />} onClick={() => setModalOpen(true)}>
+                    Add
+                  </Button>
+                }
+              >
+                {dayEvents.length === 0 ? (
+                  <EmptyState
+                    image={
+                      <span className="calendar-empty-icon vd-tone--gray">
+                        <CalendarOutlined />
+                      </span>
+                    }
+                    title="Nothing scheduled"
+                    description="Enjoy the quiet, or add an event."
+                  />
+                ) : (
+                  <ul className="vd-plain-list">{dayEvents.map(renderEvent)}</ul>
+                )}
+              </Card>
+            </Col>
+            <Col xs={24} md={12} xl={24}>
+              <Card
+                title={
+                  <span className="calendar-card-title">
+                    <ScheduleOutlined className="calendar-card-title__icon" />
+                    Next two weeks
+                  </span>
+                }
+                extra={<span className="calendar-count">{upcoming.length}</span>}
+              >
+                {upcomingDays.length === 0 ? (
+                  <EmptyState title="All clear" description="No events in the next 14 days." />
+                ) : (
+                  <div className="calendar-agenda">
+                    {upcomingDays.map((day) => (
+                      <section key={day.date} className="calendar-agenda__day">
+                        <h3 className="calendar-agenda__heading">{dayHeading(day.date)}</h3>
+                        <ul className="vd-plain-list">{day.events.map(renderEvent)}</ul>
+                      </section>
+                    ))}
+                  </div>
+                )}
+              </Card>
+            </Col>
+          </Row>
         </Col>
       </Row>
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, Input, Popover, Tooltip, Upload } from 'antd';
 import {
+  CheckOutlined,
   CloseOutlined,
   EditOutlined,
   PaperClipOutlined,
@@ -102,68 +103,79 @@ const ChatComposer = ({
         </div>
       )}
 
-      <div className="chat-composer__row">
-        <Upload
-          showUploadList={false}
-          beforeUpload={(file) => {
-            onAttach(file);
-            // Returning false keeps antd from POSTing the file anywhere.
-            return false;
-          }}
-        >
-          <Tooltip title="Attach a file">
-            <Button type="text" icon={<PaperClipOutlined />} aria-label="Attach a file" />
-          </Tooltip>
-        </Upload>
-
-        <Popover
-          open={emojiOpen}
-          onOpenChange={setEmojiOpen}
-          trigger="click"
-          placement="topLeft"
-          content={
-            <div className="chat-emoji-grid">
-              {EMOJI_SET.map((emoji) => (
-                <button
-                  key={emoji}
-                  type="button"
-                  className="chat-emoji-btn"
-                  onClick={() => insertEmoji(emoji)}
-                  aria-label={`Insert ${emoji}`}
-                >
-                  {emoji}
-                </button>
-              ))}
-            </div>
-          }
-        >
-          <Tooltip title="Emoji">
-            <Button type="text" icon={<SmileOutlined />} aria-label="Insert emoji" />
-          </Tooltip>
-        </Popover>
-
+      <div className="chat-composer__box">
         <Input.TextArea
           ref={inputRef}
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={onKeyDown}
           placeholder={placeholder}
-          autoSize={{ minRows: 1, maxRows: 5 }}
-          variant="filled"
+          autoSize={{ minRows: 1, maxRows: 6 }}
+          variant="borderless"
           aria-label="Message"
-          style={{ flex: 1 }}
         />
 
-        <Tooltip title={editing ? 'Save edit' : 'Send'}>
+        <div className="chat-composer__bar">
+          <Upload
+            showUploadList={false}
+            beforeUpload={(file) => {
+              onAttach(file);
+              // Returning false keeps antd from POSTing the file anywhere.
+              return false;
+            }}
+          >
+            <Tooltip title="Attach a file">
+              <Button
+                type="text"
+                size="small"
+                icon={<PaperClipOutlined />}
+                aria-label="Attach a file"
+              />
+            </Tooltip>
+          </Upload>
+
+          <Popover
+            open={emojiOpen}
+            onOpenChange={setEmojiOpen}
+            trigger="click"
+            placement="topLeft"
+            content={
+              <div className="chat-emoji-grid">
+                {EMOJI_SET.map((emoji) => (
+                  <button
+                    key={emoji}
+                    type="button"
+                    className="chat-emoji-btn"
+                    onClick={() => insertEmoji(emoji)}
+                    aria-label={`Insert ${emoji}`}
+                  >
+                    {emoji}
+                  </button>
+                ))}
+              </div>
+            }
+          >
+            <Tooltip title="Emoji">
+              <Button type="text" size="small" icon={<SmileOutlined />} aria-label="Insert emoji" />
+            </Tooltip>
+          </Popover>
+
+          <span className="chat-composer__spacer" />
+          <span className="chat-composer__hint" aria-hidden="true">
+            <b>Enter</b> to send, <b>Shift + Enter</b> for a new line
+          </span>
+
           <Button
             type="primary"
-            shape="circle"
-            icon={editing ? <EditOutlined /> : <SendOutlined />}
+            size="small"
+            icon={editing ? <CheckOutlined /> : <SendOutlined />}
             onClick={submit}
             disabled={!draft.trim()}
             aria-label={editing ? 'Save edit' : 'Send message'}
-          />
-        </Tooltip>
+          >
+            {editing ? 'Save' : 'Send'}
+          </Button>
+        </div>
       </div>
     </div>
   );

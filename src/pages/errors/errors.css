@@ -1,0 +1,173 @@
+/* Error pages inside the dashboard shell (400, 403, 404, 500).
+   Same visual language as the standalone 404 (an outlined status code),
+   sized to sit in the content panel as one card. Colours come
+   from the --vd-* custom properties and the vd-tone classes. */
+
+.errpage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: max(520px, calc(100dvh - 200px));
+  padding: 56px 24px;
+  border: 1px solid var(--vd-border);
+  border-radius: calc(var(--vd-radius, 8px) + 4px);
+  background: var(--vd-bg);
+  box-shadow: var(--vd-card-shadow);
+  text-align: center;
+}
+
+.errpage__body {
+  width: 100%;
+  max-width: 540px;
+}
+
+.errpage__code {
+  margin: 0 0 6px;
+  font-size: clamp(88px, 11vw, 148px);
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(13, 19, 33, 0.22);
+  user-select: none;
+}
+:root[data-theme='dark'] .errpage__code {
+  -webkit-text-stroke-color: rgba(255, 255, 255, 0.22);
+}
+
+.errpage__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1;
+}
+.errpage__pill .anticon {
+  font-size: 13px;
+}
+
+.errpage__title {
+  margin: 14px 0 10px;
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 660;
+  letter-spacing: -0.03em;
+  color: var(--vd-text);
+}
+
+.errpage__text {
+  margin: 0 auto 26px;
+  max-width: 460px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--vd-text-2);
+}
+
+.errpage__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+[dir='rtl'] .errpage__back {
+  transform: scaleX(-1);
+}
+
+.errpage__tips {
+  max-width: 400px;
+  margin: 32px auto 0;
+  padding: 14px 18px 16px;
+  border: 1px solid var(--vd-border);
+  border-radius: 12px;
+  background: var(--vd-bg);
+  text-align: start;
+}
+.errpage__tips-title {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--vd-text-3);
+}
+.errpage__tips li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 3px 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--vd-text-2);
+}
+.errpage__tips .anticon {
+  flex-shrink: 0;
+  font-size: 11px;
+  color: var(--vd-success);
+}
+
+.errpage__foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 24px;
+  font-size: 12.5px;
+  color: var(--vd-text-3);
+}
+.errpage__path {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  border: 1px solid var(--vd-border);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--vd-bg);
+}
+.errpage__path-code {
+  padding: 2px 7px;
+  font-weight: 600;
+  color: var(--vd-text-2);
+  background: var(--vd-fill-hover);
+  border-inline-end: 1px solid var(--vd-border);
+}
+.errpage__path code {
+  padding: 2px 8px;
+  font-family: var(--vd-font-mono);
+  font-size: 12px;
+  color: var(--vd-text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.errpage__help {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--vd-text-2);
+}
+.errpage__help:hover {
+  color: var(--vd-primary);
+}
+
+@media (max-width: 575px) {
+  .errpage {
+    min-height: 0;
+    padding: 40px 16px 32px;
+  }
+  .errpage__title {
+    font-size: 22px;
+  }
+  .errpage__text {
+    font-size: 14px;
+  }
+  .errpage__actions .ant-btn {
+    flex: 1 1 100%;
+  }
+}

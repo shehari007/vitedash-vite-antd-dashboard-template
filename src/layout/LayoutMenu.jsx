@@ -18,7 +18,7 @@ const LayoutMenu = ({ selectedKey, activeRootKey, openKeys, onOpenChange, onItem
 
   return (
     <Menu
-      theme="dark"
+      theme="light"
       mode="inline"
       items={items}
       className="app-nav"

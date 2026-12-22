@@ -34,6 +34,26 @@ body {
   padding: 0;
   min-height: 100dvh;
   width: 100%;
+  background: var(--vd-canvas, #f0f2f5);
+}
+
+::selection {
+  background: var(--rail-selected-bg);
+}
+
+h1,
+h2,
+h3,
+h4,
+.ant-typography h1,
+.ant-typography h2,
+.ant-typography h3,
+.ant-typography h4,
+h1.ant-typography,
+h2.ant-typography,
+h3.ant-typography,
+h4.ant-typography {
+  letter-spacing: -0.02em;
 }
 
 #root {
@@ -41,36 +61,135 @@ body {
 }
 
 /* ===========================================================================
+   SURFACES
+   The shell is three layers: the canvas the rail sits on, the rounded panel
+   inset into it, and the cards on the panel. The values mirror SURFACES in
+   theme-mode-context.js; data-theme on <html> is set by ThemeModeContext.
+   =========================================================================== */
+:root,
+:root[data-theme='light'] {
+  --vd-canvas: #f0f2f5;
+  --vd-panel: #f8f9fb;
+  --vd-panel-glass: rgba(248, 249, 251, 0.82);
+  --vd-hairline: rgba(13, 19, 33, 0.08);
+  --vd-card-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.04), 0 1px 3px 0 rgba(16, 24, 40, 0.03);
+  --vd-card-shadow-hover: 0 8px 24px -10px rgba(16, 24, 40, 0.16);
+  --nav-text: rgba(13, 19, 33, 0.68);
+  --nav-text-strong: #0d1321;
+  --nav-muted: rgba(13, 19, 33, 0.42);
+  --nav-hover: rgba(13, 19, 33, 0.045);
+  --nav-selected: #ffffff;
+  --nav-selected-ring: 0 0 0 1px rgba(13, 19, 33, 0.06), 0 1px 2px rgba(16, 24, 40, 0.06);
+  --nav-line: rgba(13, 19, 33, 0.08);
+  --nav-scroll: rgba(13, 19, 33, 0.14);
+  --scroll-thumb: rgba(13, 19, 33, 0.18);
+  --scroll-thumb-hover: rgba(13, 19, 33, 0.3);
+  --tone-blue-bg: #eaf0ff;
+  --tone-blue: #2f55d4;
+  --tone-green-bg: #e6f6ee;
+  --tone-green: #12804f;
+  --tone-amber-bg: #fdf3e1;
+  --tone-amber: #a9600a;
+  --tone-red-bg: #fdecec;
+  --tone-red: #c4322f;
+  --tone-violet-bg: #f0ebfd;
+  --tone-violet: #6b45c9;
+  --tone-cyan-bg: #e4f5f6;
+  --tone-cyan: #0d7c83;
+  --tone-pink-bg: #fcebf4;
+  --tone-pink: #b3286f;
+  --tone-gray-bg: rgba(13, 19, 33, 0.05);
+  --tone-gray: rgba(13, 19, 33, 0.64);
+}
+
+:root[data-theme='dark'] {
+  --vd-canvas: #08090c;
+  --vd-panel: #0f1115;
+  --vd-panel-glass: rgba(15, 17, 21, 0.8);
+  --vd-hairline: rgba(255, 255, 255, 0.07);
+  --vd-card-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+  --vd-card-shadow-hover: 0 10px 28px -12px rgba(0, 0, 0, 0.8);
+  --nav-text: rgba(236, 238, 243, 0.66);
+  --nav-text-strong: #ffffff;
+  --nav-muted: rgba(236, 238, 243, 0.4);
+  --nav-hover: rgba(255, 255, 255, 0.05);
+  --nav-selected: rgba(255, 255, 255, 0.075);
+  --nav-selected-ring: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --nav-line: rgba(255, 255, 255, 0.07);
+  --nav-scroll: rgba(255, 255, 255, 0.14);
+  --scroll-thumb: rgba(255, 255, 255, 0.16);
+  --scroll-thumb-hover: rgba(255, 255, 255, 0.28);
+  --tone-blue-bg: rgba(91, 132, 255, 0.16);
+  --tone-blue: #93b0ff;
+  --tone-green-bg: rgba(52, 199, 123, 0.14);
+  --tone-green: #6fdca3;
+  --tone-amber-bg: rgba(245, 166, 35, 0.15);
+  --tone-amber: #f5c26b;
+  --tone-red-bg: rgba(240, 82, 82, 0.15);
+  --tone-red: #ff9a97;
+  --tone-violet-bg: rgba(150, 120, 255, 0.16);
+  --tone-violet: #c1aefc;
+  --tone-cyan-bg: rgba(34, 190, 200, 0.14);
+  --tone-cyan: #7fdde3;
+  --tone-pink-bg: rgba(236, 72, 153, 0.15);
+  --tone-pink: #f7a1cc;
+  --tone-gray-bg: rgba(255, 255, 255, 0.07);
+  --tone-gray: rgba(236, 238, 243, 0.7);
+}
+
+/* Soft tinted chips: an icon tile, a status pill. One class per tone, so a
+   page names the meaning ("green") and the theme picks a readable pair. */
+.vd-tone--blue {
+  background: var(--tone-blue-bg);
+  color: var(--tone-blue);
+}
+.vd-tone--green {
+  background: var(--tone-green-bg);
+  color: var(--tone-green);
+}
+.vd-tone--amber {
+  background: var(--tone-amber-bg);
+  color: var(--tone-amber);
+}
+.vd-tone--red {
+  background: var(--tone-red-bg);
+  color: var(--tone-red);
+}
+.vd-tone--violet {
+  background: var(--tone-violet-bg);
+  color: var(--tone-violet);
+}
+.vd-tone--cyan {
+  background: var(--tone-cyan-bg);
+  color: var(--tone-cyan);
+}
+.vd-tone--pink {
+  background: var(--tone-pink-bg);
+  color: var(--tone-pink);
+}
+.vd-tone--gray {
+  background: var(--tone-gray-bg);
+  color: var(--tone-gray);
+}
+
+/* ===========================================================================
    SIDEBAR
    Everything hangs off --rail-axis: the x-coordinate of every icon centre,
-   identical whether the rail is 248px or 80px wide. Collapsing is clipping,
+   identical whether the rail is 256px or 80px wide. Collapsing is clipping,
    not re-layout.
    =========================================================================== */
-
-/* On :root because .app-flyout is portaled into document.body. Not
-   theme dependent: the rail is dark in both app themes. */
 :root {
   --rail-axis: 40px;
   --rail-inset: 24px; /* left inset for 32px chrome: 24 + 32/2 = 40 */
-  --rail-bg: #101b34;
-  --rail-bg-elevated: #1b2a49;
-  --rail-line: rgba(255, 255, 255, 0.07);
-  --rail-line-strong: rgba(255, 255, 255, 0.1);
-  /* Both are rewritten by ThemeModeContext whenever the primary colour changes
-     in the customizer, so the rail follows the rest of the app. */
-  --rail-accent: #1677ff;
-  --rail-selected-bg: rgba(22, 119, 255, 0.16);
-  --rail-focus: #8cc2ff;
+  /* Rewritten by ThemeModeContext whenever the primary colour changes. */
+  --rail-accent: #3e63dd;
+  --rail-selected-bg: rgba(62, 99, 221, 0.12);
   --rail-ease: cubic-bezier(0.2, 0, 0, 1);
   --rail-dur: 0.2s;
 }
 
-/* The inner Layout owns overflow:auto, so the body never scrolls and the
-   mobile URL bar never retracts, and 100vh would leave the footer permanently
-   under browser chrome. */
-.app-shell {
-  height: 100vh;
-  height: 100dvh;
+.app-root {
+  background: var(--vd-canvas);
 }
 
 .app-sider {
@@ -79,8 +198,9 @@ body {
   inset-inline-start: 0;
   z-index: 100;
   overflow: hidden;
-  box-shadow: 4px 0 24px -16px rgba(0, 0, 0, 0.45);
-  --rail-w: 248px;
+  height: 100vh;
+  height: 100dvh;
+  --rail-w: 256px;
 }
 
 .ant-layout-sider-collapsed.app-sider {
@@ -93,13 +213,17 @@ body {
   height: 100%;
 }
 
-/* Tablet overlay: above the header (99), below the rail (100). */
+/* Tablet overlay: above the panel, below the rail (100). The expanded rail
+   gets a shadow only here, where it genuinely floats over content. */
 .app-sider__scrim {
   position: fixed;
   inset: 0;
   z-index: 99;
-  background: rgba(0, 0, 0, 0.45);
+  background: rgba(8, 9, 12, 0.4);
   animation: app-scrim-in 0.2s var(--rail-ease);
+}
+.app-sider:not(.ant-layout-sider-collapsed):has(+ .app-sider__scrim) {
+  box-shadow: 12px 0 32px -12px rgba(0, 0, 0, 0.3);
 }
 
 @keyframes app-scrim-in {
@@ -113,13 +237,22 @@ body {
 
 /* --- Brand block. Padding and justification never change between states, so
    the mark is immobile; only the wordmark fades. --------------------------- */
+.app-sider__brand-row {
+  display: flex;
+  align-items: center;
+  height: 64px;
+  flex-shrink: 0;
+  padding-inline-end: 12px;
+}
+
 .app-sider__brand {
   display: flex;
   align-items: center;
-  gap: 12px;
-  height: 64px;
-  flex-shrink: 0;
-  padding-inline: var(--rail-inset) 16px;
+  gap: 10px;
+  height: 100%;
+  flex: 1;
+  min-width: 0;
+  padding-inline: var(--rail-inset) 8px;
   overflow: hidden;
   text-decoration: none;
 }
@@ -135,34 +268,38 @@ body {
 
 .app-sider__mark img {
   display: block;
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   object-fit: contain;
 }
 
 .app-sider__wordmark {
   font-size: 17px;
   line-height: 1;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   white-space: nowrap;
   transition: opacity 0.16s var(--rail-ease);
 }
 
 .app-sider__wordmark b {
   font-weight: 700;
-  color: #fff;
+  color: var(--nav-text-strong);
 }
 .app-sider__wordmark i {
   font-style: normal;
-  font-weight: 400;
-  color: rgba(255, 255, 255, 0.7);
+  font-weight: 450;
+  color: var(--nav-muted);
 }
 .ant-layout-sider-collapsed .app-sider__wordmark {
   opacity: 0;
 }
 
+.app-sider__close {
+  color: var(--nav-text);
+}
+
 .app-sider__brand:focus-visible {
-  outline: 2px solid var(--rail-focus);
+  outline: 2px solid var(--rail-accent);
   outline-offset: -3px;
   border-radius: 10px;
 }
@@ -174,16 +311,23 @@ body {
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;
-  padding-block: 8px 12px;
+  padding-block: 0 12px;
+  /* The rail fades out under the brand and footer instead of cutting hard. */
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 10px,
+    #000 calc(100% - 14px),
+    transparent
+  );
 }
 
 /* Pin the <ul> to the rail width. antd derives the collapsed icon centre from
-   the ul's OWN width, calc(50% - iconSize/2 - itemMarginInline), so letting a
-   scrollbar shrink it from 80px to 74px would drag every icon 3px off-axis the
-   moment the nav overflowed. Pinned, the scrollbar overlays the right gutter
-   instead, which is pure margin: the pill only ever spans x=8..72. */
+   the ul's OWN width, so letting a scrollbar shrink it would drag every icon
+   off-axis the moment the nav overflowed. Pinned, the scrollbar overlays the
+   right gutter instead, which is pure margin. */
 .app-sider__scroll > .app-nav {
-  width: var(--rail-w, 248px);
+  width: var(--rail-w, 256px);
 }
 
 .app-sider__scroll::-webkit-scrollbar {
@@ -193,50 +337,61 @@ body {
   background: transparent;
 }
 .app-sider__scroll::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.18);
+  background: transparent;
   border-radius: 3px;
 }
-.app-sider__scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.3);
+.app-sider__scroll:hover::-webkit-scrollbar-thumb {
+  background: var(--nav-scroll);
 }
 .app-sider__scroll {
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+  scrollbar-color: transparent transparent;
+}
+.app-sider__scroll:hover {
+  scrollbar-color: var(--nav-scroll) transparent;
 }
 
 /* --- Menu chrome --------------------------------------------------------- */
 .app-nav.ant-menu {
   background: transparent;
-  border-inline-end: 0;
+  border-inline-end: 0 !important;
 }
 
 .app-nav .ant-menu-title-content {
-  font-size: 13px;
-}
-.app-nav .ant-menu-submenu-title {
+  font-size: 13.5px;
   font-weight: 500;
 }
 .app-nav .ant-menu-sub .ant-menu-title-content {
-  font-weight: 400;
+  font-weight: 450;
+}
+.app-nav .ant-menu-item-selected .ant-menu-title-content {
+  font-weight: 600;
 }
 
-/* --- Section labels. Left edge 32px == the group icons' left edge, so they
-   head the icon column rather than introducing another axis. ---------------- */
+/* The lifted row: card colour plus a hairline ring, like a selected tab. */
+.app-nav .ant-menu-item-selected,
+.app-flyout .ant-menu-item-selected {
+  box-shadow: var(--nav-selected-ring);
+}
+
+/* --- Section labels. Left edge 32px == the icons' left edge, so they head
+   the icon column rather than introducing another axis. ------------------- */
 .app-nav .ant-menu-item-group-title {
   height: 16px;
   line-height: 16px;
   padding: 0 16px 0 32px;
-  margin: 12px 0 4px;
+  margin: 18px 0 6px;
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
   white-space: nowrap;
   overflow: hidden;
+  color: var(--nav-muted);
 }
 
 .app-nav > .ant-menu-item-group:first-of-type > .ant-menu-item-group-title {
-  margin-top: 4px;
+  margin-top: 6px;
 }
 
 /* antd does NOT hide group titles when collapsed, it only clips them, so the
@@ -245,10 +400,10 @@ body {
   height: 1px;
   line-height: 0;
   padding: 0;
-  margin: 12px 20px 11px;
+  margin: 14px 24px 13px;
   text-indent: -999px;
   overflow: hidden;
-  background: var(--rail-line-strong);
+  background: var(--nav-line);
 }
 
 .app-nav.ant-menu-inline-collapsed
@@ -257,78 +412,44 @@ body {
   display: none; /* no rule immediately under the brand block */
 }
 
-/* --- Icons. Colour arrives as a custom property set per group in JSX, so
-   hover and selected states can act on it. An inline `color` could not be
-   overridden, which is why the selected glyph used to stay pastel. ---------- */
+/* --- Icons. Neutral at rest, the accent only where the page is. ---------- */
 .app-nav .ant-menu-item-icon,
-.app-nav .anticon,
-.app-flyout .ant-menu-item-icon,
-.app-flyout .anticon {
-  color: var(--nav-accent, currentColor);
-  transition:
-    filter 0.15s ease,
-    color 0.18s ease;
+.app-nav .ant-menu-item > .anticon,
+.app-nav .ant-menu-submenu-title > .anticon,
+.app-flyout .ant-menu-item-icon {
+  color: var(--nav-muted);
+  transition: color 0.18s ease;
 }
-
-.app-nav .ant-menu-submenu-title:hover .anticon,
-.app-nav .ant-menu-item:hover .anticon {
-  filter: brightness(1.15);
+.app-nav .ant-menu-item:hover .ant-menu-item-icon,
+.app-nav .ant-menu-submenu-title:hover .ant-menu-item-icon {
+  color: var(--nav-text-strong);
 }
-
-/* --- Active indicator: 3px bar + tinted pill.
-   A ::before, not the activeBarWidth token: any non-zero activeBarWidth flips
-   antd's internal itemWidth to calc(100% + 1px), the item outgrows the rail and
-   the collapsed centring breaks. antd already sets position:relative on these. */
-.app-nav .ant-menu-item::before,
-.app-nav .ant-menu-submenu > .ant-menu-submenu-title::before,
-.app-flyout .ant-menu-item::before {
-  content: '';
-  position: absolute;
-  inset-inline-start: 0;
-  top: 50%;
-  width: 3px;
-  height: 0;
-  transform: translateY(-50%);
-  border-radius: 0 3px 3px 0;
-  background: var(--rail-accent);
-  transition: height 0.18s var(--rail-ease);
-  pointer-events: none;
-}
-
-.app-nav .ant-menu-item-selected::before,
-.app-flyout .ant-menu-item-selected::before {
-  height: 20px;
+.app-nav .ant-menu-item-selected .ant-menu-item-icon,
+.app-flyout .ant-menu-item-selected .ant-menu-item-icon,
+.app-nav .app-nav__group--active > .ant-menu-submenu-title .ant-menu-item-icon,
+.app-nav .ant-menu-submenu-selected > .ant-menu-submenu-title .ant-menu-item-icon {
+  color: var(--rail-accent);
 }
 
 /* Expanded, the pill belongs to the leaf; the group is signalled on its title. */
 .app-nav:not(.ant-menu-inline-collapsed) .app-nav__group--active > .ant-menu-submenu-title,
 .app-nav:not(.ant-menu-inline-collapsed) .ant-menu-submenu-selected > .ant-menu-submenu-title {
-  font-weight: 600;
-  color: #fff;
+  color: var(--nav-text-strong);
 }
 
 /* Collapsed, the leaf is invisible, so the group takes the pill and the bar.
-   antd ships nothing for .ant-menu-submenu-selected here beyond a text colour,
-   so without this a collapsed rail on an active route shows only a white icon.
-
    The --active class is derived in navConfig rather than relying on antd's
    own ant-menu-submenu-selected: collapsed, a group's children are portaled
-   into a flyout, so nothing in the rail's subtree can see the selected leaf.
-   Both selectors are listed so the state also holds if antd's class is present. */
+   into a flyout, so nothing in the rail's subtree can see the selected leaf. */
 .app-nav.ant-menu-inline-collapsed .app-nav__group--active > .ant-menu-submenu-title,
 .app-nav.ant-menu-inline-collapsed .ant-menu-submenu-selected > .ant-menu-submenu-title {
-  background: var(--rail-selected-bg);
-  color: #fff;
+  background: var(--nav-selected);
+  box-shadow: var(--nav-selected-ring);
+  color: var(--nav-text-strong);
 }
 
-.app-nav.ant-menu-inline-collapsed .app-nav__group--active > .ant-menu-submenu-title::before,
-.app-nav.ant-menu-inline-collapsed .ant-menu-submenu-selected > .ant-menu-submenu-title::before {
-  height: 20px;
-}
-
-/* --- Tree rail for open groups, sitting on the axis: it lines up with the
-   parent icon's centre. Replaces the old darkSubMenuItemBg panel, which
-   measured 1.05:1 against the rail and was effectively invisible. ----------- */
+/* --- Tree line for open groups, sitting on the axis: it lines up with the
+   parent icon's centre. ---------------------------------------------------- */
 .app-nav .ant-menu-sub.ant-menu-inline {
   position: relative;
   background: transparent;
@@ -337,54 +458,90 @@ body {
 .app-nav .ant-menu-sub.ant-menu-inline::before {
   content: '';
   position: absolute;
-  inset-block: 2px;
+  inset-block: 4px;
   inset-inline-start: var(--rail-axis);
   width: 1px;
-  background: var(--rail-line-strong);
+  background: var(--nav-line);
   pointer-events: none;
 }
 
-.app-nav .ant-menu-sub.ant-menu-inline .ant-menu-item {
-  color: rgba(255, 255, 255, 0.66);
-}
-.app-nav .ant-menu-sub.ant-menu-inline .ant-menu-item:hover,
-.app-nav .ant-menu-sub.ant-menu-inline .ant-menu-item-selected {
-  color: #fff;
-}
-
-/* --- External-link marker. antd's `extra` slot is flush-right via
-   margin-inline-start:auto, so it sits outside the label's ellipsis box. ---- */
+/* --- Row trailing slot: counts and the external link marker. antd's `extra`
+   slot is flush end via margin-inline-start:auto, so it sits outside the
+   label's ellipsis box. ---------------------------------------------------- */
 .app-nav .ant-menu-item-extra {
-  opacity: 0.6;
+  display: inline-flex;
+  align-items: center;
 }
-.app-nav .ant-menu-item:hover .ant-menu-item-extra {
+.app-nav__ext {
+  font-size: 11px;
+  opacity: 0.55;
+}
+.app-nav .ant-menu-item:hover .app-nav__ext {
   opacity: 1;
 }
 
+.app-nav__badge {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--nav-text);
+  background: var(--nav-hover);
+  box-shadow: inset 0 0 0 1px var(--nav-line);
+}
+.app-nav .ant-menu-item-selected .app-nav__badge {
+  color: #fff;
+  background: var(--rail-accent);
+  box-shadow: none;
+}
+
+/* Collapsed, the count would be clipped: it becomes a dot on the icon. */
+.app-nav.ant-menu-inline-collapsed .app-nav__has-badge::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  inset-inline-start: calc(50% + 4px);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--vd-error, #e5484d);
+  box-shadow: 0 0 0 2px var(--vd-canvas);
+  pointer-events: none;
+}
+.app-nav.ant-menu-inline-collapsed .app-nav__ext {
+  display: none;
+}
+
 /* --- Collapsed flyout. popupRender inserts a wrapper div, which defeats
-   antd's `.ant-menu-submenu-popup > .ant-menu` background (a direct-child
-   selector), so the panel paints its own surface. darkPopupBg is still set for
-   the unwrapped case. ------------------------------------------------------ */
+   antd's `.ant-menu-submenu-popup > .ant-menu` background, so the panel
+   paints its own surface. ------------------------------------------------- */
 .app-flyout .app-flyout__panel {
-  background: var(--rail-bg-elevated);
-  border: 1px solid var(--rail-line-strong);
-  border-radius: 10px;
+  background: var(--vd-bg-elevated);
+  border: 1px solid var(--vd-border);
+  border-radius: 12px;
   padding: 6px;
   min-width: 216px;
   max-width: 320px;
-  box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.55);
+  box-shadow: var(--vd-shadow-pop);
 }
 
 .app-flyout .app-flyout__title {
   font-size: 11px;
   font-weight: 600;
   line-height: 16px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.48);
+  color: var(--vd-text-3);
   padding: 6px 10px 8px;
   margin-bottom: 4px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid var(--vd-border);
 }
 
 .app-flyout .ant-menu.ant-menu-sub {
@@ -398,40 +555,57 @@ body {
 .app-flyout .ant-menu-item {
   font-size: 13px;
 }
+.app-flyout .ant-menu-item-selected {
+  background: var(--vd-primary-bg);
+  color: var(--vd-primary);
+  box-shadow: none;
+}
 
-/* --- Footer. Fixed 64px in both states, matching the brand block, so nothing
-   snaps mid-collapse. Avatar centre lands on the axis either way. ----------- */
+/* --- Footer. Same height in both states, matching the brand block, so
+   nothing snaps mid-collapse. Avatar centre lands on the axis either way. */
 .app-sider__footer {
   flex-shrink: 0;
-  height: 64px;
+  height: 68px;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding-inline: var(--rail-inset) 16px;
-  border-top: 1px solid var(--rail-line);
+  padding-inline: 12px;
+  border-top: 1px solid var(--nav-line);
   overflow: hidden;
 }
 
-.app-sider__footer .ant-btn {
-  border-radius: 8px;
-}
-
 .app-sider__identity {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
   flex: 1 1 auto;
   min-width: 0;
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 44px;
-  padding: 0;
+  height: 48px;
+  /* 12px footer padding + 12px here = the 24px rail inset, so the 32px avatar
+     centres on the 40px axis in both states. */
+  padding: 0 8px 0 12px;
   justify-content: flex-start;
+  border-radius: 10px;
+  color: var(--nav-text-strong);
+}
+.app-sider__identity:hover,
+.app-sider__identity[aria-expanded='true'] {
+  background: var(--nav-hover);
+}
+.app-sider__identity:focus-visible {
+  outline: 2px solid var(--rail-accent);
+  outline-offset: -2px;
 }
 
 .app-sider__identity-text {
+  flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  text-align: start;
 }
 
 .app-sider__identity-name,
@@ -444,136 +618,527 @@ body {
 
 .app-sider__identity-name {
   font-size: 13px;
+  font-weight: 600;
   line-height: 1.35;
-  color: rgba(255, 255, 255, 0.88);
+  color: var(--nav-text-strong);
 }
 .app-sider__identity-role {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.35;
-  color: rgba(255, 255, 255, 0.45);
+  color: var(--nav-muted);
 }
-.app-sider__logout {
-  flex-shrink: 0;
-  color: rgba(255, 255, 255, 0.55);
-}
-.app-sider__logout:hover {
-  color: #fff;
+.app-sider__identity-more {
+  color: var(--nav-muted);
+  font-size: 16px;
 }
 
-/* Collapsed, the avatar must sit on the axis like everything else: the footer's
-   24px inset already places a 32px avatar there, so the button must not add
-   any of its own box. */
+/* Collapsed, the avatar must sit on the axis like everything else. */
 .ant-layout-sider-collapsed .app-sider__identity {
   flex: 0 0 auto;
-  width: 32px;
+  width: 56px;
 }
 
 /* --- Focus. antd's ring targets .ant-menu-item:focus-visible, the <li>, but
    every row wraps its label in an <a>, so focus actually lands on the anchor
-   and that selector never matches. Inset box-shadow rather than outline so it
-   follows the 8px radius and survives the item's overflow:hidden. ---------- */
+   and that selector never matches. ---------------------------------------- */
 .app-nav .ant-menu-item:has(:focus-visible),
 .app-nav .ant-menu-item:focus-visible,
 .app-nav .ant-menu-submenu-title:focus-visible,
 .app-flyout .ant-menu-item:has(:focus-visible),
 .app-flyout .ant-menu-item:focus-visible {
-  box-shadow: inset 0 0 0 2px var(--rail-focus);
+  box-shadow: inset 0 0 0 2px var(--rail-accent);
 }
 
 /* Fallback for engines without :has(): traces the text box instead of the row. */
 .app-nav a:focus-visible,
 .app-flyout a:focus-visible {
-  outline: 2px solid var(--rail-focus);
+  outline: 2px solid var(--rail-accent);
   outline-offset: 2px;
   border-radius: 4px;
 }
 
 /* --- Timing. One curve, one duration across the whole gesture. !important is
    required: antd's own item-padding transition is injected at runtime, i.e.
-   after this file, and runs 0.1s expanded / 0.4s collapsed against the Sider's
-   0.2s, which is what made the icons lag and overshoot the rail edge. ------ */
+   after this file, and runs at a different duration than the Sider's. ----- */
 .app-sider .ant-menu-item,
 .app-sider .ant-menu-submenu-title {
   transition:
     background-color 0.18s ease,
     color 0.18s ease,
+    box-shadow 0.18s ease,
     padding var(--rail-dur) var(--rail-ease) !important;
 }
 
+/* --- Mobile drawer ------------------------------------------------------- */
+.app-drawer .ant-drawer-content,
+.app-drawer .ant-drawer-body {
+  background: var(--vd-canvas);
+}
+.app-drawer .ant-drawer-body {
+  padding: 0;
+}
+.app-drawer .app-sider__inner {
+  --rail-w: 100%;
+}
+.app-drawer .app-sider__scroll > .app-nav {
+  width: 100%;
+}
+
+/* ===========================================================================
+   CONTENT PANEL
+   =========================================================================== */
 .app-content-shell {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100vh;
+  height: 100dvh;
+  padding: 8px;
+  padding-inline-start: 0;
   transition: margin-inline-start var(--rail-dur) var(--rail-ease);
+}
+
+.app-panel-surface.ant-layout {
+  height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--vd-panel);
+  border: 1px solid var(--vd-hairline);
+  border-radius: 16px;
+  box-shadow: var(--vd-card-shadow);
+}
+
+.app-content-shell--flush {
+  padding: 0;
+}
+.app-content-shell--flush .app-panel-surface.ant-layout {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Scrollbars inside the panel: thin, and only as dark as they need to be. */
+.app-panel-surface::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+.app-panel-surface::-webkit-scrollbar-track {
+  background: transparent;
+}
+.app-panel-surface::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  border-radius: 999px;
+}
+.app-panel-surface::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scroll-thumb-hover);
+}
+
+/* --- Header -------------------------------------------------------------- */
+.app-header.ant-layout-header {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 60px;
+  line-height: normal;
+  padding-inline: 16px 16px;
+  background: var(--vd-panel-glass);
+  backdrop-filter: saturate(180%) blur(12px);
+  -webkit-backdrop-filter: saturate(180%) blur(12px);
+  border-bottom: 1px solid var(--vd-hairline);
+}
+
+.app-header__start,
+.app-header__end {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.app-header__start {
+  flex: 1 1 auto;
+}
+.app-header__end {
+  flex-shrink: 0;
+}
+
+.app-header__divider {
+  width: 1px;
+  height: 20px;
+  margin-inline: 8px;
+  background: var(--vd-border);
+  flex-shrink: 0;
+}
+
+.app-header__mark {
+  display: inline-flex;
+  padding: 4px;
+}
+.app-header__mark img {
+  display: block;
+}
+
+.app-header__crumbs {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.app-header__crumbs ol {
+  flex-wrap: nowrap;
+}
+.app-header__crumbs li:last-child {
+  font-weight: 500;
+}
+
+.hdr-icon-btn.ant-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: var(--vd-text-2);
+  font-size: 16px;
+}
+.hdr-icon-btn.ant-btn:hover {
+  color: var(--vd-text);
+}
+
+/* The search trigger looks like a field, behaves like a button. */
+.hdr-search {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: clamp(200px, 22vw, 300px);
+  height: 36px;
+  padding: 0 6px 0 12px;
+  margin-inline-end: 4px;
+  border-radius: 10px;
+  cursor: pointer;
+  color: var(--vd-text-3);
+  font-size: 13.5px;
+  background: var(--vd-bg);
+  border: 1px solid var(--vd-border);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.hdr-search:hover {
+  border-color: var(--vd-primary-border);
+}
+.hdr-search:focus-visible {
+  border-color: var(--vd-primary);
+  box-shadow: 0 0 0 3px var(--vd-primary-halo);
+}
+.hdr-search__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: start;
+}
+.hdr-search__kbd {
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  padding: 5px 6px;
+  border-radius: 6px;
+  color: var(--vd-text-2);
+  background: var(--vd-fill);
+  border: 1px solid var(--vd-border);
+}
+
+.hdr-create.ant-btn {
+  height: 36px;
+  border-radius: 10px;
+  margin-inline: 2px;
+}
+.hdr-create.ant-btn-icon-only {
+  width: 36px;
+}
+.hdr-create__chevron {
+  font-size: 10px;
+  margin-inline-start: 2px;
+  opacity: 0.8;
+}
+
+.hdr-user {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 5px;
+  margin-inline-start: 4px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.hdr-user:hover {
+  background: var(--vd-fill-hover);
+}
+.hdr-user:focus-visible {
+  outline: 2px solid var(--vd-primary);
+  outline-offset: 1px;
+}
+.hdr-user__text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  padding-inline-end: 8px;
+}
+.hdr-user__name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--vd-text);
+}
+.hdr-user__role {
+  font-size: 12px;
+  color: var(--vd-text-3);
+}
+
+.hdr-user-menu .ant-dropdown-menu {
+  min-width: 220px;
+}
+.hdr-user-menu__identity {
+  display: flex;
+  flex-direction: column;
+  padding: 2px 0;
+  line-height: 1.4;
+}
+.hdr-user-menu__identity strong {
+  color: var(--vd-text);
+  font-size: 14px;
+}
+.hdr-user-menu__identity span {
+  font-size: 12px;
+  color: var(--vd-text-3);
+}
+
+/* --- Notifications panel ------------------------------------------------- */
+.hdr-notif-popover .ant-popover-inner,
+.hdr-notif-popover .ant-popover-container {
+  padding: 0;
+}
+.hdr-notif {
+  width: min(380px, calc(100vw - 24px));
+}
+.hdr-notif__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 12px 10px 16px;
+  border-bottom: 1px solid var(--vd-border);
+}
+.hdr-notif__head strong {
+  font-size: 14px;
+}
+.hdr-notif__count {
+  margin-inline-start: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--vd-primary);
+  background: var(--vd-primary-bg);
+}
+.hdr-notif__list {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  max-height: 380px;
+  overflow-y: auto;
+}
+.hdr-notif__row {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 10px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.hdr-notif__row:hover {
+  background: var(--vd-fill-hover);
+}
+.hdr-notif__row:focus-visible {
+  outline: 2px solid var(--vd-primary);
+  outline-offset: -2px;
+}
+.hdr-notif__icon {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+}
+.hdr-notif__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+.hdr-notif__title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--vd-text);
+}
+.hdr-notif__body {
+  font-size: 12.5px;
+  color: var(--vd-text-2);
+  line-height: 1.45;
+}
+.hdr-notif__time {
+  font-size: 11.5px;
+  color: var(--vd-text-3);
+  margin-top: 2px;
+}
+.hdr-notif__dot {
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--vd-primary);
+  flex-shrink: 0;
+}
+.hdr-notif__foot {
+  padding: 6px;
+  border-top: 1px solid var(--vd-border);
+}
+
+/* --- Footer -------------------------------------------------------------- */
+.app-footer.ant-layout-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--vd-hairline);
+  font-size: 12.5px;
+  color: var(--vd-text-3);
+}
+.app-footer__credit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.app-footer__version {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--vd-text-2);
+  background: var(--vd-fill);
+  border: 1px solid var(--vd-border);
+}
+.app-footer__links {
+  display: flex;
+  gap: 16px;
+}
+.app-footer__links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--vd-text-3);
+}
+.app-footer__links a:hover {
+  color: var(--vd-text);
 }
 
 /* ===========================================================================
    RIGHT TO LEFT
    Everything above already uses logical properties, so only the genuinely
-   physical values need mirroring: a box shadow direction and two corner radii.
+   physical values need mirroring.
    =========================================================================== */
-
-[dir='rtl'] .app-sider {
-  box-shadow: -4px 0 24px -16px rgba(0, 0, 0, 0.45);
+[dir='rtl'] .app-sider:not(.ant-layout-sider-collapsed):has(+ .app-sider__scrim) {
+  box-shadow: -12px 0 32px -12px rgba(0, 0, 0, 0.3);
 }
 
-[dir='rtl'] .app-nav .ant-menu-item::before,
-[dir='rtl'] .app-nav .ant-menu-submenu > .ant-menu-submenu-title::before,
-[dir='rtl'] .app-flyout .ant-menu-item::before {
-  border-radius: 3px 0 0 3px;
-}
-
-/* --- Mobile drawer ------------------------------------------------------- */
-.app-drawer .ant-drawer-body {
-  padding: 0;
-  background: var(--rail-bg);
-}
-.app-drawer .ant-drawer-header {
-  background: var(--rail-bg);
-  border-bottom: 0;
-  padding: 8px 12px;
-}
-.app-drawer .ant-drawer-close {
-  color: rgba(255, 255, 255, 0.65);
-}
-.app-drawer .ant-drawer-close:hover {
-  color: #fff;
+/* Mixed language text. Some copy is not translated yet, so in Arabic an
+   English sentence sits in a right to left paragraph and the bidi algorithm
+   moves its trailing full stop or question mark to the front ("?Forgot your
+   password"). `plaintext` lets each paragraph take its direction from its own
+   first letter, and `match-parent` keeps the alignment of the surrounding
+   right to left layout, so Arabic reads as before and English reads right.
+   It targets text elements only, not layout boxes: on a flex row whose items
+   align to `start`, plaintext would flip which edge that is.
+   The rule has zero specificity, so any page style that sets its own
+   alignment still wins. */
+:where([dir='rtl'])
+  :where(
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    p,
+    li,
+    dt,
+    dd,
+    label,
+    figcaption,
+    .ant-typography,
+    .ant-card-head-title,
+    .ant-statistic-title,
+    .ant-collapse-header-text,
+    .ant-empty-description,
+    .ant-result-title,
+    .ant-result-subtitle,
+    .ant-form-item-extra,
+    .ant-form-item-explain-error,
+    .ant-alert-message,
+    .ant-alert-description,
+    .ant-modal-title,
+    .ant-drawer-title,
+    .ant-tooltip-inner,
+    .ant-message-notice-content,
+    .ant-popconfirm-title,
+    .ant-popconfirm-description
+  ) {
+  unicode-bidi: plaintext;
+  text-align: match-parent;
 }
 
 /* ===========================================================================
    APP
    =========================================================================== */
 
-/* Was `transition: all`, which animated height on every resize, cross-faded the
-   background on the theme toggle, and fought the explicit margin-left
-   transition on the very same element. */
+/* Was `transition: all`, which animated height on every resize and fought the
+   explicit margin transition on the very same element. */
 .ant-layout {
   transition: background-color 0.2s ease;
 }
 
-/* Keyed off data-theme (set by ThemeModeContext) rather than a media query:
-   the dashboard's dark mode is explicit state, not an OS preference. The rail
-   is excluded because it styles its own scrollbar above. */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f1f1;
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #c1c1c1;
-  border-radius: 4px;
+  background: var(--scroll-thumb);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #a8a8a8;
-}
-
-:root[data-theme='dark'] ::-webkit-scrollbar-track {
-  background: #1f1f1f;
-}
-:root[data-theme='dark'] ::-webkit-scrollbar-thumb {
-  background: #434343;
-}
-:root[data-theme='dark'] ::-webkit-scrollbar-thumb:hover {
-  background: #5a5a5a;
+  background-color: var(--scroll-thumb-hover);
 }
 
 /* Tables are the one thing that cannot be made narrow enough, so they scroll
@@ -582,9 +1147,93 @@ body {
   overflow-x: auto;
 }
 
+/* --- Component polish that tokens cannot express ------------------------- */
+
+/* Cards: a hairline and the softest shadow, so they sit on the panel rather
+   than float above it. */
+.ant-card.ant-card-bordered {
+  box-shadow: var(--vd-card-shadow);
+}
+.ant-card .ant-card-head {
+  min-height: 54px;
+}
+.ant-card .ant-card-head-title {
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+/* Chart cards carry a subtitle under the title, so their head gets the same
+   breathing room above and below as a single line head. */
+.vd-chart-card .ant-card-head {
+  padding-block: 12px;
+}
+.vd-chart-card__titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.35;
+}
+.vd-chart-card__subtitle {
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--vd-text-3);
+  white-space: normal;
+}
+
+/* Table header: quieter, smaller, and the first and last cells round off
+   inside the card. */
+.ant-table-wrapper .ant-table-thead > tr > th {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.ant-table-wrapper .ant-table-thead > tr > th:first-child {
+  border-start-start-radius: 8px;
+}
+.ant-table-wrapper .ant-table-thead > tr > th:last-child {
+  border-start-end-radius: 8px;
+}
+
+/* Numbers that line up in columns and do not jitter as they change. */
+/* Not applied to every table cell: Inter's tabular forms also widen hyphens,
+   which spaced out IDs and file names ("INV - 1001"). Numeric columns opt in
+   with `vd-num`. */
+.ant-statistic-content,
+.vd-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Popups: one radius and one surface for every menu, popover, and select. */
+.ant-dropdown .ant-dropdown-menu,
+.ant-select-dropdown {
+  border-radius: 12px;
+  padding: 6px;
+  border: 1px solid var(--vd-border);
+}
+.ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-item {
+  border-radius: 8px;
+  padding-block: 7px;
+}
+.ant-popover .ant-popover-inner,
+.ant-popover .ant-popover-container {
+  border-radius: 14px;
+  border: 1px solid var(--vd-border);
+}
+.ant-modal .ant-modal-container,
+.ant-modal .ant-modal-content {
+  border-radius: 16px;
+}
+.ant-tooltip .ant-tooltip-inner,
+.ant-tooltip .ant-tooltip-container {
+  font-size: 12.5px;
+  border-radius: 8px;
+}
+
+.ant-segmented {
+  font-weight: 500;
+}
+
 @media (max-width: 576px) {
   .ant-card {
-    border-radius: 8px !important;
+    border-radius: 12px !important;
   }
 }
 
@@ -596,6 +1245,296 @@ body {
    ThemeModeContext writes from the live antd token, which is how hover and
    focus states follow light, dark, and the customizer.
    =========================================================================== */
+
+/* --- Page header ---------------------------------------------------------- */
+.vd-page-header {
+  margin-bottom: 24px;
+}
+.vd-page-header__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.vd-page-header__titles {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.vd-page-header__icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  color: var(--vd-primary);
+  background: var(--vd-primary-bg);
+}
+h1.ant-typography.vd-page-header__title {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.2;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+.vd-page-header__subtitle {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--vd-text-2);
+}
+.vd-page-header__extra {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media (max-width: 575px) {
+  h1.ant-typography.vd-page-header__title {
+    font-size: 22px;
+  }
+  .vd-page-header {
+    margin-bottom: 18px;
+  }
+}
+
+/* --- Stat tile ------------------------------------------------------------ */
+.vd-stat {
+  height: 100%;
+}
+.vd-stat__top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.vd-stat__icon {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+}
+.vd-stat__title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--vd-text-2);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* A fixed minimum height so a tile without a sparkline lines its value up
+   with neighbours that have one. */
+.vd-stat__body {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 42px;
+}
+.vd-stat__value .ant-statistic-content {
+  font-size: 28px;
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+.vd-stat__value .ant-statistic-content-prefix,
+.vd-stat__value .ant-statistic-content-suffix {
+  font-size: 0.72em;
+  font-weight: 600;
+  color: var(--vd-text-2);
+}
+.vd-stat__value .ant-statistic-content-prefix {
+  margin-inline-end: 2px;
+}
+.vd-stat__spark {
+  flex: 0 1 104px;
+  min-width: 48px;
+  padding-bottom: 4px;
+}
+.vd-stat__spark svg {
+  width: 100%;
+  height: auto;
+}
+.vd-stat__foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 12.5px;
+}
+.vd-stat__trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.vd-stat__trend .anticon {
+  font-size: 10px;
+}
+.vd-stat__label {
+  color: var(--vd-text-3);
+}
+
+/* --- Colour swatches (theme customizer, settings) ------------------------ */
+.vd-swatches {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+.vd-swatch {
+  all: unset;
+  box-sizing: border-box;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #fff;
+  font-size: 13px;
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+  transition: transform 0.15s ease;
+}
+.vd-swatch:hover {
+  transform: scale(1.06);
+}
+.vd-swatch--active {
+  box-shadow:
+    0 0 0 2px var(--vd-bg-elevated),
+    0 0 0 4px var(--swatch);
+}
+.vd-swatch:focus-visible {
+  outline: 2px solid var(--vd-text);
+  outline-offset: 4px;
+}
+
+/* --- Command palette ------------------------------------------------------ */
+.cmdk .ant-modal-container,
+.cmdk .ant-modal-content {
+  padding: 0;
+  overflow: hidden;
+}
+.cmdk__input.ant-input-affix-wrapper {
+  padding: 14px 18px;
+  font-size: 15px;
+}
+.cmdk__list {
+  max-height: min(400px, 60vh);
+  overflow-y: auto;
+  padding: 6px 8px 8px;
+  border-top: 1px solid var(--vd-border);
+}
+.cmdk__group {
+  padding: 10px 10px 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--vd-text-3);
+}
+.cmdk__item {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  color: var(--vd-text);
+  font-size: 14px;
+}
+.cmdk__item[aria-selected='true'] {
+  background: var(--vd-fill-hover);
+}
+.cmdk__icon {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--vd-text-2);
+  background: var(--vd-bg);
+  border: 1px solid var(--vd-border);
+}
+.cmdk__item[aria-selected='true'] .cmdk__icon {
+  color: var(--vd-primary);
+  border-color: var(--vd-primary-border);
+}
+.cmdk__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cmdk__ext {
+  font-size: 11px;
+  color: var(--vd-text-3);
+}
+.cmdk__kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 5px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--vd-text-2);
+  background: var(--vd-fill);
+  border: 1px solid var(--vd-border);
+}
+.cmdk__foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--vd-border);
+  background: var(--vd-panel);
+}
+.cmdk__keys {
+  display: inline-flex;
+  gap: 4px;
+}
+.cmdk__hint.ant-typography {
+  font-size: 12px;
+}
+
+/* --- Empty and error states --------------------------------------------- */
+.vd-empty {
+  padding: 48px 16px;
+  text-align: center;
+}
+.vd-empty__icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+}
 
 /* --- Small shared utilities --------------------------------------------- */
 .vd-plain-list {
@@ -721,7 +1660,19 @@ body {
    !important declarations resolve by source order. Pairs with token.motion in
    ThemeModeContext, which stops antd's JS-driven animations. */
 @media (prefers-reduced-motion: reduce) {
-  *,
+  /* Floating popups are left out on purpose. rc-trigger positions them from
+     their motion lifecycle, and squeezing that to 0.01ms left menus and
+     popovers parked off screen. antd's own motion is already switched off for
+     these users through the `motion` token in ThemeModeContext. */
+  *:not(
+    .ant-dropdown,
+    .ant-popover,
+    .ant-tooltip,
+    .ant-select-dropdown,
+    .ant-picker-dropdown,
+    .ant-menu-submenu-popup,
+    .ant-cascader-dropdown
+  ),
   *::before,
   *::after {
     animation-duration: 0.01ms !important;

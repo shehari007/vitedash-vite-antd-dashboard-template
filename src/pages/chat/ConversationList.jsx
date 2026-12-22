@@ -1,10 +1,9 @@
-import { Badge, Input, Segmented, Typography } from 'antd';
+import { Input, Segmented } from 'antd';
 import { MutedOutlined, PushpinFilled, SearchOutlined } from '@ant-design/icons';
 import UserAvatar from '@/components/UserAvatar';
+import GroupAvatar from './GroupAvatar';
 import EmptyState from '@/components/EmptyState';
 import { conversationTitle, lastMessage, listTime, previewText } from './chatModel';
-
-const { Text } = Typography;
 
 const Row = ({ conversation, active, peopleById, onSelect }) => {
   const isGroup = conversation.type === 'group';
@@ -20,12 +19,14 @@ const Row = ({ conversation, active, peopleById, onSelect }) => {
         aria-current={active ? 'true' : undefined}
         onClick={() => onSelect(conversation.id)}
       >
-        <UserAvatar
-          name={title}
-          size={42}
-          shape={isGroup ? 'square' : 'circle'}
-          status={person?.status}
-        />
+        {isGroup ? (
+          <GroupAvatar
+            names={conversation.memberIds.map((id) => peopleById[id]?.name).filter(Boolean)}
+            size={44}
+          />
+        ) : (
+          <UserAvatar name={title} size={44} status={person?.status} />
+        )}
         <span className="chat-conv__main">
           <span className="chat-conv__top">
             <span className="chat-conv__name">{title}</span>
@@ -40,12 +41,14 @@ const Row = ({ conversation, active, peopleById, onSelect }) => {
               <PushpinFilled aria-label="Pinned" className="chat-conv__icon" />
             )}
             {unread && (
-              <Badge
-                count={conversation.unread}
-                size="small"
-                color={conversation.muted ? 'gray' : undefined}
-                aria-label={`${conversation.unread} unread`}
-              />
+              <span
+                className={`chat-conv__count${conversation.muted ? ' chat-conv__count--muted' : ''}`}
+              >
+                <span aria-hidden="true">
+                  {conversation.unread > 99 ? '99+' : conversation.unread}
+                </span>
+                <span className="vd-visually-hidden">{conversation.unread} unread</span>
+              </span>
             )}
           </span>
         </span>
@@ -65,16 +68,20 @@ const ConversationList = ({
   onQueryChange,
   onSelect,
   unreadTotal,
+  people = [],
+  onStartChat,
 }) => {
+  // Who is around right now. Tapping a face opens (or starts) a direct chat.
+  const online = people.filter((person) => person.status === 'online');
+  const showOnline = onStartChat && online.length > 0 && !query && filter === 'all';
+
   const pinned = conversations.filter((conversation) => conversation.pinned);
   const others = conversations.filter((conversation) => !conversation.pinned);
 
   const renderGroup = (label, items) =>
     items.length > 0 && (
       <>
-        <Text type="secondary" className="chat-list__label">
-          {label}
-        </Text>
+        <span className="chat-label">{label}</span>
         <ul className="vd-plain-list">
           {items.map((conversation) => (
             <Row
@@ -94,7 +101,7 @@ const ConversationList = ({
       <div className="chat-list__head">
         <Input
           allowClear
-          prefix={<SearchOutlined style={{ opacity: 0.5 }} />}
+          prefix={<SearchOutlined style={{ color: 'var(--vd-text-3)' }} />}
           placeholder="Search people and messages"
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
@@ -128,6 +135,26 @@ const ConversationList = ({
           />
         ) : (
           <>
+            {showOnline && (
+              <section className="chat-online" aria-label="Online now">
+                <span className="chat-label">Online now</span>
+                <ul className="vd-plain-list chat-online__list">
+                  {online.map((person) => (
+                    <li key={person.id}>
+                      <button
+                        type="button"
+                        className="chat-online__person"
+                        onClick={() => onStartChat(person.id)}
+                        aria-label={`Message ${person.name}`}
+                      >
+                        <UserAvatar name={person.name} size={44} status="online" />
+                        <span>{person.name.split(' ')[0]}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
             {renderGroup('Pinned', pinned)}
             {renderGroup(pinned.length ? 'Recent' : 'Messages', others)}
           </>

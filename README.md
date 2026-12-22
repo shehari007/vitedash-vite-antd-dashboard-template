@@ -15,8 +15,8 @@
   <img src="https://img.shields.io/badge/React-19.3-61DAFB?logo=react" alt="React 19.3" />
   <img src="https://img.shields.io/badge/Vite-8.4-646CFF?logo=vite" alt="Vite 8.4" />
   <img src="https://img.shields.io/badge/Ant%20Design-6.7-0170FE?logo=antdesign" alt="Ant Design 6.7" />
-  <img src="https://img.shields.io/badge/tests-116%20passing-brightgreen" alt="116 tests passing" />
-  <img src="https://img.shields.io/badge/first%20load-346%20kB%20gzip-brightgreen" alt="First load 346 kB gzipped" />
+  <img src="https://img.shields.io/badge/tests-119%20passing-brightgreen" alt="119 tests passing" />
+  <img src="https://img.shields.io/badge/first%20load-337%20kB%20gzip-brightgreen" alt="First load 337 kB gzipped" />
 </p>
 
 <p align="center">
@@ -24,7 +24,7 @@
   &nbsp;·&nbsp;
   <a href="#quick-start">Quick start</a>
   &nbsp;·&nbsp;
-  <a href="#whats-new-in-30">What's new</a>
+  <a href="#whats-new-in-40">What's new</a>
   &nbsp;·&nbsp;
   <a href="#guides">Guides</a>
   &nbsp;·&nbsp;
@@ -35,22 +35,24 @@
   <img src="docs/screenshots/dashboard-light.png" alt="The ViteDash React admin dashboard in light mode, with KPI tiles, sparklines, and a revenue chart" width="100%" />
 </p>
 
-## What's new in 3.0
+## What's new in 4.0
 
-- **Working apps, not mockups.** Chat, Mail, Kanban, Calendar, and a new File
-  Manager all run on real local state, so every button in the demo does
-  something.
-- **A rebuilt dashboard** with sparkline KPIs, a period switcher, a revenue
-  chart, sales by channel, goals, and a CSV export.
-- **A rebuilt Profile page** with avatar upload, a profile strength checklist,
-  a contribution heatmap, projects, and connections.
-- **A public landing page** at `/` and per route SEO, so the demo and every page
-  in it can be found from a search engine.
-- **Everything updated:** React 19.3, Ant Design 6.7, Vite 8.4, Vitest 5,
-  i18next 27. Tests went from 51 to 116.
+- **A full redesign.** One calm design system across every page: a sidebar that
+  follows the theme with every page one click away, content in a rounded panel,
+  hairline borders instead of heavy shadows, and sharper type.
+- **Every page reworked**, from the dashboard and the five apps to settings,
+  pricing, the help center, and the error pages, and checked on desktop,
+  tablet, and phone, in light, dark, and Arabic.
+- **A new landing page** with a live theming playground, and sign in screens
+  with one click demo accounts.
+- **Real profile photos** for the demo team, bundled with the app so nothing
+  loads from a third party.
+- **Smaller and fixed:** the first load dropped from 346 kB to 337 kB gzipped,
+  dropdowns work with reduced motion turned on, and English text reads right
+  inside the Arabic layout.
 
-The full list, including the two breaking changes, is in the
-[changelog](CHANGELOG.md#300).
+The full list, including the breaking changes, is in the
+[changelog](CHANGELOG.md#400).
 
 ## Screenshots
 
@@ -116,7 +118,7 @@ The full list, including the two breaking changes, is in the
 Most free React admin templates give you pages. This one also gives you the
 plumbing every admin app needs on day two:
 
-- **It loads fast.** Every route is code split. First load is 346 kB gzipped,
+- **It loads fast.** Every route is code split. First load is 337 kB gzipped,
   and the chart library only downloads on pages that draw charts.
 - **It has roles.** Route guards, a sidebar that hides what the current user
   cannot open, and a permission matrix page to show how it fits together.
@@ -128,7 +130,7 @@ plumbing every admin app needs on day two:
   layout mirrors properly.
 - **It is built to be found.** Every route has its own title, description, and
   canonical URL, and the root is a real landing page rather than a redirect.
-- **It is tested.** 116 tests, and `npm run check` runs lint, format, and tests
+- **It is tested.** 119 tests, and `npm run check` runs lint, format, and tests
   in one command.
 - **It stays readable.** Plain JavaScript and JSX, no TypeScript, no state
   management library, no build magic. If this is your first React project you
@@ -157,6 +159,10 @@ plumbing every admin app needs on day two:
   tablet, and a drawer on mobile
 - A sidebar built on one geometric rule so collapsing is pure clipping with no
   icon drift. See [The 40px axis](#the-40px-axis)
+- Every page one click away, each with its own icon, with unread counts on
+  Chat, Mail, and Notifications that become dots when the rail is collapsed
+- Content in a rounded panel inset from the sidebar canvas, with a sticky
+  header holding the breadcrumb, search, a Create menu, and a notifications panel
 - Automatic breadcrumbs derived from the navigation tree
 - Command palette on Ctrl+K or Cmd+K, searching every page you are allowed to see
 
@@ -244,7 +250,7 @@ src/
 │   ├── EmptyState.jsx     "Nothing here yet"
 │   ├── ErrorBoundary.jsx  Catches render errors, class component by necessity
 │   ├── ErrorState.jsx     Inline "this request failed"
-│   ├── PageHeader.jsx     Breadcrumb, title, subtitle, actions
+│   ├── PageHeader.jsx     Title, subtitle, optional icon, actions
 │   ├── PageLoader.jsx     Suspense fallback
 │   ├── RequireRole.jsx    Route level role gate
 │   ├── RouteMeta.jsx      Title, description, canonical, robots per route
@@ -270,11 +276,13 @@ src/
 │   ├── DashboardLayout.jsx Auth gate, error boundary, Suspense
 │   ├── MainLayout.jsx      Responsive state and collapse persistence
 │   ├── AuthLayout.jsx      Split screen for the auth pages
-│   ├── LayoutHeader.jsx    Header, search, language, customizer, account
+│   ├── LayoutHeader.jsx    Header, breadcrumb, search, create, toggles, account
+│   ├── HeaderNotifications.jsx The bell and its notifications panel
 │   ├── LayoutSidebar.jsx   Sider on desktop and tablet, Drawer on mobile
 │   ├── LayoutMenu.jsx      Renders the tree and the collapsed flyouts
 │   ├── LayoutLogo.jsx      Mark and wordmark, immobile during collapse
-│   ├── LayoutUserCard.jsx  Account card at the foot of the rail
+│   ├── LayoutUserCard.jsx  Account card and menu at the foot of the rail
+│   ├── StatusLayout.jsx    Frame for the standalone 404 and maintenance pages
 │   ├── LayoutFooter.jsx    Footer
 │   └── navConfig.jsx       The navigation tree and everything derived from it
 ├── pages/                One folder per page. Apps keep their logic in a
@@ -319,10 +327,10 @@ const Reports = lazy(() => import('@/pages/reports/Reports'));
 <Route path="reports" element={<Reports />} />;
 ```
 
-**3.** Add it to a group in `src/layout/navConfig.jsx`:
+**3.** Add it to a section in `src/layout/navConfig.jsx`, with an icon:
 
 ```jsx
-{ to: '/dashboard/reports', labelKey: 'nav.items.reports' },
+{ to: '/dashboard/reports', labelKey: 'nav.items.reports', Icon: FileOutlined },
 ```
 
 **4.** Add `"reports": "Reports"` under `nav.items` in **every** file in
@@ -373,12 +381,24 @@ token, so they follow light, dark, and the customizer:
 }
 ```
 
-The sidebar deliberately stays dark in both modes. Its colours come from
-`Menu.dark*` tokens rather than the active algorithm, so re-theming the app does
-not re-theme the rail. Note that `darkItemBg`, `darkSubMenuItemBg`, and
-`darkPopupBg` are three independent tokens. The last one paints the collapsed
-hover flyouts, and leaving it unset is what makes flyouts render in Ant Design's
-stock navy instead of your rail colour.
+The shell is three surfaces: the canvas the sidebar sits on, the rounded content
+panel, and the cards on the panel. Their colours live in `SURFACES` in
+`src/context/theme-mode-context.js` for light and dark, and are mirrored as
+`--vd-canvas` and `--vd-panel` in `src/index.css`. The sidebar follows the
+theme: its menu is transparent over the canvas, and the selected row is lifted
+to card colour like a tab.
+
+The brand device is the stage: a flat block in the primary colour with one
+slanted edge, the angle of the strokes in the logo. It appears on the landing
+page, the sign in showcase, and the profile cover, and follows the customizer.
+
+Profile photos for the demo team live in `public/avatars` and are mapped by name
+in `src/data/avatars.js`. Pass `src` to `UserAvatar` from your own user records
+and delete the map.
+
+For soft tinted chips, such as icon tiles and status pills, use the
+`vd-tone--blue`, `green`, `amber`, `red`, `violet`, `cyan`, `pink`, and `gray`
+classes. Each picks a readable background and text pair for the active mode.
 
 ### Authentication and roles
 
@@ -606,14 +626,14 @@ serve `index.html` for any path that is not a real file.
 ## Performance
 
 Every page is its own chunk, and so is every page's stylesheet. Measured on the
-3.0.0 build with Vite 8.4:
+4.0.0 build with Vite 8.4:
 
-|                          | 3.0.0                                    |
+|                          | 4.0.0                                    |
 | ------------------------ | ---------------------------------------- |
-| First load, gzipped      | **346 kB**                               |
-| First load, uncompressed | 1,078 kB in one entry chunk              |
+| First load, gzipped      | **337 kB**                               |
+| First load, uncompressed | 1,047 kB in one entry chunk              |
 | Chart library            | only on pages that draw charts           |
-| Total JavaScript         | 2,435 kB across 90 chunks                |
+| Total JavaScript         | 2,643 kB across 99 chunks                |
 | Before code splitting    | 1,620 kB in one file, in 2.1 and earlier |
 
 Vite 8.4 emits everything the first paint needs as a single entry chunk, where
@@ -622,7 +642,7 @@ which is the number worth watching.
 
 There is a comment in `vite.config.js` explaining why there is no
 `manualChunks` configuration. In short: grouping all of antd into one chunk
-sounds right and raises the first load from 346 kB to 538 kB gzipped. Run
+sounds right and raises the first load from 337 kB to 538 kB gzipped. Run
 `npm run analyze` before adding one back.
 
 ## Accessibility
@@ -648,7 +668,7 @@ npm test
 npm run test:coverage
 ```
 
-116 tests across route matching, role filtering, the auth provider, the service
+119 tests across route matching, role filtering, the auth provider, the service
 layer, `useAsync` race conditions, the chat reducer, mail filtering, Kanban
 moves, the SEO table, the formatters, and the shared components, plus an end to
 end pass through the Chat page. `src/test/setup.js` stubs the browser APIs jsdom
@@ -658,7 +678,7 @@ needs the full provider stack.
 ## The 40px axis
 
 The rail's geometry is built on one number: the horizontal centre of every icon,
-identical whether the sidebar is 248px or 80px wide. Collapsing therefore clips
+identical whether the sidebar is 256px or 80px wide. Collapsing therefore clips
 the labels away instead of re-laying out the menu.
 
 Ant Design positions menu icons by two unrelated formulas:

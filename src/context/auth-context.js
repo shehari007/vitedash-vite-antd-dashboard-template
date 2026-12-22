@@ -30,7 +30,10 @@ export const ROLE_LABELS = {
 export const DEMO_USERS = [
   {
     id: 'usr_1',
-    name: 'Sheharyar Butt',
+    name: 'Muhammad Sheharyar Butt',
+    // What the dashboard greets you with. Without it the first word of the
+    // name is used.
+    firstName: 'Sheharyar',
     email: 'admin@vitedash.dev',
     role: ROLES.ADMIN,
     jobTitle: 'Product Owner',

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import App from './App';
 import { ThemeModeProvider } from '@/context/ThemeModeContext';
 import { AuthProvider } from '@/context/AuthContext';
@@ -79,18 +79,21 @@ describe('App', () => {
 
     await waitFor(() => expect(screen.getAllByText('Dashboard').length).toBeGreaterThan(0));
 
-    // Section labels and group titles are always in the DOM. Their children are
-    // not: only the group owning the current route is expanded, which is why
-    // this checks for "Management" rather than "Products".
-    expect(screen.getByText('Workspace')).toBeInTheDocument();
-    expect(screen.getByText('Apps')).toBeInTheDocument();
-    expect(screen.getByText('Management')).toBeInTheDocument();
-    expect(screen.getByText('Page Library')).toBeInTheDocument();
+    // Section headings and every top level page are always in the DOM. Only
+    // the pages folded into a group (auth and error pages) wait for it to open.
+    const nav = within(screen.getByRole('navigation', { name: /main navigation/i }));
+    expect(nav.getByText('Overview')).toBeInTheDocument();
+    expect(nav.getByText('Apps')).toBeInTheDocument();
+    expect(nav.getByText('Management')).toBeInTheDocument();
+    expect(nav.getByText('Page Library')).toBeInTheDocument();
+    expect(nav.getByText('Products')).toBeInTheDocument();
   });
 
   it('shows the account card for the demo user', async () => {
     renderApp('/dashboard/home');
 
-    await waitFor(() => expect(screen.getAllByText('Sheharyar Butt').length).toBeGreaterThan(0));
+    await waitFor(() =>
+      expect(screen.getAllByText('Muhammad Sheharyar Butt').length).toBeGreaterThan(0)
+    );
   });
 });

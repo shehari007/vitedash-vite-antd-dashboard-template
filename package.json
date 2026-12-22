@@ -1,6 +1,6 @@
 {
   "name": "vitedash",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "private": true,
   "type": "module",
   "description": "ViteDash, a free React 19 admin dashboard template built with Vite 8 and Ant Design 6, with chat, mail, kanban, file manager, dark mode, RTL, and roles",

@@ -1,24 +1,56 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { App, Button, Collapse, ConfigProvider, Segmented, Switch, Tooltip } from 'antd';
+import {
+  App,
+  Avatar,
+  Button,
+  Collapse,
+  Drawer,
+  Input,
+  Progress,
+  Segmented,
+  Switch,
+  Tag,
+  Tooltip,
+} from 'antd';
 import {
   ApiOutlined,
   AppstoreOutlined,
+  ArrowRightOutlined,
+  ArrowUpOutlined,
   BgColorsOutlined,
+  BugOutlined,
+  CalendarOutlined,
   CheckOutlined,
+  CodeOutlined,
   CopyOutlined,
   ExperimentOutlined,
+  FileProtectOutlined,
+  FolderOutlined,
+  FormOutlined,
   GithubOutlined,
   GlobalOutlined,
+  KeyOutlined,
+  LineChartOutlined,
+  MailOutlined,
+  MenuOutlined,
+  MessageOutlined,
   MoonOutlined,
-  RightOutlined,
+  ProjectOutlined,
+  RocketOutlined,
   SafetyCertificateOutlined,
+  SearchOutlined,
+  ShoppingOutlined,
   SunOutlined,
+  TeamOutlined,
   ThunderboltOutlined,
+  UserOutlined,
 } from '@ant-design/icons';
 import logoIcon from '@/assets/logo/logo-icon.png';
+import Sparkline from '@/components/Sparkline';
 import { APP_LINKS, APP_NAME, APP_VERSION } from '@/config/appInfo';
 import { useThemeMode } from '@/context/useThemeMode';
+import { PRIMARY_PRESETS, RADIUS_PRESETS } from '@/context/theme-mode-context';
 import './landing.css';
 
 /* ---------------------------------------------------------------------------
@@ -29,32 +61,39 @@ import './landing.css';
  * crawlable copy at the root URL instead of a redirect, plus internal links to
  * every route, which is what lets the demo pages themselves be found.
  *
- * The numbers below are measured, not aspirational. Update them with the
- * README badges when you cut a release (see RELEASING.md).
+ * The page follows the app theme, so the screenshots, the theming playground,
+ * and the demo all agree. The numbers below are measured, not aspirational.
+ * Update them with the README badges when you cut a release (see RELEASING.md).
  * ------------------------------------------------------------------------- */
 const FACTS = [
-  { value: '28', label: 'ready made pages' },
-  { value: '346 kB', label: 'first load, gzipped' },
-  { value: '3', label: 'languages, RTL included' },
-  { value: '116', label: 'tests in the suite' },
+  { value: '28', label: 'Ready made pages' },
+  { value: '337 kB', label: 'First load, gzipped' },
+  { value: '3', label: 'Languages, RTL included' },
+  { value: '119', label: 'Tests in the suite' },
 ];
 
-/**
- * The hero and the closing call to action sit on navy in both themes. antd
- * draws a ghost button's text and border in `colorBgContainer`, which is white
- * in light mode but near black in dark mode, so on navy the button vanished.
- * These sections pin the ghost colours instead of relying on the page theme.
- */
-const ON_NAVY = {
-  components: {
-    Button: {
-      defaultGhostColor: '#ffffff',
-      defaultGhostBorderColor: 'rgba(255, 255, 255, 0.55)',
-    },
-  },
-};
+/** The trend line on the floating revenue card in the hero. */
+const SPARK = [12, 15, 13, 18, 17, 22, 20, 26, 24, 29, 27, 33, 31, 38];
 
 const INSTALL = 'npx degit shehari007/vitedash-vite-antd-dashboard-template my-dashboard';
+
+const NAV_LINKS = [
+  { href: '#features', label: 'Features' },
+  { href: '#apps', label: 'Apps' },
+  { href: '#theming', label: 'Theming' },
+  { href: '#pages', label: 'Pages' },
+  { href: '#faq', label: 'FAQ' },
+];
+
+const STACK = [
+  ['React', '19', 'UI library'],
+  ['Vite', '8', 'Build tool and dev server'],
+  ['Ant Design', '6', 'Components and theming'],
+  ['React Router', '7', 'Routing, lazy loaded pages'],
+  ['Recharts', '3', 'Charts that follow the theme'],
+  ['i18next', '27', 'Translations and right to left'],
+  ['Vitest', '5', 'Unit and component tests'],
+];
 
 const FEATURES = [
   {
@@ -75,11 +114,11 @@ const FEATURES = [
   {
     icon: <BgColorsOutlined />,
     title: 'Light, dark, and your brand',
-    text: 'Themed through the Ant Design token system rather than CSS overrides. Pick a primary colour, radius, and density, and everything follows.',
+    text: 'Themed through Ant Design tokens rather than CSS overrides. Pick a primary colour, radius, and density, and everything follows.',
   },
   {
     icon: <GlobalOutlined />,
-    title: 'Three languages, right to left included',
+    title: 'Three languages, right to left',
     text: 'English, Spanish, and Arabic out of the box. Arabic mirrors the whole layout, sidebar and charts included.',
   },
   {
@@ -92,41 +131,49 @@ const FEATURES = [
 const APPS = {
   chat: {
     title: 'Chat',
+    icon: <MessageOutlined />,
     to: '/dashboard/chat',
-    image: '/screens/chat.jpg',
+    image: 'chat',
+    lead: 'Direct messages and group channels with the details that make chat feel real.',
     points: [
-      'Direct messages and group channels',
       'Reactions, replies, edit, and delete',
       'Typing indicator and read receipts',
       'Real file attachments with image previews',
+      'Contact details panel and pinned threads',
     ],
   },
   mail: {
     title: 'Mail',
+    icon: <MailOutlined />,
     to: '/dashboard/mail',
-    image: '/screens/mail.jpg',
+    image: 'mail',
+    lead: 'A three pane inbox with folders, labels, and a reading pane that keeps your place.',
     points: [
       'Folders, labels, stars, and search',
       'Bulk select, archive, spam, and trash',
-      'Reading pane with reply and forward',
+      'Reply and forward from the reading pane',
       'Compose with validated recipients',
     ],
   },
   kanban: {
     title: 'Kanban',
+    icon: <ProjectOutlined />,
     to: '/dashboard/kanban',
-    image: '/screens/kanban.jpg',
+    image: 'kanban',
+    lead: 'A board that works with a mouse, a finger, or a keyboard, with no drag and drop library.',
     points: [
-      'Native drag and drop, no library',
+      'Native drag and drop between columns',
       'Keyboard friendly "Move to" menu',
       'Priorities, assignees, and due dates',
       'Work in progress limits per column',
     ],
   },
   files: {
-    title: 'File Manager',
+    title: 'File manager',
+    icon: <FolderOutlined />,
     to: '/dashboard/files',
-    image: '/screens/files.jpg',
+    image: 'files',
+    lead: 'Folders, uploads, and a storage meter, all running in the browser with no backend.',
     points: [
       'Storage meter by file type',
       'Folders, list and grid views',
@@ -139,6 +186,7 @@ const APPS = {
 const PAGE_GROUPS = [
   {
     title: 'Dashboards',
+    icon: <LineChartOutlined />,
     links: [
       ['Dashboard', '/dashboard/home'],
       ['Analytics', '/dashboard/analytics'],
@@ -147,6 +195,7 @@ const PAGE_GROUPS = [
   },
   {
     title: 'Apps',
+    icon: <AppstoreOutlined />,
     links: [
       ['Chat', '/dashboard/chat'],
       ['Mail', '/dashboard/mail'],
@@ -157,6 +206,7 @@ const PAGE_GROUPS = [
   },
   {
     title: 'Management',
+    icon: <TeamOutlined />,
     links: [
       ['Users', '/dashboard/users'],
       ['Roles and permissions', '/dashboard/roles'],
@@ -167,6 +217,7 @@ const PAGE_GROUPS = [
   },
   {
     title: 'Account',
+    icon: <UserOutlined />,
     links: [
       ['Profile', '/dashboard/profile'],
       ['Settings', '/dashboard/settings'],
@@ -176,6 +227,7 @@ const PAGE_GROUPS = [
   },
   {
     title: 'Templates',
+    icon: <FormOutlined />,
     links: [
       ['Forms and wizard', '/dashboard/forms'],
       ['Pricing', '/dashboard/pricing'],
@@ -185,6 +237,7 @@ const PAGE_GROUPS = [
   },
   {
     title: 'Auth and errors',
+    icon: <KeyOutlined />,
     links: [
       ['Sign in', '/signin'],
       ['Sign up', '/signup'],
@@ -194,14 +247,11 @@ const PAGE_GROUPS = [
   },
 ];
 
-const STACK = [
-  ['React', '19', 'UI library'],
-  ['Vite', '8', 'Build tool and dev server'],
-  ['Ant Design', '6', 'Component library and theming'],
-  ['React Router', '7', 'Routing with lazy loaded pages'],
-  ['Recharts', '3', 'Charts that follow the theme'],
-  ['i18next', '27', 'Translations and right to left'],
-  ['Vitest', '5', 'Unit and component tests'],
+const DX_POINTS = [
+  { icon: <CodeOutlined />, text: 'Plain JavaScript and JSX, no state library, no build magic' },
+  { icon: <ApiOutlined />, text: 'Services return API shaped data, so fetch drops straight in' },
+  { icon: <BugOutlined />, text: 'ESLint with jsx-a11y, Prettier, and Vitest in one command' },
+  { icon: <RocketOutlined />, text: 'Vercel, Netlify, and Docker with nginx configs included' },
 ];
 
 const FAQ = [
@@ -231,12 +281,114 @@ const FAQ = [
   },
 ];
 
+/* The code sample, tokenised by hand so it needs no highlighter library.
+ * Each line is a list of [className, text] pairs; an empty class is plain. */
+const CODE_LINES = [
+  [['c', '// Before: a mock array, filtered and paged locally']],
+  [
+    ['k', 'export const '],
+    ['f', 'getProducts'],
+    ['', ' = '],
+    ['k', 'async'],
+    ['', ' (params) => {'],
+  ],
+  [
+    ['', '  '],
+    ['k', 'await '],
+    ['f', 'delay'],
+    ['', '('],
+    ['n', '500'],
+    ['', ');'],
+  ],
+  [['c', '  // filter, sort, and page PRODUCTS']],
+  [
+    ['', '  '],
+    ['k', 'return'],
+    ['', ' { items, total };'],
+  ],
+  [['', '};']],
+  [],
+  [['c', '// After: your API, same shape, pages unchanged']],
+  [
+    ['k', 'export const '],
+    ['f', 'getProducts'],
+    ['', ' = (params) =>'],
+  ],
+  [
+    ['', '  apiClient.'],
+    ['f', 'get'],
+    ['', '('],
+    ['s', '`/products?${'],
+    ['k', 'new '],
+    ['f', 'URLSearchParams'],
+    ['', '(params)'],
+    ['s', '}`'],
+    ['', ');'],
+  ],
+];
+
+/* FAQPage structured data, so the questions can show as rich results. Built
+ * from the same array the accordion renders, so the two never disagree. */
+const FAQ_SCHEMA = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQ.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+});
+
+/** The browser frame around every screenshot. Decorative chrome only. */
+const Shot = ({ src, alt, priority = false, className = '' }) => (
+  <figure className={`lp-shot ${className}`}>
+    <div className="lp-shot__bar" aria-hidden="true">
+      <span />
+      <span />
+      <span />
+      <i>vitedash.msyb.dev</i>
+    </div>
+    <img
+      src={src}
+      width={1440}
+      height={900}
+      alt={alt}
+      loading={priority ? 'eager' : 'lazy'}
+      decoding="async"
+      fetchPriority={priority ? 'high' : undefined}
+    />
+  </figure>
+);
+
+const SectionHead = ({ id, index, kicker, title, sub }) => (
+  <div className="lp-head">
+    <p className="lp-kicker">
+      {index && <span className="lp-kicker__num">{index}</span>}
+      {kicker}
+    </p>
+    <h2 id={id}>{title}</h2>
+    {sub && <p className="lp-sub">{sub}</p>}
+  </div>
+);
+
 const Landing = () => {
   const { message } = App.useApp();
-  const { isDark, toggleMode } = useThemeMode();
+  const { isDark, toggleMode, primaryColor, setPrimaryColor, borderRadius, setBorderRadius } =
+    useThemeMode();
   const [app, setApp] = useState('chat');
   const [copied, setCopied] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const current = APPS[app];
+  const variant = isDark ? '-dark' : '-light';
+
+  // The bar gains a surface and a hairline once the page moves under it.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const copyInstall = async () => {
     try {
@@ -249,35 +401,54 @@ const Landing = () => {
     }
   };
 
+  const install = (
+    <div className="lp-install">
+      <span className="lp-install__prompt" aria-hidden="true">
+        $
+      </span>
+      <code>{INSTALL}</code>
+      <Tooltip title={copied ? 'Copied' : 'Copy command'}>
+        <Button
+          type="text"
+          size="small"
+          icon={copied ? <CheckOutlined /> : <CopyOutlined />}
+          onClick={copyInstall}
+          aria-label="Copy install command"
+        />
+      </Tooltip>
+    </div>
+  );
+
   return (
-    <div className="landing">
-      <a className="landing-skip" href="#main">
+    <div className="lp">
+      <a className="lp-skip" href="#main">
         Skip to content
       </a>
+      <script type="application/ld+json">{FAQ_SCHEMA}</script>
 
-      <header className="landing-nav">
-        <div className="landing-wrap landing-nav__inner">
-          <Link to="/" className="landing-brand" aria-label={`${APP_NAME} home`}>
+      <header className={`lp-nav${scrolled ? ' lp-nav--scrolled' : ''}`}>
+        <div className="lp-wrap lp-nav__inner">
+          <Link to="/" className="lp-brand" aria-label={`${APP_NAME} home`}>
             <img src={logoIcon} alt="" width={28} height={28} />
             <span>
               <b>Vite</b>
               <i>Dash</i>
             </span>
           </Link>
-          <nav aria-label="Landing page" className="landing-nav__links">
-            <a href="#features">Features</a>
-            <a href="#apps">Apps</a>
-            <a href="#pages">Pages</a>
-            <a href="#faq">FAQ</a>
+          <nav aria-label="Landing page" className="lp-nav__links">
+            {NAV_LINKS.map((link) => (
+              <a key={link.href} href={link.href}>
+                {link.label}
+              </a>
+            ))}
           </nav>
-          <div className="landing-nav__actions">
+          <div className="lp-nav__actions">
             <Tooltip title={isDark ? 'Light mode' : 'Dark mode'}>
-              <Switch
-                size="small"
-                checked={isDark}
-                onChange={toggleMode}
-                checkedChildren={<MoonOutlined />}
-                unCheckedChildren={<SunOutlined />}
+              <Button
+                type="text"
+                className="lp-icon-btn"
+                icon={isDark ? <SunOutlined /> : <MoonOutlined />}
+                onClick={toggleMode}
                 aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
               />
             </Tooltip>
@@ -287,37 +458,507 @@ const Landing = () => {
               target="_blank"
               rel="noopener noreferrer"
               icon={<GithubOutlined />}
-              className="landing-nav__github"
+              className="lp-nav__github"
             >
               GitHub
             </Button>
-            <Link to="/dashboard/home">
+            <Link to="/dashboard/home" className="lp-nav__demo">
               <Button type="primary">Live demo</Button>
             </Link>
+            <Button
+              type="text"
+              className="lp-icon-btn lp-nav__menu"
+              icon={<MenuOutlined />}
+              onClick={() => setMenuOpen(true)}
+              aria-label="Open menu"
+              aria-expanded={menuOpen}
+            />
           </div>
         </div>
       </header>
 
+      <Drawer
+        open={menuOpen}
+        onClose={() => setMenuOpen(false)}
+        placement="right"
+        size={300}
+        title={APP_NAME}
+        rootClassName="lp-drawer"
+      >
+        <nav aria-label="Landing page, mobile" className="lp-drawer__links">
+          {NAV_LINKS.map((link) => (
+            <a key={link.href} href={link.href} onClick={() => setMenuOpen(false)}>
+              {link.label}
+              <ArrowRightOutlined />
+            </a>
+          ))}
+        </nav>
+        <div className="lp-drawer__actions">
+          <Link to="/dashboard/home">
+            <Button type="primary" block size="large">
+              Open the live demo
+            </Button>
+          </Link>
+          <Button
+            block
+            size="large"
+            href={APP_LINKS.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            icon={<GithubOutlined />}
+          >
+            View on GitHub
+          </Button>
+        </div>
+      </Drawer>
+
       <main id="main">
-        <ConfigProvider theme={ON_NAVY}>
-          <section className="landing-hero" aria-labelledby="landing-title">
-            <div className="landing-wrap landing-hero__grid">
-              <div className="landing-hero__copy">
-                <p className="landing-eyebrow">
-                  Free and open source · MIT licensed · v{APP_VERSION}
-                </p>
-                <h1 id="landing-title">
-                  Free React admin dashboard template, built with <em>Vite</em> and{' '}
-                  <em>Ant Design</em>
-                </h1>
-                <p className="landing-lead">
+        {/* ------------------------------------------------------------ Hero */}
+        <section className="lp-hero" aria-labelledby="lp-title">
+          <div className="lp-wrap">
+            <a
+              className="lp-pill"
+              href={`${APP_LINKS.github}/blob/main/CHANGELOG.md`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span className="lp-pill__tag">v{APP_VERSION}</span>
+              React 19, Vite 8 and Ant Design 6
+              <ArrowRightOutlined />
+            </a>
+
+            <div className="lp-hero__split">
+              <h1 id="lp-title">
+                Free React admin dashboard template,{' '}
+                <span className="lp-hero__muted">built with Vite and Ant&nbsp;Design.</span>
+              </h1>
+              <div className="lp-hero__aside">
+                <p className="lp-lead">
                   ViteDash gives you 28 production ready pages, chat and mail apps, a real data
                   layer, roles and permissions, dark mode, and right to left support. Clone it, swap
                   the mock services for your API, and ship.
                 </p>
-                <div className="landing-cta">
+                <div className="lp-cta">
                   <Link to="/dashboard/home">
                     <Button type="primary" size="large" icon={<AppstoreOutlined />}>
+                      Open the live demo
+                    </Button>
+                  </Link>
+                  <Button
+                    size="large"
+                    href={APP_LINKS.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    icon={<GithubOutlined />}
+                  >
+                    Star on GitHub
+                  </Button>
+                </div>
+                <p className="lp-hero__meta">
+                  <FileProtectOutlined aria-hidden="true" /> MIT licensed
+                  <span aria-hidden="true">·</span> No sign up
+                  <span aria-hidden="true">·</span> No paid tier
+                </p>
+              </div>
+            </div>
+
+            {/* The stage: a flat brand block with the slanted edge of the logo's
+                strokes. The product rises out of it, and the two cards floating
+                on it are real markup, not part of the picture. */}
+            <div className="lp-stage">
+              <Shot
+                priority
+                className="lp-stage__shot"
+                src={`/screens/dashboard${variant}.jpg`}
+                alt="The ViteDash React admin dashboard with KPI cards, a revenue chart, sales by channel, and recent orders"
+              />
+              <div className="lp-float lp-float--kpi" aria-hidden="true">
+                <span className="lp-float__label">Revenue, last 30 days</span>
+                <span className="lp-float__row">
+                  <strong>$235,408</strong>
+                  <span className="lp-float__trend vd-tone--green">
+                    <ArrowUpOutlined /> 18.2%
+                  </span>
+                </span>
+                <Sparkline data={SPARK} color={primaryColor} width={190} height={40} />
+              </div>
+              <div className="lp-float lp-float--toast" aria-hidden="true">
+                <span className="lp-float__icon vd-tone--blue">
+                  <ShoppingOutlined />
+                </span>
+                <span className="lp-float__text">
+                  <strong>New order received</strong>
+                  <span>ORD-1043 for $1,280.00</span>
+                </span>
+                <span className="lp-float__time">2m</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ----------------------------------------------------------- Facts */}
+        <section className="lp-facts-band" aria-label="At a glance">
+          <div className="lp-wrap">
+            <ul className="lp-facts">
+              {FACTS.map((fact) => (
+                <li key={fact.label}>
+                  <strong>{fact.value}</strong>
+                  <span>{fact.label}</span>
+                </li>
+              ))}
+            </ul>
+            <ul className="lp-stackline" aria-label="Built with">
+              {STACK.map(([name, version]) => (
+                <li key={name}>
+                  {name} <span>{version}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* -------------------------------------------------------- Features */}
+        <section id="features" className="lp-section" aria-labelledby="features-title">
+          <div className="lp-wrap lp-features-layout">
+            <div className="lp-features-layout__head">
+              <SectionHead
+                id="features-title"
+                index="01"
+                kicker="Why this template"
+                title="Everything an admin app needs on day two"
+                sub="Most free dashboard templates give you pages. This one also gives you the plumbing every real admin panel ends up needing."
+              />
+              <Link to="/dashboard/home" className="lp-arrow-link">
+                See it running <ArrowRightOutlined />
+              </Link>
+            </div>
+            <ul className="lp-features">
+              {FEATURES.map((feature) => (
+                <li key={feature.title}>
+                  <span className="lp-features__icon" aria-hidden="true">
+                    {feature.icon}
+                  </span>
+                  <h3>{feature.title}</h3>
+                  <p>{feature.text}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* ------------------------------------------------------------ Apps */}
+        <section id="apps" className="lp-section lp-section--alt" aria-labelledby="apps-title">
+          <div className="lp-wrap">
+            <SectionHead
+              id="apps-title"
+              index="02"
+              kicker="Built in apps"
+              title="Working apps, not static mockups"
+              sub="Every app runs on local state, so you can click through the whole flow in the demo. Point the service layer at your backend and they are yours."
+            />
+            <div className="lp-apps__tabs">
+              <Segmented
+                value={app}
+                onChange={setApp}
+                size="large"
+                options={Object.entries(APPS).map(([key, item]) => ({
+                  value: key,
+                  label: (
+                    <span className="lp-apps__tab">
+                      {item.icon}
+                      {item.title}
+                    </span>
+                  ),
+                }))}
+              />
+            </div>
+            <div className="lp-app">
+              <div className="lp-app__copy">
+                <h3>{current.title}</h3>
+                <p>{current.lead}</p>
+                <ul>
+                  {current.points.map((point) => (
+                    <li key={point}>
+                      <span className="lp-check" aria-hidden="true">
+                        <CheckOutlined />
+                      </span>
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+                <Link to={current.to}>
+                  <Button icon={<ArrowRightOutlined />} iconPlacement="end">
+                    Open {current.title.toLowerCase()}
+                  </Button>
+                </Link>
+              </div>
+              <Shot
+                src={`/screens/${current.image}${variant}.jpg`}
+                alt={`The ${current.title} app in ViteDash`}
+              />
+            </div>
+          </div>
+        </section>
+
+        {/* --------------------------------------------------------- Theming */}
+        <section id="theming" className="lp-section" aria-labelledby="theming-title">
+          <div className="lp-wrap lp-theming">
+            <div>
+              <SectionHead
+                id="theming-title"
+                index="03"
+                kicker="Theming"
+                title="Make it yours in one click"
+                sub="Colour, corner radius, and mode are Ant Design tokens, so one change restyles every component on every page. Try it: this whole page follows, and your pick carries into the demo."
+              />
+              <div className="lp-controls">
+                <div className="lp-control">
+                  <span className="lp-control__label" id="lp-color-label">
+                    Primary colour
+                  </span>
+                  <div className="lp-swatches" role="radiogroup" aria-labelledby="lp-color-label">
+                    {PRIMARY_PRESETS.map((preset) => {
+                      const active = preset.color.toLowerCase() === primaryColor.toLowerCase();
+                      return (
+                        <button
+                          key={preset.key}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          aria-label={preset.name}
+                          title={preset.name}
+                          className={`lp-swatch${active ? ' lp-swatch--active' : ''}`}
+                          style={{ '--swatch': preset.color }}
+                          onClick={() => setPrimaryColor(preset.color)}
+                        >
+                          {active && <CheckOutlined />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                <div className="lp-control">
+                  <span className="lp-control__label">Corner radius</span>
+                  <Segmented
+                    value={borderRadius}
+                    onChange={setBorderRadius}
+                    options={RADIUS_PRESETS.map((value) => ({ value, label: `${value}px` }))}
+                  />
+                </div>
+                <div className="lp-control">
+                  <span className="lp-control__label">Mode</span>
+                  <Segmented
+                    value={isDark ? 'dark' : 'light'}
+                    onChange={(value) => value !== (isDark ? 'dark' : 'light') && toggleMode()}
+                    options={[
+                      { value: 'light', label: 'Light', icon: <SunOutlined /> },
+                      { value: 'dark', label: 'Dark', icon: <MoonOutlined /> },
+                    ]}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* A live preview built from the real components, not a picture. */}
+            <div className="lp-preview" aria-label="Live theme preview">
+              <div className="lp-preview__top">
+                <div>
+                  <span className="lp-preview__eyebrow">Revenue this month</span>
+                  <strong className="lp-preview__value">$48,290</strong>
+                </div>
+                <Tag color="success" variant="filled">
+                  +12.4%
+                </Tag>
+              </div>
+              <Progress percent={68} showInfo={false} />
+              <div className="lp-preview__row">
+                <Input prefix={<SearchOutlined />} placeholder="Search customers" />
+                <Button type="primary">Invite</Button>
+              </div>
+              <div className="lp-preview__row lp-preview__row--between">
+                <Avatar.Group>
+                  <Avatar style={{ background: '#be185d' }}>EW</Avatar>
+                  <Avatar style={{ background: '#0f766e' }}>LC</Avatar>
+                  <Avatar style={{ background: '#a16207' }}>AM</Avatar>
+                </Avatar.Group>
+                <span className="lp-preview__switch">
+                  Notify team <Switch size="small" defaultChecked aria-label="Notify team" />
+                </span>
+              </div>
+              <div className="lp-preview__row">
+                <Segmented
+                  block
+                  options={['Day', 'Week', 'Month']}
+                  defaultValue="Week"
+                  style={{ flex: 1 }}
+                />
+              </div>
+              <div className="lp-preview__row lp-preview__row--between">
+                <span className="lp-preview__meta">
+                  <CalendarOutlined /> Updated 2 minutes ago
+                </span>
+                <Button size="small" type="link">
+                  View report
+                </Button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ----------------------------------------------------------- Pages */}
+        <section id="pages" className="lp-section lp-section--alt" aria-labelledby="pages-title">
+          <div className="lp-wrap">
+            <SectionHead
+              id="pages-title"
+              index="04"
+              kicker="What is inside"
+              title="28 pages, every one of them live"
+              sub="Each link opens the real page in the demo. Nothing here is a screenshot."
+            />
+            <div className="lp-pages">
+              {PAGE_GROUPS.map((group) => (
+                <div key={group.title} className="lp-pages__group">
+                  <h3>
+                    <span className="lp-pages__icon" aria-hidden="true">
+                      {group.icon}
+                    </span>
+                    {group.title}
+                    <span className="lp-pages__count">{group.links.length}</span>
+                  </h3>
+                  <ul>
+                    {group.links.map(([label, to]) => (
+                      <li key={to}>
+                        <Link to={to}>
+                          {label}
+                          <ArrowRightOutlined aria-hidden="true" />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* -------------------------------------------------------------- DX */}
+        <section className="lp-section" aria-labelledby="dx-title">
+          <div className="lp-wrap lp-dx">
+            <div>
+              <SectionHead
+                id="dx-title"
+                index="05"
+                kicker="Developer experience"
+                title="Readable code you can own on day one"
+                sub="If this is your first React project, you can still read every file in it. Each service returns data shaped like a real response, so connecting your backend is a one function change."
+              />
+              <ul className="lp-dx__points">
+                {DX_POINTS.map((point) => (
+                  <li key={point.text}>
+                    <span className="lp-dx__icon" aria-hidden="true">
+                      {point.icon}
+                    </span>
+                    {point.text}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="lp-code" aria-label="Example: replacing a mock service with fetch">
+              <div className="lp-code__bar">
+                <span className="lp-code__file">src/services/catalogService.js</span>
+                <span className="lp-code__lang">JS</span>
+              </div>
+              <pre>
+                <code>
+                  {CODE_LINES.map((line, index) => (
+                    <span key={index} className="lp-code__line">
+                      {line.map(([kind, text], part) =>
+                        kind ? (
+                          <span key={part} className={kind}>
+                            {text}
+                          </span>
+                        ) : (
+                          text
+                        )
+                      )}
+                      {'\n'}
+                    </span>
+                  ))}
+                </code>
+              </pre>
+              <table className="lp-stack">
+                <caption className="vd-visually-hidden">Libraries used by ViteDash</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Library</th>
+                    <th scope="col">Version</th>
+                    <th scope="col">Used for</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {STACK.map(([name, version, role]) => (
+                    <tr key={name}>
+                      <th scope="row">{name}</th>
+                      <td>{version}</td>
+                      <td>{role}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        {/* ------------------------------------------------------------- FAQ */}
+        <section id="faq" className="lp-section lp-section--alt" aria-labelledby="faq-title">
+          <div className="lp-wrap lp-faq">
+            <div>
+              <SectionHead
+                id="faq-title"
+                index="06"
+                kicker="FAQ"
+                title="Questions people ask"
+                sub="Something else on your mind? Open an issue on GitHub and it will get an answer."
+              />
+              <Button
+                href={`${APP_LINKS.github}/issues`}
+                target="_blank"
+                rel="noopener noreferrer"
+                icon={<GithubOutlined />}
+              >
+                Ask on GitHub
+              </Button>
+            </div>
+            <Collapse
+              accordion
+              size="large"
+              defaultActiveKey={['0']}
+              expandIconPlacement="end"
+              items={FAQ.map((item, index) => ({
+                key: String(index),
+                label: <h3 className="lp-faq__q">{item.q}</h3>,
+                children: <p>{item.a}</p>,
+              }))}
+            />
+          </div>
+        </section>
+
+        {/* ----------------------------------------------------------- Final */}
+        <section className="lp-final" aria-labelledby="final-title">
+          <div className="lp-wrap">
+            <div className="lp-final__card">
+              <div className="lp-final__copy">
+                <span className="lp-final__mark" aria-hidden="true">
+                  <img src={logoIcon} alt="" width={30} height={30} />
+                </span>
+                <h2 id="final-title">Start your dashboard in five minutes</h2>
+                <p>Clone it, run it, and replace the mock services when your API is ready.</p>
+              </div>
+              <div className="lp-final__actions">
+                <div className="lp-cta">
+                  <Link to="/dashboard/home">
+                    <Button size="large" className="lp-btn-invert">
                       Open the live demo
                     </Button>
                   </Link>
@@ -328,239 +969,41 @@ const Landing = () => {
                     target="_blank"
                     rel="noopener noreferrer"
                     icon={<GithubOutlined />}
+                    className="lp-btn-ghost"
                   >
-                    Star on GitHub
+                    View the source
                   </Button>
                 </div>
-                <div className="landing-install">
-                  <code>{INSTALL}</code>
-                  <Button
-                    type="text"
-                    size="small"
-                    icon={copied ? <CheckOutlined /> : <CopyOutlined />}
-                    onClick={copyInstall}
-                    aria-label="Copy install command"
-                  />
-                </div>
-              </div>
-
-              <figure className="landing-shot landing-hero__shot">
-                <div className="landing-shot__bar" aria-hidden="true">
-                  <span />
-                  <span />
-                  <span />
-                </div>
-                <img
-                  src="/screens/dashboard-dark.jpg"
-                  width={1440}
-                  height={900}
-                  alt="The ViteDash React admin dashboard in dark mode, with KPI cards, a revenue chart, and recent orders"
-                  fetchPriority="high"
-                />
-              </figure>
-            </div>
-
-            <div className="landing-wrap">
-              <ul className="landing-facts" aria-label="At a glance">
-                {FACTS.map((fact) => (
-                  <li key={fact.label}>
-                    <strong>{fact.value}</strong>
-                    <span>{fact.label}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </section>
-        </ConfigProvider>
-
-        <section id="features" className="landing-section" aria-labelledby="features-title">
-          <div className="landing-wrap">
-            <p className="landing-kicker">Why this template</p>
-            <h2 id="features-title">Everything an admin app needs on day two</h2>
-            <p className="landing-sub">
-              Most free dashboard templates give you pages. This one also gives you the plumbing
-              every real admin panel ends up needing.
-            </p>
-            <ul className="landing-features">
-              {FEATURES.map((feature) => (
-                <li key={feature.title}>
-                  <span className="landing-features__icon" aria-hidden="true">
-                    {feature.icon}
-                  </span>
-                  <div>
-                    <h3>{feature.title}</h3>
-                    <p>{feature.text}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        <section
-          id="apps"
-          className="landing-section landing-section--alt"
-          aria-labelledby="apps-title"
-        >
-          <div className="landing-wrap">
-            <p className="landing-kicker">Built in apps</p>
-            <h2 id="apps-title">Working apps, not static mockups</h2>
-            <p className="landing-sub">
-              Every app runs on local state, so you can click through the whole flow in the demo.
-              Point the service layer at your backend and they are yours.
-            </p>
-            <Segmented
-              value={app}
-              onChange={setApp}
-              options={Object.entries(APPS).map(([key, item]) => ({
-                value: key,
-                label: item.title,
-              }))}
-              size="large"
-              style={{ marginBottom: 24 }}
-            />
-            <div className="landing-app">
-              <figure className="landing-shot">
-                <div className="landing-shot__bar" aria-hidden="true">
-                  <span />
-                  <span />
-                  <span />
-                </div>
-                <img
-                  src={current.image}
-                  width={1440}
-                  height={900}
-                  loading="lazy"
-                  decoding="async"
-                  alt={`The ${current.title} app in ViteDash`}
-                />
-              </figure>
-              <div className="landing-app__copy">
-                <h3>{current.title}</h3>
-                <ul>
-                  {current.points.map((point) => (
-                    <li key={point}>
-                      <CheckOutlined aria-hidden="true" /> {point}
-                    </li>
-                  ))}
-                </ul>
-                <Link to={current.to} className="landing-link">
-                  Open {current.title} <RightOutlined />
-                </Link>
+                {install}
               </div>
             </div>
           </div>
         </section>
-
-        <section id="pages" className="landing-section" aria-labelledby="pages-title">
-          <div className="landing-wrap">
-            <p className="landing-kicker">What is inside</p>
-            <h2 id="pages-title">28 pages, every one of them live</h2>
-            <p className="landing-sub">
-              Each link opens the real page in the demo. Nothing here is a screenshot.
-            </p>
-            <div className="landing-pages">
-              {PAGE_GROUPS.map((group) => (
-                <div key={group.title}>
-                  <h3>{group.title}</h3>
-                  <ul>
-                    {group.links.map(([label, to]) => (
-                      <li key={to}>
-                        <Link to={to}>{label}</Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="landing-section landing-section--alt" aria-labelledby="stack-title">
-          <div className="landing-wrap landing-split">
-            <div>
-              <p className="landing-kicker">Tech stack</p>
-              <h2 id="stack-title">A modern React stack, kept current</h2>
-              <p className="landing-sub">
-                Plain JavaScript and JSX, no state management library, and no build magic. If this
-                is your first React project, you can read every file in it.
-              </p>
-            </div>
-            <table className="landing-stack">
-              <caption className="vd-visually-hidden">Libraries used by ViteDash</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Library</th>
-                  <th scope="col">Version</th>
-                  <th scope="col">Used for</th>
-                </tr>
-              </thead>
-              <tbody>
-                {STACK.map(([name, version, role]) => (
-                  <tr key={name}>
-                    <th scope="row">{name}</th>
-                    <td>{version}</td>
-                    <td>{role}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section id="faq" className="landing-section" aria-labelledby="faq-title">
-          <div className="landing-wrap landing-faq">
-            <p className="landing-kicker">FAQ</p>
-            <h2 id="faq-title">Questions people ask</h2>
-            <Collapse
-              accordion
-              defaultActiveKey={['0']}
-              items={FAQ.map((item, index) => ({
-                key: String(index),
-                label: <h3 className="landing-faq__q">{item.q}</h3>,
-                children: <p>{item.a}</p>,
-              }))}
-            />
-          </div>
-        </section>
-
-        <ConfigProvider theme={ON_NAVY}>
-          <section className="landing-final" aria-labelledby="final-title">
-            <div className="landing-wrap">
-              <h2 id="final-title">Start your dashboard in five minutes</h2>
-              <p>Clone it, run it, and replace the mock services when your API is ready.</p>
-              <div className="landing-cta" style={{ justifyContent: 'center' }}>
-                <Link to="/dashboard/home">
-                  <Button type="primary" size="large">
-                    Open the live demo
-                  </Button>
-                </Link>
-                <Button
-                  size="large"
-                  ghost
-                  href={APP_LINKS.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  icon={<GithubOutlined />}
-                >
-                  View the source
-                </Button>
-              </div>
-            </div>
-          </section>
-        </ConfigProvider>
       </main>
 
-      <footer className="landing-footer">
-        <div className="landing-wrap landing-footer__inner">
-          <span>
-            © {new Date().getFullYear()} {APP_NAME}. MIT licensed. Built by{' '}
-            <a href={APP_LINKS.author} target="_blank" rel="noopener noreferrer">
-              Muhammad Sheharyar Butt
-            </a>
-            .
-          </span>
-          <nav aria-label="Footer" className="landing-footer__links">
+      <footer className="lp-footer">
+        <div className="lp-wrap lp-footer__grid">
+          <div className="lp-footer__brand">
+            <Link to="/" className="lp-brand" aria-label={`${APP_NAME} home`}>
+              <img src={logoIcon} alt="" width={26} height={26} />
+              <span>
+                <b>Vite</b>
+                <i>Dash</i>
+              </span>
+            </Link>
+            <p>
+              A free, open source React admin dashboard template built with Vite and Ant Design.
+            </p>
+          </div>
+          <nav aria-label="Product" className="lp-footer__col">
+            <h2>Product</h2>
+            <Link to="/dashboard/home">Live demo</Link>
+            <a href="#features">Features</a>
+            <a href="#apps">Apps</a>
+            <a href="#pages">All pages</a>
+          </nav>
+          <nav aria-label="Resources" className="lp-footer__col">
+            <h2>Resources</h2>
             <a href={APP_LINKS.github} target="_blank" rel="noopener noreferrer">
               GitHub
             </a>
@@ -571,9 +1014,34 @@ const Landing = () => {
             >
               Changelog
             </a>
-            <Link to="/dashboard/home">Live demo</Link>
-            <Link to="/signin">Sign in</Link>
+            <a href={`${APP_LINKS.github}/issues`} target="_blank" rel="noopener noreferrer">
+              Issues
+            </a>
+            <a
+              href={`${APP_LINKS.github}/blob/main/LICENSE`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              MIT license
+            </a>
           </nav>
+          <nav aria-label="Pages" className="lp-footer__col">
+            <h2>Pages</h2>
+            <Link to="/signin">Sign in</Link>
+            <Link to="/signup">Sign up</Link>
+            <Link to="/dashboard/pricing">Pricing</Link>
+            <Link to="/dashboard/faq">Help center</Link>
+          </nav>
+        </div>
+        <div className="lp-wrap lp-footer__bottom">
+          <span>
+            © {new Date().getFullYear()} {APP_NAME}. Built by{' '}
+            <a href={APP_LINKS.author} target="_blank" rel="noopener noreferrer">
+              Muhammad Sheharyar Butt
+            </a>
+            .
+          </span>
+          <span>v{APP_VERSION}</span>
         </div>
       </footer>
     </div>

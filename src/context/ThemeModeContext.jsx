@@ -11,8 +11,7 @@ import { getLanguageMeta } from '@/i18n';
 import {
   DEFAULT_THEME,
   FONT_FAMILY,
-  SIDER_BG,
-  SIDER_BG_ELEVATED,
+  SURFACES,
   ThemeModeContext,
   hexToRgba,
 } from './theme-mode-context';
@@ -82,6 +81,11 @@ const ThemeCssVars = () => {
       '--vd-radius': `${token.borderRadius}px`,
       '--vd-radius-lg': `${token.borderRadiusLG}px`,
       '--vd-shadow': token.boxShadowTertiary,
+      '--vd-shadow-pop': token.boxShadowSecondary,
+      '--vd-primary-text': token.colorPrimaryText,
+      '--vd-primary-halo': hexToRgba(token.colorPrimary, 0.14),
+      '--vd-info': token.colorInfo,
+      '--vd-font-mono': token.fontFamilyCode,
     };
     const { style } = document.documentElement;
     Object.entries(vars).forEach(([name, value]) => style.setProperty(name, value));
@@ -117,12 +121,12 @@ export const ThemeModeProvider = ({ children }) => {
     } catch {
       /* same as above */
     }
-    // The rail is painted from CSS custom properties rather than antd tokens,
-    // so the accent bar and focus ring have to be told about a colour change.
+    // The shell's own CSS (sidebar indicator, focus rings, the landing page)
+    // reads the accent from a custom property, so it follows the customizer.
     document.documentElement.style.setProperty('--rail-accent', tokens.primaryColor);
     document.documentElement.style.setProperty(
       '--rail-selected-bg',
-      hexToRgba(tokens.primaryColor, 0.16)
+      hexToRgba(tokens.primaryColor, 0.12)
     );
   }, [tokens]);
 
@@ -174,79 +178,179 @@ export const ThemeModeProvider = ({ children }) => {
     return compact ? [base, antdTheme.compactAlgorithm] : base;
   }, [mode, compact]);
 
+  const isDark = mode === 'dark';
+  const surface = SURFACES[mode];
+  // A card radius that grows with the customizer's base radius but keeps a
+  // step above controls, so cards read as containers and inputs as controls.
+  const cardRadius = borderRadius === 0 ? 0 : borderRadius + 4;
+
+  const themeConfig = useMemo(
+    () => ({
+      algorithm,
+      token: {
+        colorPrimary: primaryColor,
+        colorInfo: primaryColor,
+        colorSuccess: '#30a46c',
+        colorWarning: '#f5a524',
+        colorError: '#e5484d',
+        colorLink: primaryColor,
+        colorTextBase: surface.text,
+        colorBgLayout: surface.panel,
+        colorBgContainer: surface.card,
+        colorBgElevated: isDark ? '#1b1e24' : '#ffffff',
+        colorBorder: surface.borderStrong,
+        colorBorderSecondary: surface.border,
+        colorSplit: surface.border,
+        borderRadius,
+        fontFamily: FONT_FAMILY,
+        fontFamilyCode:
+          "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace",
+        fontWeightStrong: 600,
+        controlHeight: 34,
+        motion: !reducedMotion,
+        boxShadow: isDark
+          ? '0 16px 40px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.06)'
+          : '0 16px 40px -12px rgba(16, 24, 40, 0.18), 0 2px 6px -1px rgba(16, 24, 40, 0.06)',
+        boxShadowSecondary: isDark
+          ? '0 16px 40px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.06)'
+          : '0 16px 40px -12px rgba(16, 24, 40, 0.18), 0 2px 6px -1px rgba(16, 24, 40, 0.06)',
+        boxShadowTertiary: isDark
+          ? '0 1px 2px 0 rgba(0, 0, 0, 0.4)'
+          : '0 1px 2px 0 rgba(16, 24, 40, 0.04), 0 1px 3px 0 rgba(16, 24, 40, 0.03)',
+      },
+      components: {
+        Layout: {
+          bodyBg: surface.canvas,
+          siderBg: surface.canvas,
+          headerBg: 'transparent',
+          headerPadding: '0 16px',
+          headerHeight: 60,
+          footerBg: 'transparent',
+        },
+        Menu: {
+          /* -- Geometry. These four produce an icon centre of 40px in both
+             states, see the identity in theme-mode-context.js. The fifth
+             primitive is the Menu prop inlineIndent={24}. -------------- */
+          itemMarginInline: 8,
+          iconSize: 16,
+          // Must stay >= iconSize: the collapsed rule only overrides the
+          // icon's font-size, not its min-width, so a larger iconSize would
+          // widen the glyph box past what the centring calc() assumes.
+          collapsedIconSize: 16,
+          itemHeight: 36,
+          itemMarginBlock: 2,
+          // Leave at 0. Any non-zero value flips antd's internal itemWidth
+          // token to calc(100% + 1px), the item outgrows the rail, and the
+          // collapsed centring breaks. The active marker is CSS instead.
+          activeBarWidth: 0,
+          activeBarBorderWidth: 0,
+
+          itemPaddingInline: 16,
+          // 8 rather than antd's 10 so a parent label lands at x=56, exactly
+          // where an icon-less child label lands (8 + 2*24).
+          iconMarginInlineEnd: 8,
+          itemBorderRadius: 8,
+          subMenuItemBorderRadius: 8,
+          dropdownWidth: 216,
+
+          /* -- Surface. The menu is see-through and sits on the canvas; the
+             selected row is lifted to card colour, like a tab. ---------- */
+          itemBg: 'transparent',
+          subMenuItemBg: 'transparent',
+          popupBg: isDark ? '#1b1e24' : '#ffffff',
+          itemColor: isDark ? 'rgba(236, 238, 243, 0.66)' : 'rgba(13, 19, 33, 0.68)',
+          itemHoverColor: isDark ? '#ffffff' : surface.text,
+          itemHoverBg: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(13, 19, 33, 0.045)',
+          itemActiveBg: isDark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(13, 19, 33, 0.06)',
+          itemSelectedColor: isDark ? '#ffffff' : surface.text,
+          itemSelectedBg: isDark ? 'rgba(255, 255, 255, 0.075)' : '#ffffff',
+          subMenuItemSelectedColor: isDark ? '#ffffff' : surface.text,
+          groupTitleColor: isDark ? 'rgba(236, 238, 243, 0.4)' : 'rgba(13, 19, 33, 0.42)',
+          groupTitleFontSize: 11,
+        },
+        Card: {
+          headerFontSize: 15,
+          headerHeight: 54,
+          bodyPadding: 20,
+          headerPadding: 20,
+          borderRadiusLG: cardRadius,
+        },
+        Button: {
+          fontWeight: 500,
+          primaryShadow: 'none',
+          defaultShadow: 'none',
+          dangerShadow: 'none',
+        },
+        Table: {
+          headerBg: isDark ? 'rgba(255, 255, 255, 0.025)' : '#f8f9fb',
+          headerColor: isDark ? 'rgba(236, 238, 243, 0.6)' : 'rgba(13, 19, 33, 0.6)',
+          headerSplitColor: 'transparent',
+          headerSortActiveBg: isDark ? 'rgba(255, 255, 255, 0.04)' : '#f1f3f6',
+          headerSortHoverBg: isDark ? 'rgba(255, 255, 255, 0.04)' : '#f1f3f6',
+          rowHoverBg: isDark ? 'rgba(255, 255, 255, 0.025)' : '#f8f9fb',
+          rowSelectedBg: hexToRgba(primaryColor, isDark ? 0.12 : 0.06),
+          rowSelectedHoverBg: hexToRgba(primaryColor, isDark ? 0.16 : 0.09),
+          cellPaddingBlock: 12,
+          cellFontSize: 14,
+        },
+        Input: {
+          activeShadow: `0 0 0 3px ${hexToRgba(primaryColor, 0.14)}`,
+        },
+        InputNumber: {
+          activeShadow: `0 0 0 3px ${hexToRgba(primaryColor, 0.14)}`,
+        },
+        Select: {
+          activeOutlineColor: hexToRgba(primaryColor, 0.14),
+        },
+        Segmented: {
+          trackPadding: 3,
+          itemSelectedBg: isDark ? '#2a2e36' : '#ffffff',
+          trackBg: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(13, 19, 33, 0.055)',
+        },
+        Tabs: {
+          horizontalItemGutter: 24,
+          titleFontSize: 14,
+        },
+        Breadcrumb: {
+          fontSize: 13,
+          itemColor: isDark ? 'rgba(236, 238, 243, 0.5)' : 'rgba(13, 19, 33, 0.5)',
+          lastItemColor: isDark ? 'rgba(236, 238, 243, 0.92)' : surface.text,
+          separatorMargin: 6,
+        },
+        Modal: {
+          titleFontSize: 17,
+        },
+        Dropdown: {
+          paddingBlock: 6,
+        },
+        Tag: {
+          defaultBg: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(13, 19, 33, 0.04)',
+        },
+        Typography: {
+          titleMarginBottom: '0.35em',
+        },
+        Statistic: {
+          contentFontSize: 26,
+        },
+        Avatar: {
+          // antd's -8px hides most of the second initial on small stacked
+          // avatars (kanban cards, project rows). A ring in the surface colour
+          // keeps each one distinct.
+          groupOverlapping: -5,
+          groupBorderColor: surface.card,
+        },
+      },
+    }),
+    [algorithm, primaryColor, surface, isDark, borderRadius, cardRadius, reducedMotion]
+  );
+
   return (
     <ThemeModeContext.Provider value={contextValue}>
       <ConfigProvider
         direction={direction}
         locale={ANTD_LOCALES[language] || enUS}
-        card={{ variant: 'borderless' }}
-        theme={{
-          algorithm,
-          token: {
-            colorPrimary: primaryColor,
-            borderRadius,
-            fontFamily: FONT_FAMILY,
-            motion: !reducedMotion,
-            boxShadowTertiary:
-              mode === 'dark'
-                ? '0 2px 4px 0 rgba(0, 0, 0, 0.28), 0 4px 12px 0 rgba(0, 0, 0, 0.24)'
-                : '0 2px 4px 0 rgba(0, 0, 0, 0.04), 0 4px 12px 0 rgba(0, 0, 0, 0.06)',
-          },
-          components: {
-            Layout: {
-              headerPadding: '0 16px',
-              headerHeight: 64,
-              siderBg: SIDER_BG,
-              // No triggerBg: <Sider trigger={null}> never renders a trigger
-              // element, so the token had nothing to paint.
-            },
-            Menu: {
-              /* -- Geometry. These four produce an icon centre of 40px in both
-                 states, see the identity in theme-mode-context.js. The fifth
-                 primitive is the Menu prop inlineIndent={24}. -------------- */
-              itemMarginInline: 8,
-              iconSize: 16,
-              // Must stay >= iconSize: the collapsed rule only overrides the
-              // icon's font-size, not its min-width, so a larger iconSize would
-              // widen the glyph box past what the centring calc() assumes.
-              collapsedIconSize: 16,
-              itemHeight: 36,
-              itemMarginBlock: 2,
-              // Leave at 0. Any non-zero value flips antd's internal itemWidth
-              // token to calc(100% + 1px), the item outgrows the rail, and the
-              // collapsed centring breaks. The active bar is a ::before instead.
-              activeBarWidth: 0,
-
-              /* -- Spacing ---------------------------------------------------- */
-              itemPaddingInline: 16,
-              // 8 rather than antd's 10 so a parent label lands at x=56, exactly
-              // where an icon-less child label lands (8 + 2*24). Keeps the two
-              // text columns on one axis without overriding rc-menu.
-              iconMarginInlineEnd: 8,
-              itemBorderRadius: 8,
-              subMenuItemBorderRadius: 6,
-              dropdownWidth: 216,
-
-              /* -- Dark rail. Stays dark in both app themes. ------------------ */
-              darkItemBg: SIDER_BG, // must equal Layout.siderBg or a seam shows
-              darkPopupBg: SIDER_BG_ELEVATED, // separate token from darkItemBg
-              darkSubMenuItemBg: 'transparent',
-              darkItemColor: 'rgba(255, 255, 255, 0.72)',
-              darkItemHoverColor: '#ffffff',
-              darkItemHoverBg: 'rgba(255, 255, 255, 0.06)',
-              darkItemSelectedColor: '#ffffff',
-              // Tinted rather than solid: on a solid pill a pastel glyph
-              // measured 1.8:1. At 16% over #101B34 the dimmest accent still
-              // clears 7:1 and white text clears 14:1.
-              darkItemSelectedBg: hexToRgba(primaryColor, 0.16),
-              darkGroupTitleColor: 'rgba(255, 255, 255, 0.48)',
-              darkItemDisabledColor: 'rgba(255, 255, 255, 0.28)',
-            },
-            Card: {
-              headerFontSize: 16,
-            },
-          },
-        }}
+        card={{ variant: 'outlined' }}
+        theme={themeConfig}
       >
         <AntApp>
           <ThemeCssVars />

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Button, Card, Drawer, Grid, Input, Modal, Splitter, Typography } from 'antd';
-import { FormOutlined, SearchOutlined } from '@ant-design/icons';
+import { FormOutlined, MessageOutlined, SearchOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import PageHeader from '@/components/PageHeader';
 import UserAvatar from '@/components/UserAvatar';
@@ -154,6 +154,8 @@ const Chat = () => {
       onQueryChange={setQuery}
       onSelect={select}
       unreadTotal={unreadTotal}
+      people={CHAT_PEOPLE}
+      onStartChat={startChat}
     />
   );
 
@@ -269,7 +271,7 @@ const Chat = () => {
       >
         <Input
           allowClear
-          prefix={<SearchOutlined style={{ opacity: 0.5 }} />}
+          prefix={<SearchOutlined style={{ color: 'var(--vd-text-3)' }} />}
           placeholder="Search people"
           value={contactQuery}
           onChange={(event) => setContactQuery(event.target.value)}
@@ -283,7 +285,7 @@ const Chat = () => {
         {contacts.length === 0 ? (
           <Text type="secondary">Nobody matches “{contactQuery}”.</Text>
         ) : (
-          <ul className="vd-plain-list" style={{ maxHeight: 380, overflowY: 'auto' }}>
+          <ul className="vd-plain-list chat-contacts">
             {contacts.map((person) => (
               <li key={person.id}>
                 <button
@@ -292,12 +294,13 @@ const Chat = () => {
                   onClick={() => startChat(person.id)}
                 >
                   <UserAvatar name={person.name} size={36} status={person.status} />
-                  <span style={{ minWidth: 0 }}>
+                  <span style={{ minWidth: 0, flex: 1 }}>
                     <span style={{ display: 'block', fontWeight: 500 }}>{person.name}</span>
                     <Text type="secondary" style={{ fontSize: 12 }}>
                       {person.role}
                     </Text>
                   </span>
+                  <MessageOutlined style={{ color: 'var(--vd-text-3)' }} aria-hidden="true" />
                 </button>
               </li>
             ))}

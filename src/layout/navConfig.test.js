@@ -37,8 +37,12 @@ describe('getSelectedKey', () => {
 });
 
 describe('findOpenPath', () => {
-  it('returns the owning group for a leaf', () => {
-    expect(findOpenPath('/dashboard/charts')).toEqual(['overview']);
+  it('returns the owning group for a leaf inside a group', () => {
+    expect(findOpenPath('/dashboard/errors/404')).toEqual(['error-pages']);
+  });
+
+  it('returns an empty path for a page that sits directly in a section', () => {
+    expect(findOpenPath('/dashboard/charts')).toEqual([]);
   });
 
   it('returns null for an unknown key', () => {
@@ -46,16 +50,24 @@ describe('findOpenPath', () => {
   });
 
   it('only ever returns keys that are real open keys', () => {
-    const path = findOpenPath('/dashboard/invoices');
+    const path = findOpenPath('/dashboard/errors/500');
     path.forEach((key) => expect(ROOT_KEYS).toContain(key));
   });
 });
 
-describe('buildNavItems role filtering', () => {
-  const labelsOf = (items) =>
-    items.flatMap((section) =>
-      section.children.flatMap((group) => group.children.map((c) => c.key))
+describe('buildNavItems', () => {
+  it('gives every top level page its own icon', () => {
+    const items = buildNavItems(t);
+    items.forEach((section) =>
+      section.children.forEach((entry) => expect(entry.icon).toBeTruthy())
     );
+  });
+});
+
+describe('buildNavItems role filtering', () => {
+  const keysOf = (items) =>
+    items.flatMap((entry) => [entry.key, ...(entry.children ? keysOf(entry.children) : [])]);
+  const labelsOf = keysOf;
 
   it('shows the admin only page to an admin', () => {
     const items = buildNavItems(t, { hasRole: (roles) => !roles || roles.includes(ROLES.ADMIN) });
@@ -74,12 +86,20 @@ describe('buildNavItems role filtering', () => {
 });
 
 describe('getBreadcrumbTrail', () => {
-  it('builds section, group, then page', () => {
+  it('builds section then page for a top level page', () => {
     const trail = getBreadcrumbTrail('/dashboard/products', t);
     expect(trail.map((crumb) => crumb.label)).toEqual([
-      'nav.sections.workspace',
       'nav.groups.management',
       'nav.items.products',
+    ]);
+  });
+
+  it('includes the group for a page inside one', () => {
+    const trail = getBreadcrumbTrail('/dashboard/errors/403', t);
+    expect(trail.map((crumb) => crumb.label)).toEqual([
+      'nav.sections.library',
+      'nav.groups.errorPages',
+      'nav.items.error403',
     ]);
   });
 

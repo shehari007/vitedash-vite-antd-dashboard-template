@@ -2,8 +2,9 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 // Self hosted so the first paint does not wait on fonts.googleapis.com, which
 // also keeps the app working offline and avoids sending visitor IP addresses to
-// a third party.
-import '@fontsource-variable/inter';
+// a third party. The optical size build is used so large headings get Inter's
+// display cut (tighter spacing, finer details) and small text stays readable.
+import '@fontsource-variable/inter/opsz.css';
 import App from './App.jsx';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { ThemeModeProvider } from '@/context/ThemeModeContext.jsx';

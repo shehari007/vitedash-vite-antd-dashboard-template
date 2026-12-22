@@ -1,4 +1,4 @@
-import { Button, Drawer, Divider, Segmented, Space, Tooltip, Typography, theme } from 'antd';
+import { Button, Drawer, Divider, Segmented, Space, Tooltip, Typography } from 'antd';
 import { CheckOutlined, MoonOutlined, SunOutlined, UndoOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { useThemeMode } from '@/context/useThemeMode';
@@ -39,21 +39,20 @@ const ThemeCustomizer = ({ open, onClose }) => {
     resetTheme,
   } = useThemeMode();
 
-  const {
-    token: { colorBorderSecondary },
-  } = theme.useToken();
-
   return (
     <Drawer
       open={open}
       onClose={onClose}
-      size={320}
+      size={340}
       title={
         <Space orientation="vertical" size={0}>
           <Title level={5} style={{ margin: 0 }}>
             {t('customizer.title')}
           </Title>
-          <Text type="secondary" style={{ fontSize: 12, fontWeight: 400 }}>
+          <Text
+            type="secondary"
+            style={{ display: 'block', fontSize: 12, fontWeight: 400, lineHeight: 1.45 }}
+          >
             {t('customizer.subtitle')}
           </Text>
         </Space>
@@ -77,36 +76,25 @@ const ThemeCustomizer = ({ open, onClose }) => {
       </Section>
 
       <Section label={t('customizer.primary')}>
-        <Space size={10} wrap>
+        <div className="vd-swatches">
           {PRIMARY_PRESETS.map((preset) => {
             const selected = preset.color.toLowerCase() === primaryColor.toLowerCase();
             return (
               <Tooltip key={preset.key} title={preset.name}>
                 <button
                   type="button"
+                  className={`vd-swatch${selected ? ' vd-swatch--active' : ''}`}
                   onClick={() => setPrimaryColor(preset.color)}
                   aria-label={preset.name}
                   aria-pressed={selected}
-                  style={{
-                    width: 34,
-                    height: 34,
-                    borderRadius: 10,
-                    background: preset.color,
-                    border: `2px solid ${selected ? colorBorderSecondary : 'transparent'}`,
-                    outlineOffset: 2,
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    color: '#fff',
-                  }}
+                  style={{ '--swatch': preset.color }}
                 >
                   {selected && <CheckOutlined aria-hidden="true" />}
                 </button>
               </Tooltip>
             );
           })}
-        </Space>
+        </div>
       </Section>
 
       <Section label={t('customizer.radius')}>

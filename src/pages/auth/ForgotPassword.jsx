@@ -1,18 +1,13 @@
 import { useState } from 'react';
-import { Input, Form, Button, Space, Typography, Result, theme } from 'antd';
-import { MailOutlined, ArrowLeftOutlined } from '@ant-design/icons';
+import { Input, Form, Button } from 'antd';
+import { MailOutlined, ArrowLeftOutlined, MailFilled } from '@ant-design/icons';
 import { Link as RouterLink } from 'react-router-dom';
 import AuthLayout from '@/layout/AuthLayout';
 import { requestPasswordReset } from '@/services/authService';
 
-const { Text } = Typography;
-
 const ForgotPassword = () => {
   const [submittedEmail, setSubmittedEmail] = useState(null);
   const [sending, setSending] = useState(false);
-  const {
-    token: { colorPrimary },
-  } = theme.useToken();
 
   const handleOnSubmit = async (values) => {
     setSending(true);
@@ -28,51 +23,51 @@ const ForgotPassword = () => {
     <AuthLayout
       eyebrow="Account recovery"
       title="Forgot your password?"
-      subtitle="Enter the email linked to your account and we'll send you a reset link."
+      subtitle="Enter the email linked to your account and we will send you a reset link."
     >
       {submittedEmail ? (
-        <Result
-          status="success"
-          title="Check your inbox"
-          subTitle={`We sent a password reset link to ${submittedEmail}.`}
-          extra={
-            <RouterLink to="/signin" style={{ color: colorPrimary, fontWeight: 600 }}>
-              <ArrowLeftOutlined /> Back to sign in
-            </RouterLink>
-          }
-        />
+        <div className="auth-sent" role="status">
+          <div className="auth-sent__icon vd-tone--green" aria-hidden="true">
+            <MailFilled />
+          </div>
+          <h2>Check your inbox</h2>
+          <p>
+            We sent a password reset link to <strong>{submittedEmail}</strong>. It expires in 30
+            minutes.
+          </p>
+          <Button block size="large" onClick={() => setSubmittedEmail(null)}>
+            Use a different email
+          </Button>
+        </div>
       ) : (
-        <Space orientation="vertical" size="large" style={{ width: '100%' }}>
-          <Form onFinish={handleOnSubmit} layout="vertical" style={{ width: '100%' }}>
-            <Form.Item
-              label="Email"
-              name="email"
-              rules={[
-                { required: true, message: 'Please enter your email!' },
-                { type: 'email', message: 'Please enter a valid email!' },
-              ]}
-            >
-              <Input
-                prefix={<MailOutlined style={{ color: '#bfbfbf' }} />}
-                placeholder="you@example.com"
-                size="large"
-              />
-            </Form.Item>
+        <Form onFinish={handleOnSubmit} layout="vertical" requiredMark={false}>
+          <Form.Item
+            label="Email"
+            name="email"
+            rules={[
+              { required: true, message: 'Please enter your email.' },
+              { type: 'email', message: 'Please enter a valid email address.' },
+            ]}
+          >
+            <Input
+              prefix={<MailOutlined />}
+              placeholder="you@example.com"
+              size="large"
+              autoComplete="email"
+            />
+          </Form.Item>
 
-            <Form.Item style={{ marginBottom: 0 }}>
-              <Button type="primary" htmlType="submit" size="large" block loading={sending}>
-                Send Reset Link
-              </Button>
-            </Form.Item>
-          </Form>
-
-          <Text type="secondary" style={{ textAlign: 'center', display: 'block' }}>
-            <RouterLink to="/signin" style={{ color: colorPrimary, fontWeight: 600 }}>
-              <ArrowLeftOutlined /> Back to sign in
-            </RouterLink>
-          </Text>
-        </Space>
+          <Button type="primary" htmlType="submit" size="large" block loading={sending}>
+            Send reset link
+          </Button>
+        </Form>
       )}
+
+      <p className="auth-switch">
+        <RouterLink to="/signin">
+          <ArrowLeftOutlined /> Back to sign in
+        </RouterLink>
+      </p>
     </AuthLayout>
   );
 };

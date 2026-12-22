@@ -1,35 +1,19 @@
 import { App, Button, Dropdown, Popover, Tooltip } from 'antd';
 import {
-  BgColorsOutlined,
   CheckOutlined,
   CopyOutlined,
   DeleteOutlined,
   DownloadOutlined,
   EditOutlined,
-  FileExcelOutlined,
-  FileImageOutlined,
-  FileOutlined,
-  FilePdfOutlined,
-  FileZipOutlined,
   MoreOutlined,
   RollbackOutlined,
   SmileOutlined,
-  VideoCameraOutlined,
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import UserAvatar from '@/components/UserAvatar';
 import { ME, QUICK_REACTIONS } from '@/data/chat';
 import { formatBytes } from '@/utils/format';
-
-const KIND_ICONS = {
-  pdf: <FilePdfOutlined />,
-  image: <FileImageOutlined />,
-  archive: <FileZipOutlined />,
-  design: <BgColorsOutlined />,
-  video: <VideoCameraOutlined />,
-  sheet: <FileExcelOutlined />,
-  file: <FileOutlined />,
-};
+import { KIND_ICONS, KIND_TONES } from './fileKinds';
 
 /**
  * A file inside a bubble. Files the user attached in this session carry an
@@ -49,7 +33,7 @@ const Attachment = ({ attachment }) => {
 
   return (
     <div className="chat-file">
-      <span className={`chat-file__icon chat-file__icon--${attachment.kind}`}>
+      <span className={`chat-file__icon vd-tone--${KIND_TONES[attachment.kind] || 'gray'}`}>
         {KIND_ICONS[attachment.kind] || KIND_ICONS.file}
       </span>
       <span className="chat-file__meta">
@@ -92,7 +76,7 @@ const Ticks = ({ status }) => (
 /**
  * One message, with its hover toolbar: react, reply, and a menu for copy,
  * edit, and delete. The toolbar is revealed on hover and on keyboard focus
- * (see .chat-msg in index.css), and stays visible on touch screens, which
+ * (see .chat-msg in chat.css), and stays visible on touch screens, which
  * have no hover.
  */
 const ChatMessage = ({
